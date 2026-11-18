@@ -190,6 +190,101 @@ namespace Server.Multis
 			m_Instances.Add( this );
 		}
 
+		// Tracks which boat each player was last standing on, so the tiller gump only
+		// opens when they board (not on every step of a moving boat).
+		private static Dictionary<Mobile, BaseBoat> m_LastBoard = new Dictionary<Mobile, BaseBoat>();
+
+		public void SendTillerGump( Mobile m )
+		{
+			if ( Deleted || m == null || !CanCommand( m ) || m.NetState == null || !Contains( m ) )
+				return;
+
+			m.CloseGump( typeof( TillerManGump ) );
+			m.SendGump( new TillerManGump( m, this, false ) );
+		}
+
+		/// <summary>
+		/// Records the boat the mobile is standing on. Returns the boat if the mobile has just boarded it, otherwise null.
+		/// </summary>
+		// True while a boat is carrying its passengers along with it. Passengers are moved before
+		// the hull, so a boarding check at that moment would wrongly see them as off the boat.
+		private static bool m_MovingPassengers;
+
+		private static void MovePassenger( Mobile m, Point3D loc )
+		{
+			bool wasMoving = m_MovingPassengers;
+			m_MovingPassengers = true;
+
+			try
+			{
+				m.Location = loc;
+			}
+			finally
+			{
+				m_MovingPassengers = wasMoving;
+			}
+		}
+
+		private static BaseBoat UpdateBoarding( Mobile m )
+		{
+			if ( m == null || m.Deleted || m_MovingPassengers )
+				return null;
+
+			BaseBoat boat = ( m.Map == null || m.Map == Map.Internal ) ? null : FindBoatAt( m.Location, m.Map );
+
+			BaseBoat last;
+			m_LastBoard.TryGetValue( m, out last );
+
+			if ( last == boat )
+				return null;
+
+			// Left a boat (stepped off, or moved straight onto another one)
+			if ( last != null )
+				m.CloseGump( typeof( TillerManGump ) );
+
+			if ( boat == null )
+			{
+				m_LastBoard.Remove( m );
+				return null;
+			}
+
+			m_LastBoard[m] = boat;
+			return boat;
+		}
+
+		public static void OnPlayerLocationChange( Mobile m )
+		{
+			BaseBoat boarded = UpdateBoarding( m );
+
+			if ( boarded != null )
+				boarded.SendTillerGump( m );
+		}
+
+		public static void OnPlayerDeath( Mobile m )
+		{
+			if ( m == null || m.Map == null || m.Map == Map.Internal )
+				return;
+
+			BaseBoat boat = FindBoatAt( m.Location, m.Map );
+			if ( boat != null )
+				boat.SendTillerGump( m );
+		}
+
+		public static void OnPlayerLogin( Mobile m )
+		{
+			UpdateBoarding( m );
+
+			// Delay so the gump isn't buried under the login gumps
+			if ( !m.Alive )
+				Timer.DelayCall( TimeSpan.FromSeconds( 1.0 ), delegate { if ( !m.Alive ) OnPlayerDeath( m ); } );
+		}
+
+		public static void OnPlayerLogout( Mobile m )
+		{
+			if ( m != null )
+				m_LastBoard.Remove( m );
+		}
+
 		public static bool isCarpet( BaseBoat rug )
 		{
 			if (	rug is MagicCarpetA || 
@@ -484,6 +579,20 @@ namespace Server.Multis
 
 		public override void OnAfterDelete()
 		{
+			// Close the tiller gump for anyone still recorded as aboard (dry docked, sunk, decayed)
+			List<Mobile> aboard = new List<Mobile>();
+			foreach ( KeyValuePair<Mobile, BaseBoat> kvp in m_LastBoard )
+			{
+				if ( kvp.Value == this )
+					aboard.Add( kvp.Key );
+			}
+
+			foreach ( Mobile m in aboard )
+			{
+				m_LastBoard.Remove( m );
+				m.CloseGump( typeof( TillerManGump ) );
+			}
+
 			if ( m_TillerMan != null )
 				m_TillerMan.Delete();
 
@@ -1180,7 +1289,7 @@ namespace Server.Multis
 
 			Container pack = from.Backpack;
 			Container bank = from.BankBox;
-			if ( (m_SPlank == null || !Key.ContainsKey( pack, m_SPlank.KeyValue )) && (m_PPlank == null || ( !Key.ContainsKey( pack, m_PPlank.KeyValue ) && !Key.ContainsKey( bank, m_PPlank.KeyValue ) ) ) )
+			if ( from.AccessLevel == AccessLevel.Player && (m_SPlank == null || !Key.ContainsKey( pack, m_SPlank.KeyValue )) && (m_PPlank == null || ( !Key.ContainsKey( pack, m_PPlank.KeyValue ) && !Key.ContainsKey( bank, m_PPlank.KeyValue ) ) ) )
 				return DryDockResult.NoKey;
 
 			if ( !m_Anchored )
@@ -2136,7 +2245,7 @@ namespace Server.Multis
 						Mobile m = (Mobile)e;
 
 						m.NoMoveHS = true;
-						m.Location = new Point3D( m.X + xOffset, m.Y + yOffset, m.Z );
+						MovePassenger( m, new Point3D( m.X + xOffset, m.Y + yOffset, m.Z ) );
 					}
 				}
 
@@ -2181,7 +2290,7 @@ namespace Server.Multis
 				{
 					Mobile m = (Mobile)e;
 
-					m.Location = new Point3D( m.X + xOffset, m.Y + yOffset, m.Z + zOffset );
+					MovePassenger( m, new Point3D( m.X + xOffset, m.Y + yOffset, m.Z + zOffset ) );
 				}
 			}
 
@@ -2298,7 +2407,7 @@ namespace Server.Multis
 					Mobile m = (Mobile)e;
 
 					m.Direction = ( m.Direction - old + facing ) & Direction.Mask;
-					m.Location = Rotate( m.Location, count );
+					MovePassenger( m, Rotate( m.Location, count ) );
 				}
 			}
 

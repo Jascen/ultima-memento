@@ -66,14 +66,16 @@ namespace Server.Gumps
 
 		public override void OnResponse( NetState sender, RelayInfo info )
 		{
-			if( m_Boat == null || m_From == null )
+			if( m_Boat == null || m_From == null || m_Boat.Deleted )
 				return;
-				
+
+			if( !m_Boat.CanCommand( m_From ) )
+				return;
+
 			if( !m_Boat.Contains( m_From ) )
 			{
 				if ( BaseBoat.isCarpet( m_Boat ) ){ m_From.SendMessage( "You have to be on your carpet to do that!" ); }
 				else { m_From.SendMessage( "You have to be on the boat to do that!" ); }
-				m_From.CloseGump( typeof( TillerManGump ) );
 				return;
 			}
 
@@ -179,7 +181,6 @@ namespace Server.Gumps
 				}
 			}
 
-			m_From.CloseGump( typeof( TillerManGump ) );
 			m_From.SendGump( new TillerManGump( m_From, m_Boat, ToggleOneStep ) );
 		}	
     }

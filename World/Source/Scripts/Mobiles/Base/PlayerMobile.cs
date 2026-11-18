@@ -806,6 +806,8 @@ namespace Server.Mobiles
 			PlayerMobile from = e.Mobile as PlayerMobile;
 			if ( from == null ) return;
 
+			Server.Multis.BaseBoat.OnPlayerLogin( from );
+
 			// Move ID skills off the Player
 			if ( from.m_NeedRemoveIDSkills )
 			{
@@ -1077,6 +1079,7 @@ namespace Server.Mobiles
 		private static void EventSink_Disconnected( DisconnectedEventArgs e )
 		{
 			Mobile from = e.Mobile;
+			Server.Multis.BaseBoat.OnPlayerLogout( from );
 			DesignContext context = DesignContext.Find( from );
 
 			if ( context != null )
@@ -2064,6 +2067,8 @@ namespace Server.Mobiles
 		{
 			BaseRace.SyncRace( this, false );
 
+			Server.Multis.BaseBoat.OnPlayerLocationChange( this );
+
 			if ( !( Server.Misc.Worlds.IsMainRegion( Server.Misc.Worlds.GetRegionName( this.Map, oldLocation ) ) ) && Server.Misc.Worlds.IsMainRegion( Server.Misc.Worlds.GetRegionName( this.Map, this.Location ) ) )
 			{
 				Server.Misc.Worlds.EnteredTheLand( this );
@@ -2645,6 +2650,8 @@ namespace Server.Mobiles
 			RevertMods();
 
 			SkillHandlers.StolenItem.ReturnOnDeath( this, c );
+
+			Server.Multis.BaseBoat.OnPlayerDeath( this );
 
 			if ( m_PermaFlags.Count > 0 )
 			{

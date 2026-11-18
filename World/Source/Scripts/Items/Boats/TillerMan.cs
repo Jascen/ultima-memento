@@ -96,14 +96,13 @@ namespace Server.Items
 		{
 			if ( m_Boat != null )
 			{
-				if( m_Boat.Owner == from || from.AccessLevel >= AccessLevel.Administrator )
+				if( m_Boat.Contains( from ) )
 				{
-					if( m_Boat.Contains( from ) )
-					{
-						from.CloseGump( typeof( TillerManGump ) );
-						from.SendGump( new TillerManGump( from, m_Boat, false ) ); //m_Boat.BeginRename( from );
-					}
-					else if ( DockSearch.NearDock(from) == false && !BaseBoat.isCarpet( m_Boat ) )
+					m_Boat.SendTillerGump( from );
+				}
+				else if( m_Boat.Owner == from || from.AccessLevel > AccessLevel.Player )
+				{
+					if ( DockSearch.NearDock(from) == false && !BaseBoat.isCarpet( m_Boat ) )
 					{
 						from.SendMessage( "You must be near a dock to dry dock your ship!" );
 					}
@@ -120,14 +119,13 @@ namespace Server.Items
         {
 			if ( m_Boat != null )
 			{
-				if( m_Boat.Owner == from || from.AccessLevel >= AccessLevel.Administrator )
+				if( m_Boat.Contains( from ) )
 				{
-					if( m_Boat.Contains( from ) )
-					{
-						from.CloseGump( typeof( TillerManGump ) );
-						from.SendGump( new TillerManGump( from, m_Boat, false ) ); //m_Boat.BeginRename( from );
-					}
-					else if ( DockSearch.NearDock(from) == false && !BaseBoat.isCarpet( m_Boat ) )
+					m_Boat.SendTillerGump( from );
+				}
+				else if( m_Boat.Owner == from || from.AccessLevel > AccessLevel.Player )
+				{
+					if ( DockSearch.NearDock(from) == false && !BaseBoat.isCarpet( m_Boat ) )
 					{
 						from.SendMessage( "You must be near a dock to dry dock your ship!" );
 					}
