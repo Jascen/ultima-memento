@@ -2781,6 +2781,15 @@ namespace Server.Mobiles
 			return base.MutateSpeech( hears, ref text, ref context );
 		}
 
+		public override bool CheckHearsMutatedSpeech( Mobile m, object context )
+		{
+			// Other players always understand a ghost; only non-players hear the garbled version
+			if ( m.Player )
+				return false;
+
+			return base.CheckHearsMutatedSpeech( m, context );
+		}
+
 		public override void DoSpeech( string text, int[] keywords, MessageType type, int hue )
 		{
 			if( Guilds.Guild.NewGuildSystem && (type == MessageType.Guild || type == MessageType.Alliance) )

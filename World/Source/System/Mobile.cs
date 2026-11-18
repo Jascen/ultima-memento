@@ -3883,9 +3883,6 @@ namespace Server
 
 			if( m_FrozenTimer != null )
 				m_FrozenTimer.Stop();
-
-			if( m_AutoManifestTimer != null )
-				m_AutoManifestTimer.Stop();
 		}
 
 		public virtual bool AllowSkillUse( SkillName name )
@@ -4234,29 +4231,6 @@ namespace Server
 		private static bool m_NoSpeechLOS;
 
 		public static bool NoSpeechLOS { get { return m_NoSpeechLOS; } set { m_NoSpeechLOS = value; } }
-
-		private static TimeSpan m_AutoManifestTimeout = TimeSpan.FromSeconds( 5.0 );
-
-		public static TimeSpan AutoManifestTimeout { get { return m_AutoManifestTimeout; } set { m_AutoManifestTimeout = value; } }
-
-		private Timer m_AutoManifestTimer;
-
-		private class AutoManifestTimer : Timer
-		{
-			private Mobile m_Mobile;
-
-			public AutoManifestTimer( Mobile m, TimeSpan delay )
-				: base( delay )
-			{
-				m_Mobile = m;
-			}
-
-			protected override void OnTick()
-			{
-				if( !m_Mobile.Alive )
-					m_Mobile.Warmode = false;
-			}
-		}
 
 		public virtual bool CheckTarget( Mobile from, Target targ, object targeted )
 		{
@@ -4698,34 +4672,6 @@ namespace Server
 			return true;
 		}
 
-		public virtual void Manifest( TimeSpan delay )
-		{
-			Warmode = true;
-
-			if( m_AutoManifestTimer == null )
-				m_AutoManifestTimer = new AutoManifestTimer( this, delay );
-			else
-				m_AutoManifestTimer.Stop();
-
-			m_AutoManifestTimer.Start();
-		}
-
-		public virtual bool CheckSpeechManifest()
-		{
-			if( Alive )
-				return false;
-
-			TimeSpan delay = m_AutoManifestTimeout;
-
-			if( delay > TimeSpan.Zero && (!Warmode || m_AutoManifestTimer != null) )
-			{
-				Manifest( delay );
-				return true;
-			}
-
-			return false;
-		}
-
 		public virtual bool CheckHearsMutatedSpeech( Mobile m, object context )
 		{
 			if( context == m_GhostMutateContext )
@@ -4946,8 +4892,6 @@ namespace Server
 
 				if( MutateSpeech( hears, ref mutatedText, ref mutateContext ) )
 					mutatedArgs = new SpeechEventArgs( this, mutatedText, type, hue, new int[0] );
-
-				CheckSpeechManifest();
 
 				ProcessDelta();
 
@@ -8597,12 +8541,6 @@ namespace Server
 
 				if( m_Warmode != value )
 				{
-					if( m_AutoManifestTimer != null )
-					{
-						m_AutoManifestTimer.Stop();
-						m_AutoManifestTimer = null;
-					}
-
 					m_Warmode = value;
 					Delta( MobileDelta.Flags );
 
@@ -8611,14 +8549,6 @@ namespace Server
 
 					if( !m_Warmode )
 						Combatant = null;
-
-					if( !Alive )
-					{
-						if( value )
-							Delta( MobileDelta.GhostUpdate );
-						else
-							SendRemovePacket( false );
-					}
 
 					OnWarmodeChanged();
 				}
@@ -8866,14 +8796,24 @@ namespace Server
 
 		public virtual bool CanSee( Mobile m )
 		{
+			// Deleted mobiles, or those in the internal map, can't see or be seen
 			if( m_Deleted || m.m_Deleted || m_Map == Map.Internal || m.m_Map == Map.Internal )
 				return false;
 
-			return this == m || (
-				m.m_Map == m_Map &&
-				(!m.Hidden || (m_AccessLevel != AccessLevel.Player && (m_AccessLevel >= m.AccessLevel || m_AccessLevel >= AccessLevel.Developer))) &&
-				((m.Alive || (Core.SE && Skills.Spiritualism.Value >= 100.0)) || !Alive || m_AccessLevel > AccessLevel.Player || m.Warmode));
+			// Always see yourself
+			if( this == m )
+				return true;
 
+			// Can't see anything on a different map
+			if( m.m_Map != m_Map )
+				return false;
+
+			// Hidden mobiles are only visible to staff of equal or higher rank (Developers and above see all)
+			if( m.Hidden && (m_AccessLevel == AccessLevel.Player || (m_AccessLevel < m.AccessLevel && m_AccessLevel < AccessLevel.Developer)) )
+				return false;
+
+			// The living are visible to all; ghosts are visible to players and to other ghosts
+			return m.Alive || m_Player || !Alive;
 		}
 
 		public virtual bool CanBeRenamedBy( Mobile from )
