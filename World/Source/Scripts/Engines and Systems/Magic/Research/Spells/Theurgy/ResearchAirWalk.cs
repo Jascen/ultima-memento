@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Server.Targeting;
 using Server.Items;
 
@@ -32,8 +33,17 @@ namespace Server.Spells.Research
 		{
 		}
 
+		private static Hashtable m_Timers = new Hashtable();
+
 		public static void RemoveEffect( Mobile m )
 		{
+			Timer t = (Timer)m_Timers[m];
+			if ( t != null )
+			{
+				t.Stop();
+				m_Timers.Remove( m );
+			}
+
 			m.EndAction( typeof( ResearchAirWalk ) );
 		}
 
@@ -55,7 +65,9 @@ namespace Server.Spells.Research
 				}
 
 				int TotalTime = (int)( ( DamagingSkill( Caster ) * 20 ) / 60 );
-				new InternalTimer( Caster, TimeSpan.FromSeconds( TotalTime ) ).Start();
+				Timer t = new InternalTimer( Caster, TimeSpan.FromSeconds( TotalTime ) );
+				m_Timers[Caster] = t;
+				t.Start();
 				Caster.BeginAction( typeof( ResearchAirWalk ) );
 				Point3D air = new Point3D( ( Caster.X+1 ), ( Caster.Y+1 ), ( Caster.Z+5 ) );
 				Effects.SendLocationParticles(EffectItem.Create(air, Caster.Map, EffectItem.DefaultDuration), 0x5590, 9, 32, Server.Misc.PlayerSettings.GetMySpellHue( true, Caster, 0 ), 0, 5022, 0);

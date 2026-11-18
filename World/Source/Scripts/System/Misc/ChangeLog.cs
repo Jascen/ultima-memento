@@ -1363,6 +1363,7 @@ namespace Server.Misc
 					builder.Append("- Spell - Banish Daemon now uses it's values instead of Snow Ball<br>");
 					builder.Append("- Spell - Flame Bolt now uses it's values instead of Call Destruction's<br>");
 					builder.Append("- Spell - Research spells properly warn when you lack the spell<br>");
+					builder.Append("- Spell - Recasting Air Walk and Sanctify no longer orphans removal timers<br>");
 					break;
 			}
 		}

@@ -39,8 +39,17 @@ namespace Server.Spells.HolyMan
 			return ( m_Table[m] != null );
 		}
 
+		private static Hashtable m_Timers = new Hashtable();
+
 		public static void RemoveEffect( Mobile m )
 		{
+			Timer t = (Timer)m_Timers[m];
+			if ( t != null )
+			{
+				t.Stop();
+				m_Timers.Remove( m );
+			}
+
 			object[] mods = (object[])m_Table[m];
 
 			if ( mods != null )
@@ -98,7 +107,9 @@ namespace Server.Spells.HolyMan
 				Caster.AddSkillMod( (SkillMod)mods[5] );
 
 				double span = ( Caster.Skills[SkillName.Healing].Value + (Caster.Skills[SkillName.Spiritualism].Value / 2) );
-				new InternalTimer( Caster, TimeSpan.FromSeconds( (int)span ) ).Start();
+				Timer t = new InternalTimer( Caster, TimeSpan.FromSeconds( (int)span ) );
+				m_Timers[Caster] = t;
+				t.Start();
 
 				string args = String.Format("{0}\t{1}\t{2}\t{3}\t{4}\t{5}", modify, modify, modify, modify, modify, modify);
 
