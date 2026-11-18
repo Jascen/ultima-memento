@@ -67,7 +67,9 @@ namespace Server.Items
 
 		public static void ConfigureItem( Item item, Container cont, Mobile m )
 		{
-			if ( Worlds.isSciFiRegion( m ) && item.Catalog == Catalogs.Reagent && !(item is Container) )
+			if ( item == null || item.Deleted || item.Parent is NotIdentified ) return;
+
+			if ( Worlds.isSciFiRegion( m ) && item.Catalog == Catalogs.Reagent )
 			{
 				Container unk = new ReagentJar();
 				unk.Hue = Utility.RandomColor(0);
