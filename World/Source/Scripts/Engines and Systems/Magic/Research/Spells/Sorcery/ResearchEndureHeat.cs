@@ -66,7 +66,13 @@ namespace Server.Spells.Research
 					m.PlaySound( 0x1E9 );
 					m.FixedParticles( 0x375A, 9, 20, 5016, Server.Misc.PlayerSettings.GetMySpellHue( true, Caster, 0 ), 0, EffectLayer.Waist );
 						
-					new ExpireTimer( m, mod1, duration ).Start();
+					ExpireTimer old = (ExpireTimer)m_Table[m];
+					if ( old != null )
+						old.DoExpire();
+
+					ExpireTimer t = new ExpireTimer( m, mod1, duration );
+					m_Table[m] = t;
+					t.Start();
 					success = true;
 				}
 
@@ -74,6 +80,8 @@ namespace Server.Spells.Research
 			}
 			FinishSequence();
 		}
+
+		private static Hashtable m_Table = new Hashtable();
 
 		private class ExpireTimer : Timer
 		{
@@ -88,10 +96,12 @@ namespace Server.Spells.Research
 
 			public void DoExpire()
 			{
-				PlayerMobile dpm = m_Mobile as PlayerMobile;
 				m_Mobile.RemoveResistanceMod( m_Mods );
-				
+
 				Stop();
+
+				if ( m_Table[m_Mobile] == this )
+					m_Table.Remove( m_Mobile );
 			}
 
 			protected override void OnTick()
