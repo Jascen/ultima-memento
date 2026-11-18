@@ -45,8 +45,17 @@ namespace Server.Spells.Research
 			return TableStoneFlesh.Contains( m );
 		}
 
+		private static Hashtable m_Timers = new Hashtable();
+
 		public static void RemoveEffect( Mobile m )
 		{
+			Timer t = (Timer)m_Timers[m];
+			if ( t != null )
+			{
+				t.Stop();
+				m_Timers.Remove( m );
+			}
+
 			m.HueMod = -1;
 			m.BodyMod = 0;
 			m.RaceBody();
@@ -70,14 +79,12 @@ namespace Server.Spells.Research
 		{
 			if ( CheckSequence() )
 			{
-				if ( !Caster.CanBeginAction( typeof( ResearchRockFlesh ) ) )
+				if ( HasEffect( Caster ) )
 				{
 					ResearchRockFlesh.RemoveEffect( Caster );
 				}
 
-				ResistanceMod[] mods = (ResistanceMod[])TableStoneFlesh[Caster];
-
-				mods = new ResistanceMod[1]
+				ResistanceMod[] mods = new ResistanceMod[1]
 					{
 						new ResistanceMod( ResistanceType.Physical, 90 )
 					};
@@ -88,7 +95,9 @@ namespace Server.Spells.Research
 					Caster.AddResistanceMod( mods[i] );
 
 				double TotalTime = DamagingSkill( Caster )*4;
-				new InternalTimer( Caster, TimeSpan.FromSeconds( TotalTime ) ).Start();
+				Timer t = new InternalTimer( Caster, TimeSpan.FromSeconds( TotalTime ) );
+				m_Timers[Caster] = t;
+				t.Start();
 
 				Caster.BodyMod = 14;
 				Caster.HueMod = 0xB31;
@@ -130,10 +139,17 @@ namespace Server.Spells.Research
 
 			protected override void OnTick()
 			{
-				if ( DateTime.Now >= m_Expire && m_m != null && HasEffect( m_m ) )
+				if ( DateTime.Now >= m_Expire )
 				{
-					ResearchRockFlesh.RemoveEffect( m_m );
 					Stop();
+
+					if ( m_m != null && m_Timers[m_m] == this )
+					{
+						m_Timers.Remove( m_m );
+
+						if ( HasEffect( m_m ) )
+							ResearchRockFlesh.RemoveEffect( m_m );
+					}
 				}
 			}
 		}

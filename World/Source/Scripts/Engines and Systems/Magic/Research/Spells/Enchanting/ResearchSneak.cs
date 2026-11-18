@@ -55,8 +55,17 @@ namespace Server.Spells.Research
 			return ( m_Table[m] != null );
 		}
 
+		private static Hashtable m_Timers = new Hashtable();
+
 		public static void RemoveEffect( Mobile m )
 		{
+			Timer t = (Timer)m_Timers[m];
+			if ( t != null )
+			{
+				t.Stop();
+				m_Timers.Remove( m );
+			}
+
 			object[] mods = (object[])m_Table[m];
 			
 			if ( mods != null )
@@ -80,6 +89,9 @@ namespace Server.Spells.Research
 			else if ( CheckBSequence( m ) )
 			{
 				SpellHelper.Turn( Caster, m );
+
+				if ( HasEffect( m ) )
+					RemoveEffect( m );
 
 				Effects.SendLocationParticles( EffectItem.Create( m.Location, m.Map, EffectItem.DefaultDuration ), 0x3728, 8, 20, 0, 0, 5042, 0 );
 				Effects.PlaySound( m, m.Map, 0x201 );
@@ -107,7 +119,9 @@ namespace Server.Spells.Research
 					if ( time > 480 ){ time = 480.0; }
 					if ( time < 120 ){ time = 120.0; }
 
-				new InternalTimer( m, TimeSpan.FromSeconds( time ) ).Start();
+				Timer t = new InternalTimer( m, TimeSpan.FromSeconds( time ) );
+				m_Timers[m] = t;
+				t.Start();
 
 				m.Hidden = true;
 
