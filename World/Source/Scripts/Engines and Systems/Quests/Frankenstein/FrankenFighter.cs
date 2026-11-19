@@ -101,6 +101,8 @@ namespace Server.Mobiles
 			SetSkill( SkillName.MagicResist, (50.0*scalar) );
 			SetSkill( SkillName.Tactics, (50.0*scalar) );
 			SetSkill( SkillName.FistFighting, (50.0*scalar) );
+
+			StartDecay();
 		}
 
 		public override bool OnBeforeDeath()
@@ -168,6 +170,47 @@ namespace Server.Mobiles
 
 			LeaveNowTimer thisTimer = new LeaveNowTimer( this ); 
 			thisTimer.Start(); 
-		} 
+		}
+
+		private static readonly TimeSpan DecayInterval = TimeSpan.FromSeconds( 3.0 );
+		private Timer m_DecayTimer;
+
+		private void StartDecay()
+		{
+			if ( m_DecayTimer != null )
+				m_DecayTimer.Stop();
+
+			m_DecayTimer = Timer.DelayCall( DecayInterval, DecayInterval, new TimerCallback( Decay_Callback ) );
+		}
+
+		private void StopDecay()
+		{
+			if ( m_DecayTimer != null )
+			{
+				m_DecayTimer.Stop();
+				m_DecayTimer = null;
+			}
+		}
+
+		private void Decay_Callback()
+		{
+			if ( Deleted || !Alive )
+			{
+				StopDecay();
+				return;
+			}
+
+			if ( 0 < Hits )
+				Hits -= FighterLevel / 10;
+			
+			if ( Hits < 1 )
+				Kill(); // OnBeforeDeath returns it to its item
+		}
+
+		public override void OnDelete()
+		{
+			StopDecay();
+			base.OnDelete();
+		}
 	}
 }
