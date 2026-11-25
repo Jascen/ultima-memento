@@ -5,6 +5,7 @@ namespace Server.Items
 {
 	public class Amber : Item
 	{
+		public override Catalogs DefaultCatalog{ get{ return Catalogs.Gem; } }
 		public override double DefaultWeight
 		{
 			get { return 0.1; }
