@@ -1342,6 +1342,7 @@ namespace Server.Misc
 					builder.Append("       - Players can now always see ghosts<br>");
 					builder.Append("       - Players can now always understand ghosts<br>");
 					builder.Append("- Pets - Reanimations now lose health over time<br>");
+					builder.Append("- Pets - Friends may now access pack animal backpacks<br>");
 					builder.Append("- Spell - Quivering Palm only says it's effect message when the weapon is equipped<br>");
 					builder.Append("- Temptation - Added *Feast or Famine* now controls hunger/thirst decay<br>");
 
