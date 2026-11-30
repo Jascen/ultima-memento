@@ -16,6 +16,7 @@ namespace Server.Items
 			Name = "runic smith hammer I";
 			Weight = 1.0;
 			Layer = Layer.OneHanded;
+			NotModAble = true;
 		}
 
 		public SmithHammerRunicI(Serial serial) : base(serial)
@@ -40,6 +41,7 @@ namespace Server.Items
 		{
 			base.Deserialize(reader);
 			int version = reader.ReadInt();
+			NotModAble = true;
 		}
 
 		public override int isWeapon()
@@ -68,6 +70,7 @@ namespace Server.Items
 			Name = "runic smith hammer II";
 			Weight = 1.0;
 			Layer = Layer.OneHanded;
+			NotModAble = true;
 		}
 
 		public SmithHammerRunicII(Serial serial) : base(serial)
@@ -92,6 +95,7 @@ namespace Server.Items
 		{
 			base.Deserialize(reader);
 			int version = reader.ReadInt();
+			NotModAble = true;
 		}
 
 		public override int isWeapon()
@@ -120,6 +124,7 @@ namespace Server.Items
 			Name = "runic smith hammer III";
 			Weight = 1.0;
 			Layer = Layer.OneHanded;
+			NotModAble = true;
 		}
 
 		public SmithHammerRunicIII(Serial serial) : base(serial)
@@ -144,6 +149,7 @@ namespace Server.Items
 		{
 			base.Deserialize(reader);
 			int version = reader.ReadInt();
+			NotModAble = true;
 		}
 
 		public override int isWeapon()

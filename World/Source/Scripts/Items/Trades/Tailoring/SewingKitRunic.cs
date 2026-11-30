@@ -15,6 +15,7 @@ namespace Server.Items
 			Name = "runic sewing kit I";
 			Weight = 1.0;
 			Layer = Layer.OneHanded;
+			NotModAble = true;
 		}
 
 		public SewingKitRunicI(Serial serial) : base(serial)
@@ -39,6 +40,7 @@ namespace Server.Items
 		{
 			base.Deserialize(reader);
 			int version = reader.ReadInt();
+			NotModAble = true;
 		}
 
 		public override void Serialize(GenericWriter writer)
@@ -61,6 +63,7 @@ namespace Server.Items
 			Name = "runic sewing kit II";
 			Weight = 1.0;
 			Layer = Layer.OneHanded;
+			NotModAble = true;
 		}
 
 		public SewingKitRunicII(Serial serial) : base(serial)
@@ -85,6 +88,7 @@ namespace Server.Items
 		{
 			base.Deserialize(reader);
 			int version = reader.ReadInt();
+			NotModAble = true;
 		}
 
 		public override void Serialize(GenericWriter writer)
@@ -107,6 +111,7 @@ namespace Server.Items
 			Name = "runic sewing kit III";
 			Weight = 1.0;
 			Layer = Layer.OneHanded;
+			NotModAble = true;
 		}
 
 		public SewingKitRunicIII(Serial serial) : base(serial)
@@ -131,6 +136,7 @@ namespace Server.Items
 		{
 			base.Deserialize(reader);
 			int version = reader.ReadInt();
+			NotModAble = true;
 		}
 
 		public override void Serialize(GenericWriter writer)
