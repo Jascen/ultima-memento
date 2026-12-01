@@ -1325,6 +1325,7 @@ namespace Server.Misc
 					builder.Append("- Craft - Break down now works on containers<br>");
 					builder.Append("- Craft - Experimental change to enable breaking down more items<br>");
 					builder.Append("- Craft - Carpentry house addons have been consolidated to a single category<br>");
+					builder.Append("- Craft - Houses may now have storage increased via Carpentry upgrade deeds<br>");
 					builder.Append("- Gump - Shinobi spellbars are now accessible via [toolbars<br>");
 					builder.Append("- Gump - Jester spellbars are now accessible via [toolbars<br>");
 					builder.Append("- Housekeeping - Refactor all custom spell systems<br>");

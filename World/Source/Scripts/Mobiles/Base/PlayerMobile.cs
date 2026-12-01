@@ -4445,6 +4445,7 @@ namespace Server.Mobiles
 		public string GetRecipeReason( Recipe r )
 		{
 			if (r.CraftSystem == DefInscription.CraftSystem) return "This magic is too difficult to copy.";
+			if (r.CraftSystem == DefCarpentry.CraftSystem) return "Unlocked via the Carpentry Shoppe.";
 			if (r.CraftSystem == DefBlacksmithy.CraftSystem)
 				return DefBlacksmithy.CraftSystem.IsWeaponRecipe(r)
 					? "Assist with the War Effort"

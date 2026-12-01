@@ -339,6 +339,20 @@ namespace Server.Engines.Craft
 			AddCraft( typeof( WaterTroughEastDeed ), CATEGORY_HOUSE_ADDONS, 1044349, 94.7, 119.7, typeof( Board ), 1015101, 150, 1044351 );
  			AddCraft( typeof( WaterTroughSouthDeed ), CATEGORY_HOUSE_ADDONS, 1044350, 94.7, 119.7, typeof( Board ), 1015101, 150, 1044351 );
 
+			const string CATEGORY_HOUSE_UPGRADES = "House Upgrades";
+			index = AddCraftRecipe( 1, typeof( ReinforcedShelvingDeed ), CATEGORY_HOUSE_UPGRADES, ReinforcedShelvingDeed.THEME, 75.0, 100.0, typeof( Board ), 1015101, 150, 1044351 );
+			AddRes( index, typeof( IronIngot ), 1044036, 25, 1044037 );
+
+			index = AddCraftRecipe( 2, typeof( HiddenCubbiesDeed ), CATEGORY_HOUSE_UPGRADES, HiddenCubbiesDeed.THEME, 85.0, 110.0, typeof( GhostBoard ), "Ghostwood Board", 50, 1044351 );
+			AddRes( index, typeof( Fabric ), 1044286, 50, 1044287 );
+
+			index = AddCraftRecipe( 3, typeof( EnchantedStoreroomDeed ), CATEGORY_HOUSE_UPGRADES, EnchantedStoreroomDeed.THEME, 95.0, 120.0, typeof( ElvenBoard ), "Elven Board", 60, 1044351 );
+			AddRes( index, typeof( ArcaneScroll ), "Arcane Scroll", 5, 1053098 );
+
+			index = AddCraftRecipe( 4, typeof( CellarExpansionDeed ), CATEGORY_HOUSE_UPGRADES, CellarExpansionDeed.THEME, 105.0, 140.0, typeof( ElvenBoard ), "Elven Board", 120, 1044351 );
+			AddRes( index, typeof( ArcaneScroll ), "Arcane Scroll", 5, 1053098 );
+			AddRes( index, typeof( DwarvenIngot ), "Dwarven Ingot", 50, 1044037 );
+
 			BreakDown = true;
 			Repair = true;
 			CanEnhance = true;

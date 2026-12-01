@@ -215,7 +215,27 @@ namespace Server.Multis
 		public virtual TimeSpan RestrictedPlacingTime { get { return TimeSpan.FromHours( 0.0 ); } }
 
 		[CommandProperty( AccessLevel.GameMaster )]
-		public virtual double BonusStorageScalar { get { return MySettings.S_HouseStoragePercent; } }
+		public virtual double BonusStorageScalar { get { return MySettings.S_HouseStoragePercent + m_StorageUpgrade; } }
+
+		private double m_StorageUpgrade;
+
+		[CommandProperty( AccessLevel.GameMaster )]
+		public double StorageUpgrade
+		{
+			get { return m_StorageUpgrade; }
+			set { m_StorageUpgrade = Math.Max( 0.0, value ); }
+		}
+
+		public double ApplyStorageUpgrade( double amount, double storageCap )
+		{
+			double room = storageCap - BonusStorageScalar;
+			if ( room < 0.001 ) return 0.0;
+
+			double added = Math.Min( amount, room );
+			m_StorageUpgrade += added;
+
+			return added;
+		}
 
 		private bool m_Public;
 
@@ -2424,7 +2444,9 @@ namespace Server.Multis
 		{
 			base.Serialize( writer );
 
-			writer.Write( (int) 14 ); // version
+			writer.Write( (int) 15 ); // version
+
+			writer.Write( (double) m_StorageUpgrade );
 
 			writer.Write( (Point3D) m_RelativeBanLocation );
 
@@ -2495,6 +2517,11 @@ namespace Server.Multis
 
 			switch ( version )
 			{
+				case 15:
+				{
+					m_StorageUpgrade = reader.ReadDouble();
+					goto case 14;
+				}
 				case 14:
 				{
 					m_RelativeBanLocation = reader.ReadPoint3D();

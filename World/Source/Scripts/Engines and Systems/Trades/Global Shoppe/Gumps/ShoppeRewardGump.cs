@@ -1,3 +1,4 @@
+using Server.Engines.Craft;
 using Server.Gumps;
 using Server.Items;
 using Server.Mobiles;
@@ -97,6 +98,11 @@ namespace Server.Engines.GlobalShoppe
 					_Reward.Create(5000, () => { return new CarpenterToolsRunicI(15); }, uses: 15, name: "Runic (I)", description: "Runic tool; crafted items have 1 magical property."),
 					_Reward.Create(20000, () => { return new CarpenterToolsRunicII(10); }, uses: 10, name: "Runic (II)", description: "Runic tool; crafted items have 2 magical properties."),
 					_Reward.Create(50000, () => { return new CarpenterToolsRunicIII(5); }, uses: 5, name: "Runic (III)", description: "Runic tool; crafted items have 3 magical properties."),
+
+					_Reward.CreateRecipe<ReinforcedShelvingDeed>(2500, DefCarpentry.CraftSystem),
+					_Reward.CreateRecipe<HiddenCubbiesDeed>(10000, DefCarpentry.CraftSystem),
+					_Reward.CreateRecipe<EnchantedStoreroomDeed>(25000, DefCarpentry.CraftSystem),
+					_Reward.CreateRecipe<CellarExpansionDeed>(50000, DefCarpentry.CraftSystem),
 
 					_Reward.Create(100000, () => { return new Artifact_BootsofHermes(); }, description: "Allows players to run at mounted speed."),
 				}
@@ -415,6 +421,24 @@ namespace Server.Engines.GlobalShoppe
 				if (string.IsNullOrEmpty(description)) description = itemSnapshot.DefaultDescription;
 
 				return Create(itemSnapshot.ItemID, name, description, cost, onSelect);
+			}
+
+			public static _Reward CreateRecipe<T>(int cost, CraftSystem craftSystem, string name = null, string description = null)
+			{
+				var type = typeof(T);
+				var itemSnapshot = Server.Misc.Cache.ItemSnapshotCache.GetOrCreate(type);
+
+				if (string.IsNullOrEmpty(name)) name = m_TextInfo.ToTitleCase(itemSnapshot.Name);
+				description = description ?? itemSnapshot.DefaultDescription;
+				
+				return Create(0x2831, string.Format("Recipe: {0}", name), description, cost, () =>
+				{
+					int recipeId;
+					if (!craftSystem.TryGetRecipeId(type, out recipeId)) return null;
+
+					// Don't bind it to the Player
+					return new RecipeScroll(recipeId);
+				});
 			}
 
 			private static _Reward Create(int graphic, string name, string description, int cost, Func<Item> onSelect)

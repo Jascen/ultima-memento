@@ -302,17 +302,27 @@ namespace Server.Engines.Craft
 			return m_Recipes;
 		}
 
-		public RecipeScroll GetRecipeScroll(PlayerMobile player, Type type)
+		public bool TryGetRecipeId(Type type, out int recipe)
 		{
 			CraftItem craftItem = m_CraftItems.SearchFor(type);
 			if (craftItem == null || craftItem.Recipe == null)
 			{
 				Console.WriteLine("Failed to find Recipe ({0}) {1}", GetType(), type);
+				recipe = 0;
 
-				return null;
+				return false;
 			}
 
-			return new RecipeScroll(craftItem.Recipe, player);
+			recipe = craftItem.Recipe.ID;
+			return true;
+		}
+
+		public RecipeScroll GetRecipeScroll(PlayerMobile player, Type type)
+		{
+			int recipeId;
+			if (!TryGetRecipeId(type, out recipeId)) return null;
+
+			return new RecipeScroll(recipeId, player);
 		}
 
 		public BaseContainer AddRecipeScrolls(PlayerMobile player, BaseContainer container, params Type[] types)
