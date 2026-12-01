@@ -1333,6 +1333,7 @@ namespace Server.Misc
 					builder.Append("- Item - Journal quest tomes now warn before pickup<br>");
 					builder.Append("- Item - Fountain of Life now has 50 charges, up from 10<br>");
 					builder.Append("- Item - Adjusted Champion Skull labels<br>");
+					builder.Append("- Item - Add Examine option to describe Champion Skull power levels<br>");
 					builder.Append("- Misc - Added discord announcement for stolen items<br>");
 					builder.Append("- Misc - Lawn Tools and Remodeling Tools can now deduct from Checks<br>");
 					builder.Append("- Misc - Elementalism cannot be taught if the student has Magery or Necromancy<br>");

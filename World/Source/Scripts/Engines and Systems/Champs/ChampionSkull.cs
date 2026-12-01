@@ -7,6 +7,14 @@ namespace Server.Items
 {
 	public class ChampionSkull : Item
 	{
+		public override string DefaultDescription
+		{
+			get
+			{
+				return "This skull holds the energy needed to summon a champion when used on a Champion Idol. The energy within slowly fades, and the skull will crumble to dust " + MAX_DAYS_AGE + " days after it was found.<br><br>Its remaining energy indicates how much time is left:<br>Potent (5 to 7 days)<br>Fading (3 to 5 days)<br>Waning (1 to 3 days)<br>Faint (less than 1 day)";
+			}
+		}
+
 		// TODO: Add Note about drop rate and decay
 		public const int MAX_DAYS_AGE = 7;
 
