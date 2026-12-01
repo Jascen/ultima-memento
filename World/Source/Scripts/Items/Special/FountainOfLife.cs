@@ -74,13 +74,13 @@ namespace Server.Items
 		public int Charges
 		{
 			get { return m_Charges; }
-			set { m_Charges = Math.Min( value, 10 ); InvalidateProperties(); }
+			set { m_Charges = Math.Min( value, 50 ); InvalidateProperties(); }
 		}
 
 		private Timer m_Timer;
 
 		[Constructable]
-		public FountainOfLife() : this( 10 )
+		public FountainOfLife() : this( 50 )
 		{
 		}
 
@@ -171,7 +171,7 @@ namespace Server.Items
 
 		public void Recharge()
 		{
-			m_Charges = 10;
+			m_Charges = 50;
 
 			Enhance();
 		}
@@ -214,11 +214,11 @@ namespace Server.Items
 		public int Charges
 		{
 			get { return m_Charges; }
-			set { m_Charges = Math.Min( value, 10 ); InvalidateProperties(); }
+			set { m_Charges = Math.Min( value, 50 ); InvalidateProperties(); }
 		}
 
 		[Constructable]
-		public FountainOfLifeDeed() : this( 10 )
+		public FountainOfLifeDeed() : this( 50 )
 		{
 		}
 

@@ -1331,6 +1331,7 @@ namespace Server.Misc
 					builder.Append("- Housekeeping - Refactor all custom spell systems<br>");
 					builder.Append("- Item - Research bag now warns before destroying spellbooks<br>");
 					builder.Append("- Item - Journal quest tomes now warn before pickup<br>");
+					builder.Append("- Item - Fountain of Life now has 50 charges, up from 10<br>");
 					builder.Append("- Misc - Added discord announcement for stolen items<br>");
 					builder.Append("- Misc - Lawn Tools and Remodeling Tools can now deduct from Checks<br>");
 					builder.Append("- Misc - Elementalism cannot be taught if the student has Magery or Necromancy<br>");
