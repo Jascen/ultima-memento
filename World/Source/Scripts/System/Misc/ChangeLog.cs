@@ -1354,6 +1354,7 @@ namespace Server.Misc
 					builder.Append("<br>Fixes<br>");
 					builder.Append("- Achievement - Fix issue where Halls of Ogrimar didn't have a quest item<br>");
 					builder.Append("- Achievement - Fix issue where the Frozen Hells didn't have a quest item<br>");
+					builder.Append("- Combat - Glove based weapons now properly get damage bonus from Tailoring skill<br>");
 					builder.Append("- Craft - Restore hack to grant resource benefits to certain items<br>");
 					builder.Append("- Gump - Gargoyle Ear and Pixie Skull are now properly listed as Witchery regs<br>");
 					builder.Append("- Gump - Legacy Carve can now be toggled<br>");
