@@ -122,11 +122,9 @@ namespace Server.Items
 			else if (timeRemaining.TotalDays < 3)
 				list.Add("Energy: Waning"); // 1-3 days
 			else if (timeRemaining.TotalDays < 5)
-				list.Add("Energy: Diminished"); // 3-5 days
-			else if (timeRemaining.TotalDays < 7)
-				list.Add("Energy: Fading"); // 5-7 days
+				list.Add("Energy: Fading"); // 3-5 days
 			else
-				list.Add("Energy: Potent"); // 7+ days
+				list.Add("Energy: Potent"); // 5-7 days
 
 			list.Add("Type: " + ChampionSpawnInfo.GetName(m_Type));
 		}
