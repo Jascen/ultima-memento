@@ -181,24 +181,23 @@ namespace Server.Items
 			for( int i = Items.Count - 1; i >= 0 && m_Charges > 0; i-- )
 			{
 				Bandage bandage = Items[ i ] as Bandage;
+				if ( bandage == null ) continue;
+				if ( bandage is EnhancedBandage ) continue;
 
-				if( bandage != null )
+				if( bandage.Amount > m_Charges )
 				{
-					if( bandage.Amount > m_Charges )
-					{
-						bandage.Amount -= m_Charges;
-						DropItem( new EnhancedBandage( m_Charges ) );
-						m_Charges = 0;
-					}
-					else
-					{
-						DropItem( new EnhancedBandage( bandage.Amount ) );
-						m_Charges -= bandage.Amount;
-						bandage.Delete();
-					}
-
-					InvalidateProperties();
+					bandage.Amount -= m_Charges;
+					DropItem( new EnhancedBandage( m_Charges ) );
+					m_Charges = 0;
 				}
+				else
+				{
+					DropItem( new EnhancedBandage( bandage.Amount ) );
+					m_Charges -= bandage.Amount;
+					bandage.Delete();
+				}
+
+				InvalidateProperties();
 			}
 		}
 	}
