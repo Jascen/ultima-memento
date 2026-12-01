@@ -2417,7 +2417,7 @@ namespace Server.Network
 
 				if ( Utility.RandomBool() )
 					authID |= 1<<31;
-			} while ( m_AuthIDWindow.ContainsKey( authID ) );
+			} while ( m_AuthIDWindow.ContainsKey( authID ) || ((authID >> 24) & 0xFF) == 0xEF ); // a leading 0xEF is mistaken for a seed packet in MessagePump.HandleReceive
 
 			m_AuthIDWindow[authID] = new AuthIDPersistence( state.Version );
 			
