@@ -2446,6 +2446,7 @@ namespace Server.Mobiles
 								|| c is DDGoldNuggets
 								|| c is DDSilver
 								|| c is DDCopper
+								|| c is Gold
 							)
 							{
 								c.Delete();
