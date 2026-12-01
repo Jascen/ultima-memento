@@ -265,78 +265,79 @@ namespace Server.Engines.Craft
 			AddSkill( index, SkillName.Musicianship, 45.0, 50.0 );
 			SetNeededExpansion( index, Expansion.SE );
 
-			// Blacksmithy
-			index = AddCraft( typeof( SmallForgeDeed ), 1044296, 1044330, 73.6, 98.6, typeof( Board ), 1015101, 5, 1044351 );
+			// House Add-ons
+			const string CATEGORY_HOUSE_ADDONS = "House Add-ons";
+			index = AddCraft( typeof( SmallForgeDeed ), CATEGORY_HOUSE_ADDONS, 1044330, 73.6, 98.6, typeof( Board ), 1015101, 5, 1044351 );
 			AddSkill( index, SkillName.Blacksmith, 75.0, 80.0 );
 			AddRes( index, typeof( IronIngot ), 1044036, 75, 1044037 );
-			index = AddCraft( typeof( LargeForgeEastDeed ), 1044296, 1044331, 78.9, 103.9, typeof( Board ), 1015101, 5, 1044351 );
+			index = AddCraft( typeof( LargeForgeEastDeed ), CATEGORY_HOUSE_ADDONS, 1044331, 78.9, 103.9, typeof( Board ), 1015101, 5, 1044351 );
 			AddSkill( index, SkillName.Blacksmith, 80.0, 85.0 );
 			AddRes( index, typeof( IronIngot ), 1044036, 100, 1044037 );
-			index = AddCraft( typeof( LargeForgeSouthDeed ), 1044296, 1044332, 78.9, 103.9, typeof( Board ), 1015101, 5, 1044351 );
+			index = AddCraft( typeof( LargeForgeSouthDeed ), CATEGORY_HOUSE_ADDONS, 1044332, 78.9, 103.9, typeof( Board ), 1015101, 5, 1044351 );
 			AddSkill( index, SkillName.Blacksmith, 80.0, 85.0 );
 			AddRes( index, typeof( IronIngot ), 1044036, 100, 1044037 );
-			index = AddCraft( typeof( AnvilEastDeed ), 1044296, 1044333, 73.6, 98.6, typeof( Board ), 1015101, 5, 1044351 );
+			index = AddCraft( typeof( AnvilEastDeed ), CATEGORY_HOUSE_ADDONS, 1044333, 73.6, 98.6, typeof( Board ), 1015101, 5, 1044351 );
 			AddSkill( index, SkillName.Blacksmith, 75.0, 80.0 );
 			AddRes( index, typeof( IronIngot ), 1044036, 150, 1044037 );
-			index = AddCraft( typeof( AnvilSouthDeed ), 1044296, 1044334, 73.6, 98.6, typeof( Board ), 1015101, 5, 1044351 );
+			index = AddCraft( typeof( AnvilSouthDeed ), CATEGORY_HOUSE_ADDONS, 1044334, 73.6, 98.6, typeof( Board ), 1015101, 5, 1044351 );
 			AddSkill( index, SkillName.Blacksmith, 75.0, 80.0 );
 			AddRes( index, typeof( IronIngot ), 1044036, 150, 1044037 );
 
 			// Training
-			index = AddCraft( typeof( TrainingDummyEastDeed ), 1044297, 1044335, 68.4, 93.4, typeof( Board ), 1015101, 55, 1044351 );
+			index = AddCraft( typeof( TrainingDummyEastDeed ), CATEGORY_HOUSE_ADDONS, 1044335, 68.4, 93.4, typeof( Board ), 1015101, 55, 1044351 );
 			AddSkill( index, SkillName.Tailoring, 50.0, 55.0 );
 			AddRes( index, typeof( Fabric ), 1044286, 60, 1044287 );
-			index = AddCraft( typeof( TrainingDummySouthDeed ), 1044297, 1044336, 68.4, 93.4, typeof( Board ), 1015101, 55, 1044351 );
+			index = AddCraft( typeof( TrainingDummySouthDeed ), CATEGORY_HOUSE_ADDONS, 1044336, 68.4, 93.4, typeof( Board ), 1015101, 55, 1044351 );
 			AddSkill( index, SkillName.Tailoring, 50.0, 55.0 );
 			AddRes( index, typeof( Fabric ), 1044286, 60, 1044287 );
-			index = AddCraft( typeof( TrainingDaemonEastDeed ), 1044297, "training daemon (east)", 78.4, 103.4, typeof( Board ), 1015101, 60, 1044351 );
+			index = AddCraft( typeof( TrainingDaemonEastDeed ), CATEGORY_HOUSE_ADDONS, "training daemon (east)", 78.4, 103.4, typeof( Board ), 1015101, 60, 1044351 );
 			AddSkill( index, SkillName.Tailoring, 60.0, 65.0 );
 			AddRes( index, typeof( DemonSkins ), "demon skin", 20, 1042081 );
-			index = AddCraft( typeof( TrainingDaemonSouthDeed ), 1044297, "training daemon (south)", 78.4, 103.4, typeof( Board ), 1015101, 60, 1044351 );
+			index = AddCraft( typeof( TrainingDaemonSouthDeed ), CATEGORY_HOUSE_ADDONS, "training daemon (south)", 78.4, 103.4, typeof( Board ), 1015101, 60, 1044351 );
 			AddSkill( index, SkillName.Tailoring, 60.0, 65.0 );
 			AddRes( index, typeof( DemonSkins ), "demon skin", 20, 1042081 );
-			index = AddCraft( typeof( PickpocketDipEastDeed ), 1044297, 1044337, 73.6, 98.6, typeof( Board ), 1015101, 65, 1044351 );
+			index = AddCraft( typeof( PickpocketDipEastDeed ), CATEGORY_HOUSE_ADDONS, 1044337, 73.6, 98.6, typeof( Board ), 1015101, 65, 1044351 );
 			AddSkill( index, SkillName.Tailoring, 50.0, 55.0 );
 			AddRes( index, typeof( Fabric ), 1044286, 60, 1044287 );
-			index = AddCraft( typeof( PickpocketDipSouthDeed ), 1044297, 1044338, 73.6, 98.6, typeof( Board ), 1015101, 65, 1044351 );
+			index = AddCraft( typeof( PickpocketDipSouthDeed ), CATEGORY_HOUSE_ADDONS, 1044338, 73.6, 98.6, typeof( Board ), 1015101, 65, 1044351 );
 			AddSkill( index, SkillName.Tailoring, 50.0, 55.0 );
 			AddRes( index, typeof( Fabric ), 1044286, 60, 1044287 );
 
 			// Tailoring
-			index = AddCraft( typeof( Dressform ), 1002155, 1044339, 63.1, 88.1, typeof( Board ), 1015101, 25, 1044351 );
+			index = AddCraft( typeof( Dressform ), CATEGORY_HOUSE_ADDONS, 1044339, 63.1, 88.1, typeof( Board ), 1015101, 25, 1044351 );
 			AddSkill( index, SkillName.Tailoring, 65.0, 70.0 );
 			AddRes( index, typeof( Fabric ), 1044286, 10, 1044287 );
-			index = AddCraft( typeof( MannequinDeed ), 1002155, "mannequin", 75.0, 100.0, typeof( Board ), 1015101, 50, 1044351 );
+			index = AddCraft( typeof( MannequinDeed ), CATEGORY_HOUSE_ADDONS, "mannequin", 75.0, 100.0, typeof( Board ), 1015101, 50, 1044351 );
 			AddSkill( index, SkillName.Tailoring, 50.0, 55.0 );
 			AddRes( index, typeof( Fabric ), 1044286, 30, 1044287 );
-			index = AddCraft( typeof( SpinningwheelEastDeed ), 1002155, 1044341, 73.6, 98.6, typeof( Board ), 1015101, 75, 1044351 );
+			index = AddCraft( typeof( SpinningwheelEastDeed ), CATEGORY_HOUSE_ADDONS, 1044341, 73.6, 98.6, typeof( Board ), 1015101, 75, 1044351 );
 			AddSkill( index, SkillName.Tailoring, 65.0, 70.0 );
 			AddRes( index, typeof( Fabric ), 1044286, 25, 1044287 );
-			index = AddCraft( typeof( SpinningwheelSouthDeed ), 1002155, 1044342, 73.6, 98.6, typeof( Board ), 1015101, 75, 1044351 );
+			index = AddCraft( typeof( SpinningwheelSouthDeed ), CATEGORY_HOUSE_ADDONS, 1044342, 73.6, 98.6, typeof( Board ), 1015101, 75, 1044351 );
 			AddSkill( index, SkillName.Tailoring, 65.0, 70.0 );
 			AddRes( index, typeof( Fabric ), 1044286, 25, 1044287 );
-			index = AddCraft( typeof( LoomEastDeed ), 1002155, 1044343, 84.2, 109.2, typeof( Board ), 1015101, 85, 1044351 );
+			index = AddCraft( typeof( LoomEastDeed ), CATEGORY_HOUSE_ADDONS, 1044343, 84.2, 109.2, typeof( Board ), 1015101, 85, 1044351 );
 			AddSkill( index, SkillName.Tailoring, 65.0, 70.0 );
 			AddRes( index, typeof( Fabric ), 1044286, 25, 1044287 );
-			index = AddCraft( typeof( LoomSouthDeed ), 1002155, 1044344, 84.2, 109.2, typeof( Board ), 1015101, 85, 1044351 );
+			index = AddCraft( typeof( LoomSouthDeed ), CATEGORY_HOUSE_ADDONS, 1044344, 84.2, 109.2, typeof( Board ), 1015101, 85, 1044351 );
 			AddSkill( index, SkillName.Tailoring, 65.0, 70.0 );
 			AddRes( index, typeof( Fabric ), 1044286, 25, 1044287 );
 
 			// Cooking
-			index = AddCraft( typeof( StoneOvenEastDeed ), 1044299, 1044345, 68.4, 93.4, typeof( Board ), 1015101, 85, 1044351 );
+			index = AddCraft( typeof( StoneOvenEastDeed ), CATEGORY_HOUSE_ADDONS, 1044345, 68.4, 93.4, typeof( Board ), 1015101, 85, 1044351 );
 			AddSkill( index, SkillName.Tinkering, 50.0, 55.0 );
 			AddRes( index, typeof( IronIngot ), 1044036, 125, 1044037 );
-			index = AddCraft( typeof( StoneOvenSouthDeed ), 1044299, 1044346, 68.4, 93.4, typeof( Board ), 1015101, 85, 1044351 );
+			index = AddCraft( typeof( StoneOvenSouthDeed ), CATEGORY_HOUSE_ADDONS, 1044346, 68.4, 93.4, typeof( Board ), 1015101, 85, 1044351 );
 			AddSkill( index, SkillName.Tinkering, 50.0, 55.0 );
 			AddRes( index, typeof( IronIngot ), 1044036, 125, 1044037 );
-			index = AddCraft( typeof( FlourMillEastDeed ), 1044299, 1044347, 94.7, 119.7, typeof( Board ), 1015101, 100, 1044351 );
+			index = AddCraft( typeof( FlourMillEastDeed ), CATEGORY_HOUSE_ADDONS, 1044347, 94.7, 119.7, typeof( Board ), 1015101, 100, 1044351 );
 			AddSkill( index, SkillName.Tinkering, 50.0, 55.0 );
 			AddRes( index, typeof( IronIngot ), 1044036, 50, 1044037 );
-			index = AddCraft( typeof( FlourMillSouthDeed ), 1044299, 1044348, 94.7, 119.7, typeof( Board ), 1015101, 100, 1044351 );
+			index = AddCraft( typeof( FlourMillSouthDeed ), CATEGORY_HOUSE_ADDONS, 1044348, 94.7, 119.7, typeof( Board ), 1015101, 100, 1044351 );
 			AddSkill( index, SkillName.Tinkering, 50.0, 55.0 );
 			AddRes( index, typeof( IronIngot ), 1044036, 50, 1044037 );
-			AddCraft( typeof( WaterTroughEastDeed ), 1044299, 1044349, 94.7, 119.7, typeof( Board ), 1015101, 150, 1044351 );
-			AddCraft( typeof( WaterTroughSouthDeed ), 1044299, 1044350, 94.7, 119.7, typeof( Board ), 1015101, 150, 1044351 );
+			AddCraft( typeof( WaterTroughEastDeed ), CATEGORY_HOUSE_ADDONS, 1044349, 94.7, 119.7, typeof( Board ), 1015101, 150, 1044351 );
+ 			AddCraft( typeof( WaterTroughSouthDeed ), CATEGORY_HOUSE_ADDONS, 1044350, 94.7, 119.7, typeof( Board ), 1015101, 150, 1044351 );
 
 			BreakDown = true;
 			Repair = true;
