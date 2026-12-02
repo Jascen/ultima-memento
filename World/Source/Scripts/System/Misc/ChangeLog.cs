@@ -1344,6 +1344,7 @@ namespace Server.Misc
 					builder.Append("- Misc - Reduce strictness when placing Treasure Pile addons<br>");
 					builder.Append("- Misc - New characters only start with 1 light source<br>");
 					builder.Append("- Misc - Boat gump now opens when a player logs in, boards, or dies on a boat<br>");
+					builder.Append("- Misc - Strange Portals are now deleted after server restarts<br>");
 					builder.Append("- Misc - Ghost behaviors have changed<br>");
 					builder.Append("       - Players can now always see ghosts<br>");
 					builder.Append("       - Players can now always understand ghosts<br>");

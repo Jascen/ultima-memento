@@ -200,6 +200,8 @@ namespace Server.Items
 			base.Deserialize( reader );
 			int version = reader.ReadInt();
             GateLocation = reader.ReadInt();
+
+			Delete();
 		}
 	}
 
@@ -279,6 +281,8 @@ namespace Server.Items
             GateLocation_Y = reader.ReadInt();
             GateLocation_Z = reader.ReadInt();
             GateLocation_M = reader.ReadMap();
+
+			Delete();
 		}
 	}
 }
