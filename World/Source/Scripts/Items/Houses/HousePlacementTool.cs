@@ -188,7 +188,15 @@ namespace Server.Items
 
 				int y = 70 + (index * 20);
 
-				AddButton( 10, y, 4005, 4007, 1 + i, GumpButtonType.Reply, 0 );
+				if ( entry.HasRequiredSkill( from, false ) )
+				{
+					AddButton( 10, y, 4005, 4007, 1 + i, GumpButtonType.Reply, 0 );
+				}
+				else
+				{
+					AddImage( 18, y + 3, 2092 ); // Lock icon
+					AddTooltip( string.Format( "Requires {0} Carpentry", entry.RequiredCarpentry.ToString( "F0" ) ) );
+				}
 				AddHtmlLocalized( 50, y, 225, 20, entry.Description, LabelColor, false, false );
 				AddLabel( 275, y, LabelHue, entry.Storage.ToString() );
 				AddLabel( 350, y, LabelHue, entry.Lockdowns.ToString() );
@@ -207,6 +215,8 @@ namespace Server.Items
 			{
 				if ( m_From.AccessLevel < AccessLevel.GameMaster && BaseHouse.HasAccountHouse( m_From ) )
 					m_From.SendLocalizedMessage( 501271 ); // You already own a house, you may not place another!
+				else if ( !m_Entries[index].HasRequiredSkill( m_From, true ) )
+					m_From.SendGump( new HousePlacementListGump( m_From, m_Entries ) );
 				else
 					m_From.Target = new NewHousePlacementTarget( m_Entries, m_Entries[index] );
 			}
@@ -306,6 +316,77 @@ namespace Server.Items
 			m_MultiID = multiID;
 		}
 
+		public const double MinCustomCarpentry = 70.0;
+		public const double MaxCustomCarpentry = 110.0;
+
+		private static bool m_RatiosComputed;
+		private static double m_MinCustomRatio;
+		private static double m_MaxCustomRatio;
+
+		public bool IsCustom{ get{ return m_Type == typeof( HouseFoundation ); } }
+
+		private static double GetCostRatio( HousePlacementEntry e )
+		{
+			return e.Lockdowns > 0 ? (double)e.m_Cost / e.Lockdowns : 0.0;
+		}
+
+		private static void ComputeRatios()
+		{
+			if ( m_RatiosComputed ) return;
+
+			m_MinCustomRatio = double.MaxValue;
+			m_MaxCustomRatio = double.MinValue;
+
+			foreach ( var list in new []{ m_TwoStoryFoundations, m_ThreeStoryFoundations } )
+			{
+				foreach ( var e in list )
+				{
+					double ratio = GetCostRatio( e );
+					if ( ratio <= 0.0 ) continue;
+
+					m_MinCustomRatio = Math.Min( m_MinCustomRatio, ratio );
+					m_MaxCustomRatio = Math.Max( m_MaxCustomRatio, ratio );
+				}
+			}
+
+			m_RatiosComputed = true;
+		}
+
+		// Custom foundations scale linearly from 70 to 110 Carpentry by gold paid per lockdown
+		public double RequiredCarpentry
+		{
+			get
+			{
+				if ( !IsCustom ) return 0.0;
+
+				ComputeRatios();
+
+				double range = m_MaxCustomRatio - m_MinCustomRatio;
+				if ( range <= 0.0 )
+					return MinCustomCarpentry;
+
+				double scalar = ( GetCostRatio( this ) - m_MinCustomRatio ) / range;
+				scalar = Math.Max( 0.0, Math.Min( 1.0, scalar ) );
+
+				return Math.Round( MinCustomCarpentry + scalar * ( MaxCustomCarpentry - MinCustomCarpentry ) );
+			}
+		}
+
+		public bool HasRequiredSkill( Mobile from, bool message )
+		{
+			if ( from.AccessLevel >= AccessLevel.GameMaster )
+				return true;
+
+			double required = RequiredCarpentry;
+			if ( required <= 0.0 || from.Skills[SkillName.Carpentry].Value >= required )
+				return true;
+
+			if ( message )
+				from.SendMessage( "You need at least {0} Carpentry skill to build this house.", required.ToString( "F0" ) );
+
+			return false;
+		}
+
 		public BaseHouse ConstructHouse( Mobile from )
 		{
 			try
@@ -368,7 +449,7 @@ namespace Server.Items
 					{
 						from.SendLocalizedMessage( 501271 ); // You already own a house, you may not place another!
 					}
-					else
+					else if ( HasRequiredSkill( from, true ) )
 					{
 						BaseHouse house = ConstructHouse( from );
 

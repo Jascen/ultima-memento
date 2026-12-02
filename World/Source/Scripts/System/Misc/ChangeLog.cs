@@ -1345,6 +1345,7 @@ namespace Server.Misc
 					builder.Append("- Misc - New characters only start with 1 light source<br>");
 					builder.Append("- Misc - Boat gump now opens when a player logs in, boards, or dies on a boat<br>");
 					builder.Append("- Misc - Strange Portals are now deleted after server restarts<br>");
+					builder.Append("- Misc - Custom house plots now require 70 to 110 Carpentry<br>");
 					builder.Append("- Misc - Ghost behaviors have changed<br>");
 					builder.Append("       - Players can now always see ghosts<br>");
 					builder.Append("       - Players can now always understand ghosts<br>");
