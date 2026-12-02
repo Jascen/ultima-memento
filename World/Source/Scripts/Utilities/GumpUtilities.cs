@@ -14,7 +14,7 @@ namespace Server.Utilities
 
 		public static void AddCenteredItemToGump(Gump gump, int itemId, int x, int y, int hue = 0)
 		{
-			if (ItemBounds.Table.Length < itemId)
+			if (ItemBounds.Table.Length <= itemId)
 			{
 				Console.WriteLine("Attempted to look up item bounds for itemId {0}, but ItemBounds.Table.Length is {1}", itemId, ItemBounds.Table.Length);
 				return;
@@ -31,7 +31,7 @@ namespace Server.Utilities
 
 		public static void AddRightAlignedItemToGump(Gump gump, int itemId, int x, int y, int hue = 0)
 		{
-			if (ItemBounds.Table.Length < itemId)
+			if (ItemBounds.Table.Length <= itemId)
 			{
 				Console.WriteLine("Attempted to look up item bounds for itemId {0}, but ItemBounds.Table.Length is {1}", itemId, ItemBounds.Table.Length);
 				return;
