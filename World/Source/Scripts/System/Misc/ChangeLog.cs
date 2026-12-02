@@ -1356,6 +1356,7 @@ namespace Server.Misc
 
 					builder.Append("<br>Fixes<br>");
 					builder.Append("- Admin - Fix issue where the client would incorrectly be treated as encrypted<br>");
+					builder.Append("- Admin - Region change now properly emits Old, New<br>");
 					builder.Append("- Achievement - Fix issue where Halls of Ogrimar didn't have a quest item<br>");
 					builder.Append("- Achievement - Fix issue where the Frozen Hells didn't have a quest item<br>");
 					builder.Append("- Combat - Glove based weapons now properly get damage bonus from Tailoring skill<br>");
