@@ -612,6 +612,11 @@ namespace Server.Utilities
 						return true;
 					}
 				}
+				else if (IsInvalidTreasureMapChest(targeted))
+				{
+					from.SendMessage("A magical aura on this long lost treasure is too much for this key.");
+					return true;
+				}
 
 				UnlockSkeletonContainer(from, o, cont, messages.SuccessKey, 0x241, tool);
 				return true;
