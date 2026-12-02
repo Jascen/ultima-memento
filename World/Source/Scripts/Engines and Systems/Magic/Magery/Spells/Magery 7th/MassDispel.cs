@@ -53,14 +53,8 @@ namespace Server.Spells.Seventh
 
 					foreach ( Mobile m in eable )
 					{
-						if ( m is BaseCreature )
-						{
-							BaseCreature mn = m as BaseCreature;
-							if ( mn.IsTempEnemy )
-								targets.Add( m );
-						}
-
-						if ( m is BaseCreature && (m as BaseCreature).IsDispellable && Caster.CanBeHarmful( m, false ) )
+						BaseCreature mn = m as BaseCreature;
+						if ( mn != null && ( mn.IsTempEnemy || ( mn.IsDispellable && Caster.CanBeHarmful( m, false ) ) ) )
 							targets.Add( m );
 					}
 

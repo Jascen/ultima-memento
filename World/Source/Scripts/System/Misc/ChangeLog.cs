@@ -1383,6 +1383,7 @@ namespace Server.Misc
 					builder.Append("- Spell - Recasting Air Walk and Sanctify no longer orphans removal timers<br>");
 					builder.Append("- Spell - Recasting Endure Heat and Endure Cold no longer stacks indefinitely<br>");
 					builder.Append("- Spell - Recasting Rock Flesh and Sneak no longer permanently applies the benefit<br>");
+					builder.Append("- Spell - Mass Dispel no longer rolls twice to dispel the same creature<br>");
 					break;
 			}
 		}
