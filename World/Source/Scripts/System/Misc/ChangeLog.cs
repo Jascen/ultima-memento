@@ -1361,6 +1361,7 @@ namespace Server.Misc
 					builder.Append("- Gump - Gargoyle Ear and Pixie Skull are now properly listed as Witchery regs<br>");
 					builder.Append("- Gump - Legacy Carve can now be toggled<br>");
 					builder.Append("- Gump - Several Help gump pages now properly return<br>");
+					builder.Append("- Gump - Large crate variants now maintain their large gump after restarts<br>");
 					builder.Append("- Item - Research bag can only consume Magery or Necromancy spellbooks<br>");
 					builder.Append("- Item - Amber is now considered a gemstone<br>");
 					builder.Append("- Item - Runics are no longer moddable<br>");
