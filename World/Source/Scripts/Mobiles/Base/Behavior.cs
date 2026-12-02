@@ -1058,6 +1058,42 @@ namespace Server.Misc
 {
     class IntelligentAction
     {
+		/// <summary>
+		/// Criminals, murderers and unredeemed fugitives. Guards hunt them and merchants refuse them.
+		/// </summary>
+		public static bool IsWantedPerson( Mobile m )
+		{
+			if ( m.Criminal || m.Kills > 0 )
+				return true;
+
+			return m is PlayerMobile && ((PlayerMobile)m).Fugitive == 1;
+		}
+
+		/// <summary>
+		/// Disguise kits and illusion magic that fool guards into ignoring a wanted mobile.
+		/// </summary>
+		public static bool IsDisguised( Mobile m )
+		{
+			return DisguiseTimers.IsDisguised( m )
+				|| !m.CanBeginAction( typeof( PolymorphSpell ) )
+				|| !m.CanBeginAction( typeof( IncognitoSpell ) )
+				|| !m.CanBeginAction( typeof( Deception ) );
+		}
+
+		/// <summary>
+		/// Places where the law is not enforced, so being wanted does not matter.
+		/// </summary>
+		public static bool InLawlessRegion( Mobile m )
+		{
+			Region reg = m.Region;
+
+			return reg.IsPartOf( typeof( PublicRegion ) )
+				|| reg.IsPartOf( typeof( StartRegion ) )
+				|| reg.IsPartOf( typeof( SafeRegion ) )
+				|| reg.IsPartOf( typeof( ProtectedRegion ) )
+				|| ( reg.IsPartOf( typeof( NecromancerRegion ) ) && GetPlayerInfo.EvilPlayer( m ) );
+		}
+
 		public static bool GetMyEnemies( Mobile m, Mobile me, bool checkDisguise )
 		{
 			bool enemy = true;
@@ -1097,22 +1133,7 @@ namespace Server.Misc
 
 			if ( checkDisguise || (m.Region).Name == "the Castle of Knowledge" )
 			{
-				if ( DisguiseTimers.IsDisguised( m ) )
-				{
-					enemy = false;
-					trick = true;
-				}
-				if( !m.CanBeginAction( typeof( PolymorphSpell ) ) )
-				{
-					enemy = false;
-					trick = true;
-				}
-				if ( !m.CanBeginAction( typeof( IncognitoSpell ) ) )
-				{
-					enemy = false;
-					trick = true;
-				}
-				if ( !m.CanBeginAction( typeof( Deception ) ) )
+				if ( IsDisguised( m ) )
 				{
 					enemy = false;
 					trick = true;

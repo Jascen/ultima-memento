@@ -2133,27 +2133,7 @@ namespace Server.Mobiles
 			if ( !(this.CanSee( from )) || !(this.InLOS( from )) )
 				return false;
 
-			bool publicRegion = false;
-
-			if ( from.Region.IsPartOf( typeof( PublicRegion ) ) )
-				publicRegion = true;
-
-			if ( from.Region.IsPartOf( typeof( StartRegion ) ) )
-				publicRegion = true;
-
-			if ( from.Region.IsPartOf( typeof( SafeRegion ) ) )
-				publicRegion = true;
-
-			if ( from.Region.IsPartOf( typeof( ProtectedRegion ) ) )
-				publicRegion = true;
-
-			if ( from.Region.IsPartOf( typeof( NecromancerRegion ) ) && GetPlayerInfo.EvilPlayer( from ) )
-				publicRegion = true;
-
-			if ( !publicRegion && ( from.Criminal || from.Kills > 0 ) )
-				return false;
-
-			if ( !publicRegion && from is PlayerMobile && ((PlayerMobile)from).Fugitive == 1 )
+			if ( IntelligentAction.IsWantedPerson( from ) && !IntelligentAction.InLawlessRegion( from ) )
 				return false;
 
 			if ( IntelligentAction.GetMyEnemies( from, this, false ) )
