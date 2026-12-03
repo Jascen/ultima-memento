@@ -19,6 +19,7 @@
  ***************************************************************************/
 
 using System;
+using System.Collections.Generic;
 using System.Text;
 using Server;
 using Server.Network;
@@ -32,6 +33,7 @@ namespace Server
 		private int m_Header;
 		private int m_Strings;
 		private string m_HeaderArgs;
+		private List<KeyValuePair<int, string>> m_Entries;
 
 		public IEntity Entity{ get{ return m_Entity; } }
 		public int Hash{ get{ return 0x40000000 + m_Hash; } }
@@ -39,12 +41,24 @@ namespace Server
 		public int Header{ get{ return m_Header; } set{ m_Header = value; } }
 		public string HeaderArgs{ get{ return m_HeaderArgs; } set{ m_HeaderArgs = value; } }
 
+		/// <summary>
+		/// The (cliloc, arguments) pairs added to this list, in order. Null unless the list was created with recordEntries.
+		/// </summary>
+		public IList<KeyValuePair<int, string>> Entries{ get{ return m_Entries; } }
+
 		private static bool m_Enabled = false;
 
 		public static bool Enabled{ get{ return m_Enabled; } set{ m_Enabled = value; } }
 
-		public ObjectPropertyList( IEntity e ) : base( 0xD6 )
+		public ObjectPropertyList( IEntity e ) : this( e, false )
 		{
+		}
+
+		public ObjectPropertyList( IEntity e, bool recordEntries ) : base( 0xD6 )
+		{
+			if ( recordEntries )
+				m_Entries = new List<KeyValuePair<int, string>>();
+
 			EnsureCapacity( 128 );
 
 			m_Entity = e;
@@ -68,6 +82,9 @@ namespace Server
 				m_Header = number;
 				m_HeaderArgs = "";
 			}
+
+			if ( m_Entries != null )
+				m_Entries.Add( new KeyValuePair<int, string>( number, "" ) );
 
 			m_Stream.Write( number );
 			m_Stream.Write( (short) 0 );
@@ -106,6 +123,9 @@ namespace Server
 
 			AddHash( number );
 			AddHash( arguments.GetHashCode() );
+
+			if ( m_Entries != null )
+				m_Entries.Add( new KeyValuePair<int, string>( number, arguments ) );
 
 			m_Stream.Write( number );
 

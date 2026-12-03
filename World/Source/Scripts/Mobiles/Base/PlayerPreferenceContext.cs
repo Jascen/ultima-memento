@@ -85,6 +85,7 @@ namespace Server.Mobiles
 
 			SuppressSystemMessages = 8 < version ? reader.ReadBool() : false;
 			ModernTrackingEnabled = 9 < version ? reader.ReadBool() : true;
+			ItemPreviewUseTooltip = 10 < version ? reader.ReadBool() : true;
 		}
 
 		[CommandProperty(AccessLevel.GameMaster)]
@@ -125,6 +126,9 @@ namespace Server.Mobiles
 
 		[CommandProperty(AccessLevel.GameMaster)]
 		public bool IgnoreVendorGoldSafeguard { get; set; }
+
+		[CommandProperty(AccessLevel.GameMaster)]
+		public bool ItemPreviewUseTooltip { get; set; }
 
 		[CommandProperty(AccessLevel.GameMaster)]
 		public bool LegacyCarve { get; set; }
@@ -200,7 +204,7 @@ namespace Server.Mobiles
 
 		public void Serialize(GenericWriter writer)
 		{
-			writer.Write(10);
+			writer.Write(11);
 
 			writer.Write(DoubleClickID);
 			writer.Write(SuppressVendorTooltip);
@@ -245,6 +249,7 @@ namespace Server.Mobiles
 
 			writer.Write(SuppressSystemMessages);
 			writer.Write(ModernTrackingEnabled);
+			writer.Write(ItemPreviewUseTooltip);
 		}
 	}
 }

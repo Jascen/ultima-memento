@@ -233,6 +233,8 @@ namespace Server.Engines.Help
 			Setting_DoubleClickToTalk,
 			Setting_GumpImages_Info,
 			Setting_GumpImages,
+			Setting_ItemPreviewUseTooltip_Info,
+			Setting_ItemPreviewUseTooltip,
 			Setting_LegacyCarve_Info,
 			Setting_LegacyCarve,
 			Show_LootOptions_Info,
@@ -998,6 +1000,7 @@ namespace Server.Engines.Help
 				case PageActionType.Setting_SingleAttemptID: return from.Preferences.SingleAttemptID;
 				case PageActionType.Setting_ColorlessFabricBreakdown: return from.Preferences.ColorlessFabricBreakdown;
 				case PageActionType.Setting_LegacyCarve: return from.Preferences.LegacyCarve;
+				case PageActionType.Setting_ItemPreviewUseTooltip: return from.Preferences.ItemPreviewUseTooltip;
 
 				case PageActionType.Setting_Playstyle_Normal: return !from.Preferences.CharacterEvil && !from.Preferences.CharacterOriental && from.Preferences.CharacterBarbaric == 0;
 				case PageActionType.Setting_Playstyle_Evil: return from.Preferences.CharacterEvil;
@@ -1520,6 +1523,12 @@ namespace Server.Engines.Help
 				{
 					reopenPage = true;
 					from.Preferences.LegacyCarve = !from.Preferences.LegacyCarve;
+					break;
+				}
+				case PageActionType.Setting_ItemPreviewUseTooltip:
+				{
+					reopenPage = true;
+					from.Preferences.ItemPreviewUseTooltip = !from.Preferences.ItemPreviewUseTooltip;
 					break;
 				}
 
@@ -2485,6 +2494,14 @@ namespace Server.Engines.Help
 				{
 					title = "Legacy Carve";
 					info = "When enabled, carving humanoid corpses will turn them into bones. Warning: Enabling this setting may cause an awkward looting experience after carving.";
+					break;
+				}
+
+				case PageActionType.Setting_ItemPreviewUseTooltip_Info:
+				{
+					returnPage = PageActionType.Show_Preferences;
+					title = "Item Preview Tooltips";
+					info = "When enabled, item previews (such as choosing an item from a Magical Relic Chest) show the item itself, and you hover over it to see its properties. When disabled, the item's properties are listed directly on the gump.";
 					break;
 				}
 

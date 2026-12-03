@@ -50,6 +50,9 @@ namespace Server.Engines.Help
 			AddSetting(xs, rowY, from, "Gump Images", PageActionType.Setting_GumpImages, PageActionType.Setting_GumpImages_Info);
 			if ( isEvenRow ){ rowY += ROW_HEIGHT; isEvenRow=false; xs=FIRST_COL_X; } else { isEvenRow=true; xs=THIRD_COL_X; }
 
+			AddSetting(xs, rowY, from, "Item Preview Tooltips", PageActionType.Setting_ItemPreviewUseTooltip, PageActionType.Setting_ItemPreviewUseTooltip_Info);
+			if ( isEvenRow ){ rowY += ROW_HEIGHT; isEvenRow=false; xs=FIRST_COL_X; } else { isEvenRow=true; xs=THIRD_COL_X; }
+
 			AddSetting(xs, rowY, from, "Message Colors", PageActionType.Setting_MessageColors, PageActionType.Setting_MessageColors_Info);
 			if ( isEvenRow ){ rowY += ROW_HEIGHT; isEvenRow=false; xs=FIRST_COL_X; } else { isEvenRow=true; xs=THIRD_COL_X; }
 
