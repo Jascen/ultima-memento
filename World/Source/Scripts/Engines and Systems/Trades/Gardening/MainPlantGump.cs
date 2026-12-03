@@ -148,7 +148,7 @@ namespace Server.Engines.Plants
 				if ( m_Plant.PlantType == PlantType.CypressTwisted || m_Plant.PlantType == PlantType.CypressStraight )
 					AddItem( 130 + typeInfo.OffsetX, 96 + typeInfo.OffsetY, 0x0CCA, hueInfo.Hue );
 				else
-					AddItem( 130 + typeInfo.OffsetX, 96 + typeInfo.OffsetY, typeInfo.ItemID, hueInfo.Hue );
+					AddItem( 130 + typeInfo.OffsetX, 96 + typeInfo.OffsetY, typeInfo.ItemID, typeInfo.GetHue( m_Plant.PlantHue ) );
 			}
 
 			if ( status != PlantStatus.BowlOfDirt )

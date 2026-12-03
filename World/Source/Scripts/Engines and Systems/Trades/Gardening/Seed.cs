@@ -56,6 +56,14 @@ namespace Server.Engines.Plants
 			return new Seed( PlantTypeInfo.RandomBonsai( increaseRatio ), PlantHue.Plain, false );
 		}
 
+		private const int PeculiarGroups = 5;
+
+		// A peculiar seed from any group, each group equally likely
+		public static Seed RandomPeculiarSeed()
+		{
+			return RandomPeculiarSeed( Utility.RandomMinMax( 1, PeculiarGroups ) );
+		}
+
 		public static Seed RandomPeculiarSeed( int group )
 		{
 			switch ( group )
@@ -63,6 +71,7 @@ namespace Server.Engines.Plants
 				case 1: return new Seed ( PlantTypeInfo.RandomPeculiarGroupOne(), PlantHue.Plain, false );
 				case 2: return new Seed ( PlantTypeInfo.RandomPeculiarGroupTwo(), PlantHue.Plain, false );
 				case 3: return new Seed ( PlantTypeInfo.RandomPeculiarGroupThree(), PlantHue.Plain, false );
+				case 5: return new Seed ( PlantTypeInfo.RandomPeculiarGroupFive(), PlantHue.Plain, false );
 				default: return new Seed ( PlantTypeInfo.RandomPeculiarGroupFour(), PlantHue.Plain, false );
 			}
 		}
@@ -101,7 +110,7 @@ namespace Server.Engines.Plants
 			if ( m_ShowType )
 			{
 				PlantTypeInfo typeInfo = PlantTypeInfo.GetInfo( m_PlantType );
-				list.Add( hueInfo.IsBright() ? 1061918 : 1061917, String.Concat( "#", title.ToString(), "\t#", typeInfo.Name.ToString() ) ); // [bright] ~1_COLOR~ ~2_TYPE~ seed
+				list.Add( hueInfo.IsBright() ? 1061918 : 1061917, String.Concat( "#", title.ToString(), "\t", typeInfo.NameArg ) ); // [bright] ~1_COLOR~ ~2_TYPE~ seed
 			}
 			else
 			{
@@ -113,14 +122,18 @@ namespace Server.Engines.Plants
 		{
 			PlantHueInfo hueInfo = PlantHueInfo.GetInfo( m_PlantHue );
 
+			int title = PlantTypeInfo.GetBonsaiTitle( m_PlantType );
+			if ( title == 0 ) // Not a bonsai
+				title = hueInfo.Name;
+
 			if ( m_ShowType )
 			{
 				PlantTypeInfo typeInfo = PlantTypeInfo.GetInfo( m_PlantType );
-				LabelTo( from, hueInfo.IsBright() ? 1061918 : 1061917, String.Concat( "#", hueInfo.Name.ToString(), "\t#", typeInfo.Name.ToString() ) ); // [bright] ~1_COLOR~ ~2_TYPE~ seed
+				LabelTo( from, hueInfo.IsBright() ? 1061918 : 1061917, String.Concat( "#", title.ToString(), "\t", typeInfo.NameArg ) ); // [bright] ~1_COLOR~ ~2_TYPE~ seed
 			}
 			else
 			{
-				LabelTo( from, hueInfo.IsBright() ? 1060839 : 1060838, String.Concat( "#", hueInfo.Name.ToString() ) ); // [bright] ~1_val~ seed
+				LabelTo( from, hueInfo.IsBright() ? 1060839 : 1060838, String.Concat( "#", title.ToString() ) ); // [bright] ~1_val~ seed
 			}
 		}
 
