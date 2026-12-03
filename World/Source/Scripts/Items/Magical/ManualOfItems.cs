@@ -5,6 +5,22 @@ using Server.Mobiles;
 
 namespace Server.Items
 {
+	public struct RelicModInfo
+	{
+		public SlayerName Slayer2 { get; set; }
+		public SlayerName Slayer { get; set; }
+		public int Skill5 { get; set; }
+		public int Skill5Val { get; set; }
+		public int Skill4 { get; set; }
+		public int Skill4Val { get; set; }
+		public int Skill3 { get; set; }
+		public int Skill3Val { get; set; }
+		public int Skill2 { get; set; }
+		public int Skill2Val { get; set; }
+		public int Skill1 { get; set; }
+		public int Skill1Val { get; set; }
+	}
+
 	public class ManualOfItems : Item
 	{
 		public const int NUMBER_OF_ARTIFACTS = 290;
@@ -201,10 +217,6 @@ namespace Server.Items
 					string sType = GetRelicArtyForBook( info.ButtonID, 2 );
 					string sName = GetRelicArtyForBook( info.ButtonID, 1 );
 					string sArty = sName;
-						if ( sArty == "Talisman, Holy" ){ sArty = "Talisman"; }
-						if ( sArty == "Talisman, Snake" ){ sArty = "Talisman"; }
-						if ( sArty == "Talisman, Totem" ){ sArty = "Talisman"; }
-						if ( sArty == "Talisman, Talisman" ){ sArty = "Talisman"; }
 						if ( m_Book.m_Extra != "" && m_Book.m_Extra != null ){ sArty = sArty + " " + m_Book.m_Extra; }
 
 					if ( sName != "" )
@@ -600,7 +612,19 @@ namespace Server.Items
 			return item;
 		}
 
-		public static void GiveItemBonus( Item item, int val1, int val2, int val3, int val4, int val5, double sk1, double sk2, double sk3, double sk4, double sk5, int slay1, int slay2 )
+		public void SetItemBonus( RelicModInfo info )
+		{
+			m_Skill_1 = info.Skill1; m_Value_1 = info.Skill1Val;
+			m_Skill_2 = info.Skill2; m_Value_2 = info.Skill2Val;
+			m_Skill_3 = info.Skill3; m_Value_3 = info.Skill3Val;
+			m_Skill_4 = info.Skill4; m_Value_4 = info.Skill4Val;
+			m_Skill_5 = info.Skill5; m_Value_5 = info.Skill5Val;
+			m_Slayer_1 = (int)info.Slayer;
+			m_Slayer_2 = (int)info.Slayer2;
+			InvalidateProperties();
+		}
+
+		public static void GiveItemBonus( Item item,int val1, int val2, int val3, int val4, int val5, double sk1, double sk2, double sk3, double sk4, double sk5, int slay1, int slay2 )
 		{
 			if ( item is BaseWeapon )
 			{
@@ -608,6 +632,7 @@ namespace Server.Items
 				if ( slay2 > 0 ){ ((BaseWeapon)item).Slayer2 = ResourceMods.GetSlayer( slay2 ); }
 
 				if ( val1 == 99 ){ ((BaseWeapon)item).SkillBonuses.SetValues(0, ((BaseWeapon)item).Skill, sk1); }
+				else if ( val1 == 100 && item is BaseRanged ){ ((BaseWeapon)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( 5 ), sk1); }
 				else if ( val1 > 0 ){ ((BaseWeapon)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( val1 ), sk1); }
 				if ( val2 > 0 ){ ((BaseWeapon)item).SkillBonuses.SetValues(1, ResourceMods.GetSkill( val2 ), sk2); }
 				if ( val3 > 0 ){ ((BaseWeapon)item).SkillBonuses.SetValues(2, ResourceMods.GetSkill( val3 ), sk3); }
@@ -617,7 +642,8 @@ namespace Server.Items
 			}
 			else if ( item is BaseArmor )
 			{
-				if ( val1 == 99 && item is BaseShield ){ ((BaseShield)item).SkillBonuses.SetValues(0, SkillName.Parry, sk1); }
+				if ( val1 == 99 ){ if ( item is BaseShield ){ ((BaseShield)item).SkillBonuses.SetValues(0, SkillName.Parry, sk1); } }
+				else if ( val1 == 100 ){ ((BaseArmor)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( 5 ), sk1); }
 				else if ( val1 > 0 ){ ((BaseArmor)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( val1 ), sk1); }
 				if ( val2 > 0 ){ ((BaseArmor)item).SkillBonuses.SetValues(1, ResourceMods.GetSkill( val2 ), sk2); }
 				if ( val3 > 0 ){ ((BaseArmor)item).SkillBonuses.SetValues(2, ResourceMods.GetSkill( val3 ), sk3); }
@@ -628,6 +654,7 @@ namespace Server.Items
 			else if ( item is BaseClothing )
 			{
 				if ( val1 == 99 ){}
+				else if ( val1 == 100 ){ ((BaseClothing)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( 5 ), sk1); }
 				else if ( val1 > 0 ){ ((BaseClothing)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( val1 ), sk1); }
 				if ( val2 > 0 ){ ((BaseClothing)item).SkillBonuses.SetValues(1, ResourceMods.GetSkill( val2 ), sk2); }
 				if ( val3 > 0 ){ ((BaseClothing)item).SkillBonuses.SetValues(2, ResourceMods.GetSkill( val3 ), sk3); }
@@ -638,6 +665,7 @@ namespace Server.Items
 			else if ( item is BaseTrinket )
 			{
 				if ( val1 == 99 ){}
+				else if ( val1 == 100 ){ ((BaseTrinket)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( 5 ), sk1); }
 				else if ( val1 > 0 ){ ((BaseTrinket)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( val1 ), sk1); }
 				if ( val2 > 0 ){ ((BaseTrinket)item).SkillBonuses.SetValues(1, ResourceMods.GetSkill( val2 ), sk2); }
 				if ( val3 > 0 ){ ((BaseTrinket)item).SkillBonuses.SetValues(2, ResourceMods.GetSkill( val3 ), sk3); }

@@ -18,7 +18,6 @@ namespace Server.Mobiles
 		public override bool InitialInnocent{ get{ return true; } }
 		public static Mobile m_Mobile;
 		public static Mobile m_Giver;
-		public static bool m_Pay;
 
 		public string MyAlignment;
 		public string MyItemText;
@@ -87,7 +86,7 @@ namespace Server.Mobiles
 			if ( !from.Blessed )
 			{
 				list.Add( new SpeechGumpEntry( from, this ) );
-				list.Add( new GiftGumpEntry( from, this, true ) );
+				list.Add( new GiftGumpEntry( from, this ) );
 			}
 		}
 
@@ -240,52 +239,32 @@ namespace Server.Mobiles
 
 		public class GiftGumpEntry : ContextMenuEntry
 		{
-			public GiftGumpEntry( Mobile from, Mobile giver, bool pay ) : base( 6163, 3 )
+			private readonly Mobile m_From;
+			private readonly EpicCharacter m_Epic;
+
+			public GiftGumpEntry( Mobile from, EpicCharacter giver ) : base( 6163, 3 )
 			{
-				m_Mobile = from;
-				m_Giver = giver;
-				m_Pay = pay;
+				m_From = from;
+				m_Epic = giver;
 			}
 
 			public override void OnClick()
 			{
-			    if( !( m_Mobile is PlayerMobile ) )
-				return;
+				PlayerMobile player = m_From as PlayerMobile;
+				if ( player == null )
+					return;
 
-				bool PassTest = false;
+				SetSpecialItemRequirement( player );
 
-				SetSpecialItemRequirement( m_Mobile );
+				if ( !m_Epic.CheckTributeRequirements( player ) )
+					return;
 
-				string merit = "bravery";
+				EpicCharacter epic = m_Epic;
+				string message = epic.Name + " will construct a relic of your choosing in exchange for 5,000 gold, " + epic.GetTributeDeedCost() + ", and your symbol of " + epic.GetTributeMerit() + " (" + GetSpecialItemRequirement( player ) + "). Do you wish to proceed?";
 
-				if ( ((EpicCharacter)m_Giver).MyAlignment == "good" && m_Pay ){ if ( m_Mobile.Fame >= 4000 && m_Mobile.Karma >= 4000 ){ PassTest = true; } merit = "valor"; }
-				else if ( ((EpicCharacter)m_Giver).MyAlignment == "evil" && m_Pay ){ if ( m_Mobile.Fame >= 4000 && m_Mobile.Karma <= -4000 ){ PassTest = true; } merit = "tenacity"; }
-				else if ( ((EpicCharacter)m_Giver).MyAlignment == "neutral" && m_Pay ){ if ( m_Mobile.Fame >= 7000 ){ PassTest = true; } }
-
-				if ( m_Mobile.TotalGold < 5000 && m_Pay )
-				{
-					m_Mobile.SendMessage( m_Giver.Name + " needs at least 5,000 gold to construct the item for you.");
-				}
-				else if ( !(HaveSpecialItemRequirement( m_Mobile )) && m_Pay )
-				{
-					m_Mobile.SendMessage( m_Giver.Name + " will need the a symbol of your " + merit + " (" + GetSpecialItemRequirement( m_Mobile ) + ").");
-				}
-				else if ( PassTest == true || !m_Pay )
-				{
-					PlayerMobile mobile = (PlayerMobile) m_Mobile;
-					{
-						if ( ! mobile.HasGump( typeof( EpicBookGump ) ) )
-						{
-							mobile.SendGump( new EpicBookGump( m_Mobile, m_Giver, 0, m_Pay ) );
-						}
-					}
-				}
-				else
-				{
-					m_Mobile.SendMessage( "Your deeds do not grant you a gift of tribute.");
-				}
-            }
-        }
+				player.SendGump( new ConfirmationGump( player, "Tribute Gift", message, () => epic.PayTribute( player ) ) );
+			}
+		}
 
 		public override void OnAfterSpawn()
 		{
@@ -1002,371 +981,342 @@ namespace Server.Mobiles
 			MyY = reader.ReadInt();
 		}
 
-		public class EpicBookGump : Gump
+		public string GetTributeMerit()
 		{
-			public EpicBookGump( Mobile from, Mobile giver, int page, bool pay ): base( 100, 100 )
-			{
-				string color = "#cfc990";
-				m_Mobile = from;
-				m_Giver = giver;
-				m_Pay = pay;
-
-				int NumberOfArtifacts = 291;	// SEE LISTING BELOW AND MAKE SURE IT MATCHES THE AMOUNT
-												// DO THIS NUMBER+1 IN THE OnResponse SECTION BELOW
-
-				decimal PageCount = NumberOfArtifacts / 16;
-				int TotalBookPages = ( 100000 ) + ( (int)Math.Ceiling( PageCount ) );
-
-				this.Closable=true;
-				this.Disposable=true;
-				this.Dragable=true;
-				this.Resizable=false;
-
-				AddPage(0);
-
-				int subItem = page * 16;
-
-				int showItem1 = subItem + 1;
-				int showItem2 = subItem + 2;
-				int showItem3 = subItem + 3;
-				int showItem4 = subItem + 4;
-				int showItem5 = subItem + 5;
-				int showItem6 = subItem + 6;
-				int showItem7 = subItem + 7;
-				int showItem8 = subItem + 8;
-				int showItem9 = subItem + 9;
-				int showItem10 = subItem + 10;
-				int showItem11 = subItem + 11;
-				int showItem12 = subItem + 12;
-				int showItem13 = subItem + 13;
-				int showItem14 = subItem + 14;
-				int showItem15 = subItem + 15;
-				int showItem16 = subItem + 16;
-
-				int page_prev = ( 100000 + page ) - 1;
-					if ( page_prev < 100000 ){ page_prev = TotalBookPages; }
-				int page_next = ( 100000 + page ) + 1;
-					if ( page_next > TotalBookPages ){ page_next = 100000; }
-
-				AddImage(0, 0, 7055, Server.Misc.PlayerSettings.GetGumpHue( from ));
-
-				AddButton(668, 9, 4017, 4017, page_prev, GumpButtonType.Reply, 0);
-
-				AddHtml( 61, 12, 579, 20, @"<BODY><BASEFONT Color=" + color + "><CENTER>TRIBUTE GIFTS</CENTER></BASEFONT></BODY>", (bool)false, (bool)false);
-
-				AddButton(9, 425, 4014, 4014, page_prev, GumpButtonType.Reply, 0);
-				AddButton(668, 425, 4005, 4005, page_next, GumpButtonType.Reply, 0);
-
-				int x = 83;
-				int y = 84;
-				int s = 84;
-				int z = 34;
-
-				y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem1, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem1, GumpButtonType.Reply, 0); } y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem2, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem2, GumpButtonType.Reply, 0); } y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem3, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem3, GumpButtonType.Reply, 0); } y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem4, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem4, GumpButtonType.Reply, 0); } y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem5, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem5, GumpButtonType.Reply, 0); } y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem6, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem6, GumpButtonType.Reply, 0); } y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem7, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem7, GumpButtonType.Reply, 0); } y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem8, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem8, GumpButtonType.Reply, 0); } y=s-3;
-				y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem1, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem2, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem3, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem4, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem5, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem6, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem7, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem8, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=s-3;
-
-				///////////////////////////////////////////////////////////////////////////////////
-
-				x = 375;
-				y = s;
-
-				y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem9, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem9, GumpButtonType.Reply, 0); } y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem10, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem10, GumpButtonType.Reply, 0); } y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem11, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem11, GumpButtonType.Reply, 0); } y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem12, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem12, GumpButtonType.Reply, 0); } y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem13, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem13, GumpButtonType.Reply, 0); } y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem14, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem14, GumpButtonType.Reply, 0); } y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem15, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem15, GumpButtonType.Reply, 0); } y=y+z;
-				if ( Server.Items.ManualOfItems.GetRelicArtyForBook( showItem16, 1 ) != "" ){ AddButton(x, y, 2447, 2447, showItem16, GumpButtonType.Reply, 0); } y=s-3;
-				y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem9, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem10, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem11, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem12, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem13, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem14, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem15, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=y+z;
-				AddHtml( x+20, y, 155, 20, @"<BODY><BASEFONT Color=" + color + ">" + Server.Items.ManualOfItems.GetRelicArtyForBook( showItem16, 1 ) + "</BASEFONT></BODY>", (bool)false, (bool)false); y=s-3;
-			}
-
-			public override void OnResponse( NetState state, RelayInfo info )
-			{
-				EpicCharacter tribute = (EpicCharacter)m_Giver;
-				Mobile from = state.Mobile; 
-
-				bool passTest = false;
-
-				string merit = "bravery";
-				if ( tribute.MyAlignment == "good" ){ merit = "valor"; }
-				else if ( tribute.MyAlignment == "evil" ){ merit = "tenacity"; }
-
-				if ( tribute.MyAlignment == "good" && m_Pay && info.ButtonID > 0 && info.ButtonID < 300 && from.TotalGold >= 5000 && HaveSpecialItemRequirement( from ) )
-				{
-					if ( from.Fame >= 4000 && from.Karma >= 4000 )
-					{
-						from.Fame = from.Fame - 4000;
-						from.Karma = from.Karma - 4000;
-						passTest = true;
-					}
-				}
-				else if ( tribute.MyAlignment == "evil" && m_Pay && info.ButtonID > 0 && info.ButtonID < 300 && from.TotalGold >= 5000 && HaveSpecialItemRequirement( from ) )
-				{
-					if ( from.Fame >= 4000 && from.Karma <= -4000 )
-					{
-						from.Fame = from.Fame - 4000;
-						from.Karma = from.Karma + 4000;
-						passTest = true;
-					}
-				}
-				else if ( tribute.MyAlignment == "neutral" && m_Pay && info.ButtonID > 0 && info.ButtonID < 300 && from.TotalGold >= 5000 && HaveSpecialItemRequirement( from ) )
-				{
-					if ( from.Fame >= 7000 )
-					{
-						from.Fame = from.Fame - 7000;
-						passTest = true;
-					}
-				}
-
-				from.SendSound( 0x55 );
-                Container pack = from.Backpack;
-
-				if ( info.ButtonID >= 100000 )
-				{
-					int page = info.ButtonID - 100000;
-					from.SendGump( new EpicBookGump( from, m_Giver, page, m_Pay ) );
-				}
-				else if ( from.TotalGold < 5000 && m_Pay )
-				{
-					from.SendMessage( m_Giver.Name + " needs at least 5,000 gold to construct the item for you.");
-				}
-				else if ( !(HaveSpecialItemRequirement( from )) && m_Pay )
-				{
-					from.SendMessage( m_Giver.Name + " will need the a symbol of your " + merit + " (" + GetSpecialItemRequirement( from ) + ").");
-				}
-				else if ( ( passTest == true && pack.ConsumeTotal(typeof(Gold), 5000) ) || !m_Pay )
-				{
-					ClearSpecialItemRequirement( from );
-
-					string sType = Server.Items.ManualOfItems.GetRelicArtyForBook( info.ButtonID, 2 );
-					string sName = Server.Items.ManualOfItems.GetRelicArtyForBook( info.ButtonID, 1 );
-					string sArty = sName;
-						if ( sArty == "Talisman, Holy" ){ sArty = "Talisman"; }
-						if ( sArty == "Talisman, Snake" ){ sArty = "Talisman"; }
-						if ( sArty == "Talisman, Totem" ){ sArty = "Talisman"; }
-						sArty = sArty + " " + tribute.MyItemText;
-
-					if ( sName != "" )
-					{
-						Type itemType = ScriptCompiler.FindTypeByName( sType );
-						var reward = (Item)Activator.CreateInstance(itemType);
-
-						int points = tribute.MyItemPower;
-						if ( reward is IGiftable )
-						{
-							var gift = (IGiftable)reward;
-							gift.Owner = from;
-							gift.Gifter = "From " + m_Giver.Name + " " + m_Giver.Title;
-							gift.How = "Tribute To";
-							gift.Points = points;
-						}
-
-						reward.Name = sArty;
-						reward.Hue = tribute.MyItemHue;
-
-						AddToItem( reward, m_Giver );
-
-						from.AddToBackpack ( reward );
-
-						string sEntry = "has received the " + sArty + " from " + m_Giver.Name + " " + m_Giver.Title;
-						string sMessage = "You have received the " + sArty + " from " + m_Giver.Name + ".";
-
-						LoggingFunctions.LogGenericQuest( from, sEntry );
-
-						from.SendMessage( sMessage );
-						from.PlaySound( 0x3D );
-					}
-				}
-				else if ( passTest == false && info.ButtonID > 0 && info.ButtonID < 262 )
-				{
-					from.SendMessage( "Your deeds do not grant you a gift of tribute.");
-				}
-			}
+			if ( MyAlignment == "good" ){ return "valor"; }
+			if ( MyAlignment == "evil" ){ return "tenacity"; }
+			return "bravery";
 		}
 
-		public static void AddToItem( Item item, Mobile from )
+		public string GetTributeDeedCost()
 		{
-			if ( from.Name == "Lord Draxinusom" )
-			{
-				GiveGiftBonus( item, 6, 8, 34, 0, 0, 8.0, 8.0, 8.0, 0.0, 0.0, 23, 15 );
-			}
-			else if ( from.Name == "the Great Earth Serpent" )
-			{
-				GiveGiftBonus( item, 99, 32, 0, 0, 0, 10.0, 10.0, 0.0, 0.0, 0.0, 8, 15 );
-			}
-			else if ( from.Name == "Morphius" )
-			{
-				GiveGiftBonus( item, 36, 33, 44, 0, 0, 8.0, 8.0, 8.0, 0.0, 0.0, 35, 0 );
-			}
-			else if ( from.Name == "Mondain" )
-			{
-				GiveGiftBonus( item, 17, 31, 33, 0, 0, 8.0, 8.0, 8.0, 0.0, 0.0, 0, 0 );
-			}
-			else if ( from.Name == "Tyball" )
-			{
-				GiveGiftBonus( item, 1, 14, 50, 0, 100, 8.0, 8.0, 8.0, 0.0, 15.0, 0, 0 );
-			}
-			else if ( from.Name == "Arcadion" )
-			{
-				GiveGiftBonus( item, 99, 0, 0, 0, 0, 10.0, 0.0, 0.0, 0.0, 0.0, 5, 0 );
-			}
-			else if ( from.Name == "Samhayne" )
-			{
-				GiveGiftBonus( item, 99, 19, 12, 0, 0, 10.0, 10.0, 10.0, 0.0, 0.0, 34, 0 );
-			}
-			else if ( from.Name == "Seggallion" )
-			{
-				GiveGiftBonus( item, 99, 19, 12, 0, 0, 10.0, 10.0, 10.0, 0.0, 0.0, 34, 0 );
-			}
-			else if ( from.Name == "Minax" )
-			{
-				GiveGiftBonus( item, 17, 31, 33, 0, 0, 8.0, 8.0, 8.0, 0.0, 0.0, 0, 0 );
-			}
-			else if ( from.Name == "Nystal" )
-			{
-				GiveGiftBonus( item, 17, 31, 33, 0, 0, 8.0, 8.0, 8.0, 0.0, 0.0, 0, 0 );
-			}
-			else if ( from.Name == "Lord British" )
-			{
-				GiveGiftBonus( item, 99, 48, 38, 21, 0, 5.0, 5.0, 5.0, 5.0, 0.0, 11, 13 );
-			}
-			else if ( from.Name == "Lord Blackthorne" )
-			{
-				GiveGiftBonus( item, 99, 40, 25, 46, 0, 5.0, 5.0, 5.0, 5.0, 0.0, 5, 0 );
-			}
-			else if ( from.Name == "Geoffrey" )
-			{
-				GiveGiftBonus( item, 99, 48, 38, 21, 0, 5.0, 5.0, 5.0, 5.0, 0.0, 6, 31 );
-			}
-			else if ( from.Name == "Shimazu" )
-			{
-				GiveGiftBonus( item, 99, 9, 37, 38, 48, 5.0, 5.0, 5.0, 5.0, 5.0, 0, 0 );
-			}
-			else if ( from.Name == "Gorn" )
-			{
-				GiveGiftBonus( item, 99, 10, 23, 48, 52, 5.0, 5.0, 5.0, 5.0, 5.0, 27, 0 );
-			}
-			else if ( from.Name == "Jaana" )
-			{
-				GiveGiftBonus( item, 2, 23, 53, 0, 0, 8.0, 8.0, 8.0, 0.0, 0.0, 1, 0 );
-			}
-			else if ( from.Name == "Dupre" )
-			{
-				GiveGiftBonus( item, 99, 48, 38, 13, 0, 5.0, 5.0, 5.0, 5.0, 0.0, 1, 0 );
-			}
-			else if ( from.Name == "Gwenno" )
-			{
-				GiveGiftBonus( item, 16, 35, 39, 41, 0, 5.0, 5.0, 5.0, 5.0, 0.0, 0, 0 );
-			}
-			else if ( from.Name == "Iolo" )
-			{
-				GiveGiftBonus( item, 100, 48, 21, 29, 0, 5.0, 5.0, 5.0, 5.0, 0.0, 0, 0 );
-			}
-			else if ( from.Name == "Shamino" )
-			{
-				GiveGiftBonus( item, 99, 11, 29, 48, 52, 5.0, 5.0, 5.0, 5.0, 5.0, 33, 30 );
-			}
-			else if ( from.Name == "Stefano" )
-			{
-				GiveGiftBonus( item, 15, 25, 42, 43, 45, 5.0, 5.0, 5.0, 5.0, 5.0, 0, 0 );
-			}
-			else if ( from.Name == "Katrina" )
-			{
-				GiveGiftBonus( item, 3, 4, 24, 53, 0, 5.0, 5.0, 5.0, 5.0, 0.0, 0, 0 );
-			}
-			else if ( from.Name == "the Guardian" )
-			{
-				GiveGiftBonus( item, 99, 32, 0, 0, 0, 10.0, 10.0, 0.0, 0.0, 0.0, 0, 0 );
-			}
-			else if ( from.Name == "Garamon" )
-			{
-				GiveGiftBonus( item, 1, 14, 50, 0, 100, 8.0, 8.0, 8.0, 0.0, 15.0, 0, 0 );
-			}
-			else if ( from.Name == "Mors Gotha" )
-			{
-				GiveGiftBonus( item, 99, 48, 38, 13, 0, 5.0, 5.0, 5.0, 5.0, 0.0, 5, 0 );
-			}
-			else if ( from.Name == "Lethe" )
-			{
-				GiveGiftBonus( item, 22, 1, 36, 0, 0, 8.0, 8.0, 8.0, 0.0, 0.0, 0, 0 );
-			}
+			if ( MyAlignment == "neutral" ){ return "7,000 fame"; }
+			return "4,000 fame and karma";
 		}
 
-		public static void GiveGiftBonus( Item item, int val1, int val2, int val3, int val4, int val5, double sk1, double sk2, double sk3, double sk4, double sk5, int slay1, int slay2 )
+		private bool HasTributeDeeds( Mobile m )
 		{
-			if ( item is BaseWeapon )
-			{
-				if ( slay1 > 0 ){ ((BaseWeapon)item).Slayer = ResourceMods.GetSlayer( slay1 ); }
-				if ( slay2 > 0 ){ ((BaseWeapon)item).Slayer2 = ResourceMods.GetSlayer( slay2 ); }
+			if ( MyAlignment == "good" ){ return m.Fame >= 4000 && m.Karma >= 4000; }
+			if ( MyAlignment == "evil" ){ return m.Fame >= 4000 && m.Karma <= -4000; }
+			if ( MyAlignment == "neutral" ){ return m.Fame >= 7000; }
+			return false;
+		}
 
-				if ( val1 == 99 ){ ((BaseWeapon)item).SkillBonuses.SetValues(0, ((BaseWeapon)item).Skill, sk1); }
-				else if ( val1 == 100 && item is BaseRanged ){ ((BaseWeapon)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( 5 ), sk1); }
-				else if ( val1 > 0 ){ ((BaseWeapon)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( val1 ), sk1); }
-				if ( val2 > 0 ){ ((BaseWeapon)item).SkillBonuses.SetValues(1, ResourceMods.GetSkill( val2 ), sk2); }
-				if ( val3 > 0 ){ ((BaseWeapon)item).SkillBonuses.SetValues(2, ResourceMods.GetSkill( val3 ), sk3); }
-				if ( val4 > 0 ){ ((BaseWeapon)item).SkillBonuses.SetValues(3, ResourceMods.GetSkill( val4 ), sk4); }
-				if ( val5 == 100 ){ ((BaseWeapon)item).Attributes.EnhancePotions = (int)sk5;  }
-				else if ( val5 > 0 ){ ((BaseWeapon)item).SkillBonuses.SetValues(4, ResourceMods.GetSkill( val5 ), sk5); }
-			}
-			else if ( item is BaseArmor )
+		public bool CheckTributeRequirements( Mobile m )
+		{
+			if ( m.TotalGold < 5000 )
 			{
-				if ( val1 == 99 ){}
-				else if ( val1 == 100 ){ ((BaseArmor)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( 5 ), sk1); }
-				else if ( val1 > 0 ){ ((BaseArmor)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( val1 ), sk1); }
-				if ( val2 > 0 ){ ((BaseArmor)item).SkillBonuses.SetValues(1, ResourceMods.GetSkill( val2 ), sk2); }
-				if ( val3 > 0 ){ ((BaseArmor)item).SkillBonuses.SetValues(2, ResourceMods.GetSkill( val3 ), sk3); }
-				if ( val4 > 0 ){ ((BaseArmor)item).SkillBonuses.SetValues(3, ResourceMods.GetSkill( val4 ), sk4); }
-				if ( val5 == 100 ){ ((BaseArmor)item).Attributes.EnhancePotions = (int)sk5; }
-				else if ( val5 > 0 ){ ((BaseArmor)item).SkillBonuses.SetValues(4, ResourceMods.GetSkill( val5 ), sk5); }
+				m.SendMessage( Name + " needs at least 5,000 gold to construct the item for you." );
+				return false;
 			}
-			else if ( item is BaseClothing )
+
+			if ( !HaveSpecialItemRequirement( m ) )
 			{
-				if ( val1 == 99 ){}
-				else if ( val1 == 100 ){ ((BaseClothing)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( 5 ), sk1); }
-				else if ( val1 > 0 ){ ((BaseClothing)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( val1 ), sk1); }
-				if ( val2 > 0 ){ ((BaseClothing)item).SkillBonuses.SetValues(1, ResourceMods.GetSkill( val2 ), sk2); }
-				if ( val3 > 0 ){ ((BaseClothing)item).SkillBonuses.SetValues(2, ResourceMods.GetSkill( val3 ), sk3); }
-				if ( val4 > 0 ){ ((BaseClothing)item).SkillBonuses.SetValues(3, ResourceMods.GetSkill( val4 ), sk4); }
-				if ( val5 == 100 ){ ((BaseClothing)item).Attributes.EnhancePotions = (int)sk5; }
-				else if ( val5 > 0 ){ ((BaseClothing)item).SkillBonuses.SetValues(4, ResourceMods.GetSkill( val5 ), sk5); }
+				m.SendMessage( Name + " will need the a symbol of your " + GetTributeMerit() + " (" + GetSpecialItemRequirement( m ) + ")." );
+				return false;
 			}
-			else if ( item is BaseTrinket )
+
+			if ( !HasTributeDeeds( m ) )
 			{
-				if ( val1 == 99 ){}
-				else if ( val1 == 100 ){ ((BaseTrinket)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( 5 ), sk1); }
-				else if ( val1 > 0 ){ ((BaseTrinket)item).SkillBonuses.SetValues(0, ResourceMods.GetSkill( val1 ), sk1); }
-				if ( val2 > 0 ){ ((BaseTrinket)item).SkillBonuses.SetValues(1, ResourceMods.GetSkill( val2 ), sk2); }
-				if ( val3 > 0 ){ ((BaseTrinket)item).SkillBonuses.SetValues(2, ResourceMods.GetSkill( val3 ), sk3); }
-				if ( val4 > 0 ){ ((BaseTrinket)item).SkillBonuses.SetValues(3, ResourceMods.GetSkill( val4 ), sk4); }
-				if ( val5 == 100 ){ ((BaseTrinket)item).Attributes.EnhancePotions = (int)sk5; }
-				else if ( val5 > 0 ){ ((BaseTrinket)item).SkillBonuses.SetValues(4, ResourceMods.GetSkill( val5 ), sk5); }
+				m.SendMessage( "Your deeds do not grant you a gift of tribute." );
+				return false;
 			}
+
+			return true;
+		}
+
+		public void PayTribute( Mobile m )
+		{
+			// Re-check: the player may have spent gold, lost fame or dropped the symbol while the confirmation was open
+			if ( Deleted || !CheckTributeRequirements( m ) )
+				return;
+
+			if ( !m.Backpack.ConsumeTotal( typeof( Gold ), 5000 ) )
+			{
+				m.SendMessage( Name + " needs at least 5,000 gold to construct the item for you." );
+				return;
+			}
+
+			if ( MyAlignment == "good" ){ m.Fame -= 4000; m.Karma -= 4000; }
+			else if ( MyAlignment == "evil" ){ m.Fame -= 4000; m.Karma += 4000; }
+			else { m.Fame -= 7000; }
+
+			ClearSpecialItemRequirement( m );
+			LoggingFunctions.LogGenericQuest( m, "has received a relic from " + Name + " " + Title );
+			GiveRewardChest( m );
+		}
+
+		private void GiveRewardChest( Mobile m )
+		{
+			ManualOfItems chest = CreateRewardChest( m );
+			m.AddToBackpack( chest );
+			m.SendMessage( "A relic chest has been placed in your pack. Open it to choose your reward." );
+			m.PlaySound( 0x3D );
+			m.CloseGump( typeof( ManualOfItems.RelicBoxGump ) );
+			m.SendGump( new ManualOfItems.RelicBoxGump( m, chest, 999999 ) );
+		}
+
+		private ManualOfItems CreateRewardChest( Mobile owner )
+		{
+			ManualOfItems chest = new ManualOfItems();
+			chest.Name = "Chest of Relics " + MyItemText;
+			if ( MyItemHue > 0 ){ chest.Hue = MyItemHue; }
+			chest.m_Charges = 1;
+			chest.m_Owner = owner;
+			chest.m_Extra = MyItemText;
+			chest.m_Hue = MyItemHue;
+			chest.m_Points = MyItemPower;
+			chest.m_FromWho = "From " + Name + " " + Title;
+			chest.m_HowGiven = "Tribute To";
+
+			// Skill numbers are ResourceMods.GetSkill ids; 99 = the item's own skill, 100 = Marksmanship (see ManualOfItems.GiveItemBonus)
+			switch ( Name )
+			{
+				case "Lord Draxinusom":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 6, Skill1Val = 8,
+						Skill2 = 8, Skill2Val = 8,
+						Skill3 = 34, Skill3Val = 8,
+						Slayer = SlayerName.EarthShatter,
+						Slayer2 = SlayerName.Ophidian,
+					} );
+					break;
+				case "the Great Earth Serpent":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 99, Skill1Val = 10,
+						Skill2 = 32, Skill2Val = 10,
+						Slayer = SlayerName.SnakesBane,
+						Slayer2 = SlayerName.Ophidian,
+					} );
+					break;
+				case "Morphius":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 36, Skill1Val = 8,
+						Skill2 = 33, Skill2Val = 8,
+						Skill3 = 44, Skill3Val = 8,
+						Slayer = SlayerName.Fey,
+					} );
+					break;
+				case "Mondain":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 17, Skill1Val = 8,
+						Skill2 = 31, Skill2Val = 8,
+						Skill3 = 33, Skill3Val = 8,
+					} );
+					break;
+				case "Tyball":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 1, Skill1Val = 8,
+						Skill2 = 14, Skill2Val = 8,
+						Skill3 = 50, Skill3Val = 8,
+						Skill5 = 100, Skill5Val = 15,
+					} );
+					break;
+				case "Arcadion":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 99, Skill1Val = 10,
+						Slayer = SlayerName.Repond,
+					} );
+					break;
+				case "Samhayne":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 99, Skill1Val = 10,
+						Skill2 = 19, Skill2Val = 10,
+						Skill3 = 12, Skill3Val = 10,
+						Slayer = SlayerName.NeptunesBane,
+					} );
+					break;
+				case "Seggallion":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 99, Skill1Val = 10,
+						Skill2 = 19, Skill2Val = 10,
+						Skill3 = 12, Skill3Val = 10,
+						Slayer = SlayerName.NeptunesBane,
+					} );
+					break;
+				case "Minax":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 17, Skill1Val = 8,
+						Skill2 = 31, Skill2Val = 8,
+						Skill3 = 33, Skill3Val = 8,
+					} );
+					break;
+				case "Nystal":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 17, Skill1Val = 8,
+						Skill2 = 31, Skill2Val = 8,
+						Skill3 = 33, Skill3Val = 8,
+					} );
+					break;
+				case "Lord British":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 99, Skill1Val = 5,
+						Skill2 = 48, Skill2Val = 5,
+						Skill3 = 38, Skill3Val = 5,
+						Skill4 = 21, Skill4Val = 5,
+						Slayer = SlayerName.DaemonDismissal,
+						Slayer2 = SlayerName.BalronDamnation,
+					} );
+					break;
+				case "Lord Blackthorne":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 99, Skill1Val = 5,
+						Skill2 = 40, Skill2Val = 5,
+						Skill3 = 25, Skill3Val = 5,
+						Skill4 = 46, Skill4Val = 5,
+						Slayer = SlayerName.Repond,
+					} );
+					break;
+				case "Geoffrey":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 99, Skill1Val = 5,
+						Skill2 = 48, Skill2Val = 5,
+						Skill3 = 38, Skill3Val = 5,
+						Skill4 = 21, Skill4Val = 5,
+						Slayer = SlayerName.DragonSlaying,
+						Slayer2 = SlayerName.GiantKiller,
+					} );
+					break;
+				case "Shimazu":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 99, Skill1Val = 5,
+						Skill2 = 9, Skill2Val = 5,
+						Skill3 = 37, Skill3Val = 5,
+						Skill4 = 38, Skill4Val = 5,
+						Skill5 = 48, Skill5Val = 5,
+					} );
+					break;
+				case "Gorn":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 99, Skill1Val = 5,
+						Skill2 = 10, Skill2Val = 5,
+						Skill3 = 23, Skill3Val = 5,
+						Skill4 = 48, Skill4Val = 5,
+						Skill5 = 52, Skill5Val = 5,
+						Slayer = SlayerName.WizardSlayer,
+					} );
+					break;
+				case "Jaana":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 2, Skill1Val = 8,
+						Skill2 = 23, Skill2Val = 8,
+						Skill3 = 53, Skill3Val = 8,
+						Slayer = SlayerName.Silver,
+					} );
+					break;
+				case "Dupre":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 99, Skill1Val = 5,
+						Skill2 = 48, Skill2Val = 5,
+						Skill3 = 38, Skill3Val = 5,
+						Skill4 = 13, Skill4Val = 5,
+						Slayer = SlayerName.Silver,
+					} );
+					break;
+				case "Gwenno":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 16, Skill1Val = 5,
+						Skill2 = 35, Skill2Val = 5,
+						Skill3 = 39, Skill3Val = 5,
+						Skill4 = 41, Skill4Val = 5,
+					} );
+					break;
+				case "Iolo":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 100, Skill1Val = 5,
+						Skill2 = 48, Skill2Val = 5,
+						Skill3 = 21, Skill3Val = 5,
+						Skill4 = 29, Skill4Val = 5,
+					} );
+					break;
+				case "Shamino":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 99, Skill1Val = 5,
+						Skill2 = 11, Skill2Val = 5,
+						Skill3 = 29, Skill3Val = 5,
+						Skill4 = 48, Skill4Val = 5,
+						Skill5 = 52, Skill5Val = 5,
+						Slayer = SlayerName.WeedRuin,
+						Slayer2 = SlayerName.AnimalHunter,
+					} );
+					break;
+				case "Stefano":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 15, Skill1Val = 5,
+						Skill2 = 25, Skill2Val = 5,
+						Skill3 = 42, Skill3Val = 5,
+						Skill4 = 43, Skill4Val = 5,
+						Skill5 = 45, Skill5Val = 5,
+					} );
+					break;
+				case "Katrina":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 3, Skill1Val = 5,
+						Skill2 = 4, Skill2Val = 5,
+						Skill3 = 24, Skill3Val = 5,
+						Skill4 = 53, Skill4Val = 5,
+					} );
+					break;
+				case "the Guardian":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 99, Skill1Val = 10,
+						Skill2 = 32, Skill2Val = 10,
+					} );
+					break;
+				case "Garamon":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 1, Skill1Val = 8,
+						Skill2 = 14, Skill2Val = 8,
+						Skill3 = 50, Skill3Val = 8,
+						Skill5 = 100, Skill5Val = 15,
+					} );
+					break;
+				case "Mors Gotha":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 99, Skill1Val = 5,
+						Skill2 = 48, Skill2Val = 5,
+						Skill3 = 38, Skill3Val = 5,
+						Skill4 = 13, Skill4Val = 5,
+						Slayer = SlayerName.Repond,
+					} );
+					break;
+				case "Lethe":
+					chest.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = 22, Skill1Val = 8,
+						Skill2 = 1, Skill2Val = 8,
+						Skill3 = 36, Skill3Val = 8,
+					} );
+					break;
+			}
+
+			chest.InvalidateProperties();
+			return chest;
 		}
 
 		public override bool OnDragDrop( Mobile from, Item dropped )
@@ -1482,19 +1432,16 @@ namespace Server.Mobiles
 
 						if ( this.MyAlignment == "good" )
 						{
-							sMessage = "Ahhh...you found it and perhaps saved us all! Choose your reward.";
+							sMessage = "Ahhh...you found it and perhaps saved us all! Choose your reward from this chest.";
 						}
 						else if ( this.MyAlignment == "evil" )
 						{
-							sMessage = "Good! Everything is going to plan. Choose your reward.";
-						}
-
-						if ( !from.HasGump( typeof( EpicBookGump ) ) )
-						{
-							from.SendGump( new EpicBookGump( from, this, 0, false ) );
+							sMessage = "Good! Everything is going to plan. Choose your reward from this chest.";
 						}
 
 						dropped.Delete();
+
+						GiveRewardChest( from );
 					}
 					else
 					{
