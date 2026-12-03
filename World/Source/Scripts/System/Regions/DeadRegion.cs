@@ -24,6 +24,10 @@ namespace Server.Regions
 {
 	public class DeadRegion : BaseRegion
 	{
+		public DeadRegion( string name, Map map, int priority, params Rectangle3D[] area ) : base( name, map, priority, area )
+		{
+		}
+
 		public DeadRegion( XmlElement xml, Map map, Region parent ) : base( xml, map, parent )
 		{
 		}

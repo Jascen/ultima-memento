@@ -11,6 +11,10 @@ namespace Server.Regions
 {
 	public class CaveRegion : BaseRegion
 	{
+		public CaveRegion( string name, Map map, int priority, params Rectangle3D[] area ) : base( name, map, priority, area )
+		{
+		}
+
 		public CaveRegion( XmlElement xml, Map map, Region parent ) : base( xml, map, parent )
 		{
 		}

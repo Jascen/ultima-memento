@@ -161,6 +161,12 @@ namespace Server.Items
 
 		public void Mark( Mobile m )
 		{
+			if ( Server.Engines.Instancing.InstanceManager.IsInstanceMap( m.Map ) )
+			{
+				m.SendMessage( "You cannot mark runes inside an instance." );
+				return;
+			}
+
 			m_Marked = true;
 
 			bool setDesc = false;
