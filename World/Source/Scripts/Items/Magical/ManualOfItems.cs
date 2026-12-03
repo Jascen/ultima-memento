@@ -1,6 +1,7 @@
 using System;
 using Server.Network;
 using Server.Gumps;
+using Server.Mobiles;
 
 namespace Server.Items
 {
@@ -70,12 +71,14 @@ namespace Server.Items
 		public class RelicBoxGump : Gump
 		{
 			private readonly ManualOfItems m_Book;
+			private readonly int m_Page;
 
 			public RelicBoxGump( Mobile from, ManualOfItems relicBox, int page ): base( 50, 50 )
 			{
 				string color = "#cfc990";
 
 				m_Book = relicBox;
+				m_Page = page;
 				ManualOfItems pedia = (ManualOfItems)relicBox;
 
 				decimal PageCount = NUMBER_OF_ARTIFACTS / 16;
@@ -206,35 +209,92 @@ namespace Server.Items
 
 					if ( sName != "" )
 					{
-						Type itemType = ScriptCompiler.FindTypeByName( sType );
-						var reward = (Item)Activator.CreateInstance(itemType);
-						if ( reward is IGiftable )
+						var tempItem = GenerateItem(sType, sArty, from);
+						if ( tempItem == null )
 						{
-							var gift = (IGiftable)reward;
-							gift.Owner = m_Book.m_Owner ?? from;
-							gift.Gifter = m_Book.m_FromWho;
-							gift.How = m_Book.m_HowGiven;
-							gift.Points = m_Book.m_Points;
+							from.SendMessage( "You cannot generate this item." );
+							return;
 						}
 
-						reward.Name = sArty;
-						reward.Hue = m_Book.m_Hue;
+						int previewItemID = tempItem.ItemID;
 
-						GiveItemBonus( reward, m_Book.m_Skill_1, m_Book.m_Skill_2, m_Book.m_Skill_3, m_Book.m_Skill_4, m_Book.m_Skill_5, m_Book.m_Value_1, m_Book.m_Value_2, m_Book.m_Value_3, m_Book.m_Value_4, m_Book.m_Value_5, m_Book.m_Slayer_1, m_Book.m_Slayer_2 );
+						var gump = new ItemConfirmationGump((PlayerMobile)from, tempItem,
+						"Is this the item you would like to choose?",
+						() => {
+							if ( m_Book.Deleted || !m_Book.IsChildOf( from.Backpack ) || !( m_Book.m_AnyoneCanUse || m_Book.m_Owner == from ) )
+							{
+								from.SendMessage( "You no longer have access to that chest." );
+								return;
+							}
 
-						from.AddToBackpack ( reward );
-						string sMessage = "You now have the " + sArty + ".";
-						from.SendMessage( sMessage );
-						from.PlaySound( 0x1FA );
+							if ( 0 < m_Book.m_Charges )
+							{
+								var reward = GenerateItem(sType, sArty, from);
+								if ( reward == null )
+								{
+									from.SendMessage( "You cannot generate this item." );
+									return;
+								}
 
-						m_Book.m_Charges--;
-						m_Book.InvalidateProperties();
+								reward.ItemID = previewItemID;
+								if ( reward is IGiftable )
+								{
+									var gift = (IGiftable)reward;
+									gift.Owner = m_Book.m_Owner ?? from;
+									gift.Gifter = m_Book.m_FromWho;
+									gift.How = m_Book.m_HowGiven;
+									gift.Points = m_Book.m_Points;
+								}
 
-						if ( m_Book.m_Charges < 1 )
-						{
-							m_Book.Delete();
+								from.AddToBackpack ( reward );
+								string sMessage = "You now have the " + sArty + ".";
+								from.SendMessage( sMessage );
+								from.PlaySound( 0x1FA );
+
+								m_Book.m_Charges--;
+								m_Book.InvalidateProperties();
+							}
+
+							if ( m_Book.m_Charges < 1 )
+							{
+								m_Book.Delete();
+							}
+						},
+						() => {
+							if (m_Book.Deleted) return;
+
+							from.SendGump( new RelicBoxGump( from, m_Book, m_Page ) );
 						}
+						);
+
+						tempItem.Delete();
+						from.CloseGump(typeof(ItemConfirmationGump));
+						from.SendGump(gump);
 					}
+				}
+			}
+
+			private Item GenerateItem(string sType, string sArty, Mobile from)
+			{
+				Item reward = null;
+				try
+				{
+					Type itemType = ScriptCompiler.FindTypeByName( sType );
+					reward = Activator.CreateInstance( itemType ) as Item;
+
+					reward.Name = sArty;
+					reward.Hue = m_Book.m_Hue;
+
+					GiveItemBonus( reward, m_Book.m_Skill_1, m_Book.m_Skill_2, m_Book.m_Skill_3, m_Book.m_Skill_4, m_Book.m_Skill_5, m_Book.m_Value_1, m_Book.m_Value_2, m_Book.m_Value_3, m_Book.m_Value_4, m_Book.m_Value_5, m_Book.m_Slayer_1, m_Book.m_Slayer_2 );
+
+					return reward;
+				}
+				catch(Exception e)
+				{
+					if ( reward != null ) reward.Delete();
+
+					Console.WriteLine("Failed to generate relic item. Type ({0}) for Arty ({1}).", sType, sArty);
+					return null;
 				}
 			}
 		}

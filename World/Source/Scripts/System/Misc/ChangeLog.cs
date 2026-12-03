@@ -1328,6 +1328,7 @@ namespace Server.Misc
 					builder.Append("- Craft - Houses may now have storage increased via Carpentry upgrade deeds<br>");
 					builder.Append("- Gump - Shinobi spellbars are now accessible via [toolbars<br>");
 					builder.Append("- Gump - Jester spellbars are now accessible via [toolbars<br>");
+					builder.Append("- Gump - Add ability to preview items from magic relic chest<br>");
 					builder.Append("- Housekeeping - Refactor all custom spell systems<br>");
 					builder.Append("- Item - Research bag now warns before destroying spellbooks<br>");
 					builder.Append("- Item - Journal quest tomes now warn before pickup<br>");
