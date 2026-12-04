@@ -1337,6 +1337,8 @@ namespace Server.Misc
 					builder.Append("- Item - Adjusted Champion Skull labels<br>");
 					builder.Append("- Item - Add Examine option to describe Champion Skull power levels<br>");
 					builder.Append("- Item - Magic and Master Skeleton Keys can no longer unlock high level treasure map chests<br>");
+					builder.Append("- Item - Shield relics now always provide a Parry bonus<br>");
+					builder.Append("- Item - Some relics no longer get default Alchemy bonus<br>");
 					builder.Append("- Item - Iolo's relic weapons now grant Marksmanship<br>");
 					builder.Append("- Misc - Added discord announcement for stolen items<br>");
 					builder.Append("- Misc - Lawn Tools and Remodeling Tools can now deduct from Checks<br>");
