@@ -177,24 +177,17 @@ namespace Server.Mobiles
 										book.Hue = 0x541;
 										book.Name = "Chest of Shadowlord Relics";
 										book.m_Charges = 1;
-										book.m_Skill_1 = 99;
-										book.m_Skill_2 = 32;
-										book.m_Skill_3 = 0;
-										book.m_Skill_4 = 0;
-										book.m_Skill_5 = 0;
-										book.m_Value_1 = 10.0;
-										book.m_Value_2 = 10.0;
-										book.m_Value_3 = 0.0;
-										book.m_Value_4 = 0.0;
-										book.m_Value_5 = 0.0;
-										book.m_Slayer_1 = 5;
-										book.m_Slayer_2 = 0;
-										book.m_Owner = pmi.Mobile;
-										book.m_Extra = "of the Shadows";
-										book.m_FromWho = "Spawned from the Shadowlords";
-										book.m_HowGiven = "Acquired by";
-										book.m_Points = 200;
-										book.m_Hue = 0x541;
+										book.SetItemBonus( new RelicModInfo
+										{
+											ItemSkillVal = 10,
+											Skill2 = SkillName.MagicResist, Skill2Val = 10,
+											Slayer = SlayerName.Repond,
+										} );
+										book.Owner = pmi.Mobile;
+										book.Extra = "of the Shadows";
+										book.FromWho = "Spawned from the Shadowlords";
+										book.HowGiven = "Acquired by";
+										book.Points = 200;
 										pmi.Mobile.AddToBackpack( book );
 
 									pmi.Mobile.SendMessage("An item has appeared in your backpack!");
@@ -208,24 +201,17 @@ namespace Server.Mobiles
 								book.Hue = 0x541;
 								book.Name = "Chest of Shadowlord Relics";
 								book.m_Charges = 1;
-								book.m_Skill_1 = 99;
-								book.m_Skill_2 = 32;
-								book.m_Skill_3 = 0;
-								book.m_Skill_4 = 0;
-								book.m_Skill_5 = 0;
-								book.m_Value_1 = 10.0;
-								book.m_Value_2 = 10.0;
-								book.m_Value_3 = 0.0;
-								book.m_Value_4 = 0.0;
-								book.m_Value_5 = 0.0;
-								book.m_Slayer_1 = 5;
-								book.m_Slayer_2 = 0;
-								book.m_Owner = winner;
-								book.m_Extra = "of the Shadows";
-								book.m_FromWho = "Spawned from the Shadowlords";
-								book.m_HowGiven = "Acquired by";
-								book.m_Points = 200;
-								book.m_Hue = 0x541;
+								book.SetItemBonus( new RelicModInfo
+								{
+									ItemSkillVal = 10,
+									Skill2 = SkillName.MagicResist, Skill2Val = 10,
+									Slayer = SlayerName.Repond,
+								} );
+								book.Owner = winner;
+								book.Extra = "of the Shadows";
+								book.FromWho = "Spawned from the Shadowlords";
+								book.HowGiven = "Acquired by";
+								book.Points = 200;
 								winner.AddToBackpack( book );
 
 							winner.SendMessage("An item has appeared in your backpack!");

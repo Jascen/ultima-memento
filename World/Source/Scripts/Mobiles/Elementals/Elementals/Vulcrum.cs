@@ -159,24 +159,15 @@ namespace Server.Items
 							lexicon.Hue = 0x4EA;
 							lexicon.Name = "Chest of Vulcrum Relics";
 							lexicon.m_Charges = 1;
-							lexicon.m_Skill_1 = 0;
-							lexicon.m_Skill_2 = 0;
-							lexicon.m_Skill_3 = 0;
-							lexicon.m_Skill_4 = 0;
-							lexicon.m_Skill_5 = 0;
-							lexicon.m_Value_1 = 0.0;
-							lexicon.m_Value_2 = 0.0;
-							lexicon.m_Value_3 = 0.0;
-							lexicon.m_Value_4 = 0.0;
-							lexicon.m_Value_5 = 0.0;
-							lexicon.m_Slayer_1 = 19;
-							lexicon.m_Slayer_2 = 0;
-							lexicon.m_Owner = from;
-							lexicon.m_Extra = "of Vulcrum of the Flame";
-							lexicon.m_FromWho = "Taken from Vulcrum";
-							lexicon.m_HowGiven = "Acquired by";
-							lexicon.m_Points = 200;
-							lexicon.m_Hue = 0x4EA;
+							lexicon.SetItemBonus( new RelicModInfo
+							{
+								Slayer = SlayerName.FlameDousing,
+							} );
+							lexicon.Owner = from;
+							lexicon.Extra = "of Vulcrum of the Flame";
+							lexicon.FromWho = "Taken from Vulcrum";
+							lexicon.HowGiven = "Acquired by";
+							lexicon.Points = 200;
 							MyChest.DropItem( lexicon );
 					}
 				}

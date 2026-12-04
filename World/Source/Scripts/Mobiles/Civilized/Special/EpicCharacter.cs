@@ -1060,24 +1060,22 @@ namespace Server.Mobiles
 		{
 			ManualOfItems chest = new ManualOfItems();
 			chest.Name = "Chest of Relics " + MyItemText;
-			if ( MyItemHue > 0 ){ chest.Hue = MyItemHue; }
 			chest.m_Charges = 1;
-			chest.m_Owner = owner;
-			chest.m_Extra = MyItemText;
-			chest.m_Hue = MyItemHue;
-			chest.m_Points = MyItemPower;
-			chest.m_FromWho = "From " + Name + " " + Title;
-			chest.m_HowGiven = "Tribute To";
+			chest.Owner = owner;
+			chest.Extra = MyItemText;
+			chest.Hue = MyItemHue;
+			chest.Points = MyItemPower;
+			chest.FromWho = "From " + Name + " " + Title;
+			chest.HowGiven = "Tribute To";
 
-			// Skill numbers are ResourceMods.GetSkill ids; 99 = the item's own skill, 100 = Marksmanship (see ManualOfItems.GiveItemBonus)
 			switch ( Name )
 			{
 				case "Lord Draxinusom":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 6, Skill1Val = 8,
-						Skill2 = 8, Skill2Val = 8,
-						Skill3 = 34, Skill3Val = 8,
+						Skill1 = SkillName.ArmsLore, Skill1Val = 8,
+						Skill2 = SkillName.Blacksmith, Skill2Val = 8,
+						Skill3 = SkillName.Mining, Skill3Val = 8,
 						Slayer = SlayerName.EarthShatter,
 						Slayer2 = SlayerName.Ophidian,
 					} );
@@ -1085,8 +1083,8 @@ namespace Server.Mobiles
 				case "the Great Earth Serpent":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 99, Skill1Val = 10,
-						Skill2 = 32, Skill2Val = 10,
+						ItemSkillVal = 10,
+						Skill2 = SkillName.MagicResist, Skill2Val = 10,
 						Slayer = SlayerName.SnakesBane,
 						Slayer2 = SlayerName.Ophidian,
 					} );
@@ -1094,77 +1092,77 @@ namespace Server.Mobiles
 				case "Morphius":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 36, Skill1Val = 8,
-						Skill2 = 33, Skill2Val = 8,
-						Skill3 = 44, Skill3Val = 8,
+						Skill1 = SkillName.Necromancy, Skill1Val = 8,
+						Skill2 = SkillName.Meditation, Skill2Val = 8,
+						Skill3 = SkillName.Spiritualism, Skill3Val = 8,
 						Slayer = SlayerName.Fey,
 					} );
 					break;
 				case "Mondain":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 17, Skill1Val = 8,
-						Skill2 = 31, Skill2Val = 8,
-						Skill3 = 33, Skill3Val = 8,
+						Skill1 = SkillName.Psychology, Skill1Val = 8,
+						Skill2 = SkillName.Magery, Skill2Val = 8,
+						Skill3 = SkillName.Meditation, Skill3Val = 8,
 					} );
 					break;
 				case "Tyball":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 1, Skill1Val = 8,
-						Skill2 = 14, Skill2Val = 8,
-						Skill3 = 50, Skill3Val = 8,
-						Skill5 = 100, Skill5Val = 15,
+						Skill1 = SkillName.Alchemy, Skill1Val = 8,
+						Skill2 = SkillName.Cooking, Skill2Val = 8,
+						Skill3 = SkillName.Tasting, Skill3Val = 8,
+						EnhancePotions = 15,
 					} );
 					break;
 				case "Arcadion":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 99, Skill1Val = 10,
+						ItemSkillVal = 10,
 						Slayer = SlayerName.Repond,
 					} );
 					break;
 				case "Samhayne":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 99, Skill1Val = 10,
-						Skill2 = 19, Skill2Val = 10,
-						Skill3 = 12, Skill3Val = 10,
+						ItemSkillVal = 10,
+						Skill2 = SkillName.Seafaring, Skill2Val = 10,
+						Skill3 = SkillName.Cartography, Skill3Val = 10,
 						Slayer = SlayerName.NeptunesBane,
 					} );
 					break;
 				case "Seggallion":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 99, Skill1Val = 10,
-						Skill2 = 19, Skill2Val = 10,
-						Skill3 = 12, Skill3Val = 10,
+						ItemSkillVal = 10,
+						Skill2 = SkillName.Seafaring, Skill2Val = 10,
+						Skill3 = SkillName.Cartography, Skill3Val = 10,
 						Slayer = SlayerName.NeptunesBane,
 					} );
 					break;
 				case "Minax":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 17, Skill1Val = 8,
-						Skill2 = 31, Skill2Val = 8,
-						Skill3 = 33, Skill3Val = 8,
+						Skill1 = SkillName.Psychology, Skill1Val = 8,
+						Skill2 = SkillName.Magery, Skill2Val = 8,
+						Skill3 = SkillName.Meditation, Skill3Val = 8,
 					} );
 					break;
 				case "Nystal":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 17, Skill1Val = 8,
-						Skill2 = 31, Skill2Val = 8,
-						Skill3 = 33, Skill3Val = 8,
+						Skill1 = SkillName.Psychology, Skill1Val = 8,
+						Skill2 = SkillName.Magery, Skill2Val = 8,
+						Skill3 = SkillName.Meditation, Skill3Val = 8,
 					} );
 					break;
 				case "Lord British":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 99, Skill1Val = 5,
-						Skill2 = 48, Skill2Val = 5,
-						Skill3 = 38, Skill3Val = 5,
-						Skill4 = 21, Skill4Val = 5,
+						ItemSkillVal = 5,
+						Skill2 = SkillName.Tactics, Skill2Val = 5,
+						Skill3 = SkillName.Parry, Skill3Val = 5,
+						Skill4 = SkillName.Focus, Skill4Val = 5,
 						Slayer = SlayerName.DaemonDismissal,
 						Slayer2 = SlayerName.BalronDamnation,
 					} );
@@ -1172,20 +1170,20 @@ namespace Server.Mobiles
 				case "Lord Blackthorne":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 99, Skill1Val = 5,
-						Skill2 = 40, Skill2Val = 5,
-						Skill3 = 25, Skill3Val = 5,
-						Skill4 = 46, Skill4Val = 5,
+						ItemSkillVal = 5,
+						Skill2 = SkillName.Poisoning, Skill2Val = 5,
+						Skill3 = SkillName.Hiding, Skill3Val = 5,
+						Skill4 = SkillName.Stealth, Skill4Val = 5,
 						Slayer = SlayerName.Repond,
 					} );
 					break;
 				case "Geoffrey":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 99, Skill1Val = 5,
-						Skill2 = 48, Skill2Val = 5,
-						Skill3 = 38, Skill3Val = 5,
-						Skill4 = 21, Skill4Val = 5,
+						ItemSkillVal = 5,
+						Skill2 = SkillName.Tactics, Skill2Val = 5,
+						Skill3 = SkillName.Parry, Skill3Val = 5,
+						Skill4 = SkillName.Focus, Skill4Val = 5,
 						Slayer = SlayerName.DragonSlaying,
 						Slayer2 = SlayerName.GiantKiller,
 					} );
@@ -1193,69 +1191,69 @@ namespace Server.Mobiles
 				case "Shimazu":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 99, Skill1Val = 5,
-						Skill2 = 9, Skill2Val = 5,
-						Skill3 = 37, Skill3Val = 5,
-						Skill4 = 38, Skill4Val = 5,
-						Skill5 = 48, Skill5Val = 5,
+						ItemSkillVal = 5,
+						Skill2 = SkillName.Bushido, Skill2Val = 5,
+						Skill3 = SkillName.Ninjitsu, Skill3Val = 5,
+						Skill4 = SkillName.Parry, Skill4Val = 5,
+						Skill5 = SkillName.Tactics, Skill5Val = 5,
 					} );
 					break;
 				case "Gorn":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 99, Skill1Val = 5,
-						Skill2 = 10, Skill2Val = 5,
-						Skill3 = 23, Skill3Val = 5,
-						Skill4 = 48, Skill4Val = 5,
-						Skill5 = 52, Skill5Val = 5,
+						ItemSkillVal = 5,
+						Skill2 = SkillName.Camping, Skill2Val = 5,
+						Skill3 = SkillName.Healing, Skill3Val = 5,
+						Skill4 = SkillName.Tactics, Skill4Val = 5,
+						Skill5 = SkillName.Tracking, Skill5Val = 5,
 						Slayer = SlayerName.WizardSlayer,
 					} );
 					break;
 				case "Jaana":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 2, Skill1Val = 8,
-						Skill2 = 23, Skill2Val = 8,
-						Skill3 = 53, Skill3Val = 8,
+						Skill1 = SkillName.Anatomy, Skill1Val = 8,
+						Skill2 = SkillName.Healing, Skill2Val = 8,
+						Skill3 = SkillName.Veterinary, Skill3Val = 8,
 						Slayer = SlayerName.Silver,
 					} );
 					break;
 				case "Dupre":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 99, Skill1Val = 5,
-						Skill2 = 48, Skill2Val = 5,
-						Skill3 = 38, Skill3Val = 5,
-						Skill4 = 13, Skill4Val = 5,
+						ItemSkillVal = 5,
+						Skill2 = SkillName.Tactics, Skill2Val = 5,
+						Skill3 = SkillName.Parry, Skill3Val = 5,
+						Skill4 = SkillName.Knightship, Skill4Val = 5,
 						Slayer = SlayerName.Silver,
 					} );
 					break;
 				case "Gwenno":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 16, Skill1Val = 5,
-						Skill2 = 35, Skill2Val = 5,
-						Skill3 = 39, Skill3Val = 5,
-						Skill4 = 41, Skill4Val = 5,
+						Skill1 = SkillName.Discordance, Skill1Val = 5,
+						Skill2 = SkillName.Musicianship, Skill2Val = 5,
+						Skill3 = SkillName.Peacemaking, Skill3Val = 5,
+						Skill4 = SkillName.Provocation, Skill4Val = 5,
 					} );
 					break;
 				case "Iolo":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 100, Skill1Val = 5,
-						Skill2 = 48, Skill2Val = 5,
-						Skill3 = 21, Skill3Val = 5,
-						Skill4 = 29, Skill4Val = 5,
+						Skill1 = SkillName.Marksmanship, Skill1Val = 5,
+						Skill2 = SkillName.Tactics, Skill2Val = 5,
+						Skill3 = SkillName.Focus, Skill3Val = 5,
+						Skill4 = SkillName.Lumberjacking, Skill4Val = 5,
 					} );
 					break;
 				case "Shamino":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 99, Skill1Val = 5,
-						Skill2 = 11, Skill2Val = 5,
-						Skill3 = 29, Skill3Val = 5,
-						Skill4 = 48, Skill4Val = 5,
-						Skill5 = 52, Skill5Val = 5,
+						ItemSkillVal = 5,
+						Skill2 = SkillName.Carpentry, Skill2Val = 5,
+						Skill3 = SkillName.Lumberjacking, Skill3Val = 5,
+						Skill4 = SkillName.Tactics, Skill4Val = 5,
+						Skill5 = SkillName.Tracking, Skill5Val = 5,
 						Slayer = SlayerName.WeedRuin,
 						Slayer2 = SlayerName.AnimalHunter,
 					} );
@@ -1263,54 +1261,54 @@ namespace Server.Mobiles
 				case "Stefano":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 15, Skill1Val = 5,
-						Skill2 = 25, Skill2Val = 5,
-						Skill3 = 42, Skill3Val = 5,
-						Skill4 = 43, Skill4Val = 5,
-						Skill5 = 45, Skill5Val = 5,
+						Skill1 = SkillName.Searching, Skill1Val = 5,
+						Skill2 = SkillName.Hiding, Skill2Val = 5,
+						Skill3 = SkillName.RemoveTrap, Skill3Val = 5,
+						Skill4 = SkillName.Snooping, Skill4Val = 5,
+						Skill5 = SkillName.Stealing, Skill5Val = 5,
 					} );
 					break;
 				case "Katrina":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 3, Skill1Val = 5,
-						Skill2 = 4, Skill2Val = 5,
-						Skill3 = 24, Skill3Val = 5,
-						Skill4 = 53, Skill4Val = 5,
+						Skill1 = SkillName.Druidism, Skill1Val = 5,
+						Skill2 = SkillName.Taming, Skill2Val = 5,
+						Skill3 = SkillName.Herding, Skill3Val = 5,
+						Skill4 = SkillName.Veterinary, Skill4Val = 5,
 					} );
 					break;
 				case "the Guardian":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 99, Skill1Val = 10,
-						Skill2 = 32, Skill2Val = 10,
+						ItemSkillVal = 10,
+						Skill2 = SkillName.MagicResist, Skill2Val = 10,
 					} );
 					break;
 				case "Garamon":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 1, Skill1Val = 8,
-						Skill2 = 14, Skill2Val = 8,
-						Skill3 = 50, Skill3Val = 8,
-						Skill5 = 100, Skill5Val = 15,
+						Skill1 = SkillName.Alchemy, Skill1Val = 8,
+						Skill2 = SkillName.Cooking, Skill2Val = 8,
+						Skill3 = SkillName.Tasting, Skill3Val = 8,
+						EnhancePotions = 15,
 					} );
 					break;
 				case "Mors Gotha":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 99, Skill1Val = 5,
-						Skill2 = 48, Skill2Val = 5,
-						Skill3 = 38, Skill3Val = 5,
-						Skill4 = 13, Skill4Val = 5,
+						ItemSkillVal = 5,
+						Skill2 = SkillName.Tactics, Skill2Val = 5,
+						Skill3 = SkillName.Parry, Skill3Val = 5,
+						Skill4 = SkillName.Knightship, Skill4Val = 5,
 						Slayer = SlayerName.Repond,
 					} );
 					break;
 				case "Lethe":
 					chest.SetItemBonus( new RelicModInfo
 					{
-						Skill1 = 22, Skill1Val = 8,
-						Skill2 = 1, Skill2Val = 8,
-						Skill3 = 36, Skill3Val = 8,
+						Skill1 = SkillName.Forensics, Skill1Val = 8,
+						Skill2 = SkillName.Alchemy, Skill2Val = 8,
+						Skill3 = SkillName.Necromancy, Skill3Val = 8,
 					} );
 					break;
 			}

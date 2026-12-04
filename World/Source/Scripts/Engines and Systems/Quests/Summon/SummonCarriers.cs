@@ -862,24 +862,16 @@ namespace Server.Misc
 										book.Hue = myHue;
 										book.Name = "Chest of " + myName + " Relics";
 										book.m_Charges = 1;
-										book.m_Skill_1 = 99;
-										book.m_Skill_2 = 0;
-										book.m_Skill_3 = 0;
-										book.m_Skill_4 = 0;
-										book.m_Skill_5 = 0;
-										book.m_Value_1 = 10.0;
-										book.m_Value_2 = 0.0;
-										book.m_Value_3 = 0.0;
-										book.m_Value_4 = 0.0;
-										book.m_Value_5 = 0.0;
-										book.m_Slayer_1 = 5;
-										book.m_Slayer_2 = 0;
-										book.m_Owner = pmi.Mobile;
-										book.m_Extra = "of " + myName;
-										book.m_FromWho = "From " + m.Name;
-										book.m_HowGiven = "Won by";
-										book.m_Points = 250;
-										book.m_Hue = myHue;
+										book.SetItemBonus( new RelicModInfo
+										{
+											ItemSkillVal = 10,
+											Slayer = SlayerName.Repond,
+										} );
+										book.Owner = pmi.Mobile;
+										book.Extra = "of " + myName;
+										book.FromWho = "From " + m.Name;
+										book.HowGiven = "Won by";
+										book.Points = 250;
 										MyChest.AddItem( book );
 								}
 							}
@@ -895,24 +887,16 @@ namespace Server.Misc
 								book.Hue = myHue;
 								book.Name = "Chest of " + myName + " Relics";
 								book.m_Charges = 1;
-								book.m_Skill_1 = 99;
-								book.m_Skill_2 = 0;
-								book.m_Skill_3 = 0;
-								book.m_Skill_4 = 0;
-								book.m_Skill_5 = 0;
-								book.m_Value_1 = 10.0;
-								book.m_Value_2 = 0.0;
-								book.m_Value_3 = 0.0;
-								book.m_Value_4 = 0.0;
-								book.m_Value_5 = 0.0;
-								book.m_Slayer_1 = 5;
-								book.m_Slayer_2 = 0;
-								book.m_Owner = killer;
-								book.m_Extra = "of " + myName;
-								book.m_FromWho = "From " + m.Name;
-								book.m_HowGiven = "Won by";
-								book.m_Points = 250;
-								book.m_Hue = myHue;
+								book.SetItemBonus( new RelicModInfo
+								{
+									ItemSkillVal = 10,
+									Slayer = SlayerName.Repond,
+								} );
+								book.Owner = killer;
+								book.Extra = "of " + myName;
+								book.FromWho = "From " + m.Name;
+								book.HowGiven = "Won by";
+								book.Points = 250;
 								MyChest.AddItem( book );
 						}
 					}

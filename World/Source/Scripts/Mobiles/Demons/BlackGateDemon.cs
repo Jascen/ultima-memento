@@ -118,24 +118,17 @@ namespace Server.Mobiles
 					book.Hue = 0x497;
 					book.Name = "Chest of Demonic Relics";
 					book.m_Charges = 1;
-					book.m_Skill_1 = 99;
-					book.m_Skill_2 = 32;
-					book.m_Skill_3 = 0;
-					book.m_Skill_4 = 0;
-					book.m_Skill_5 = 0;
-					book.m_Value_1 = 10.0;
-					book.m_Value_2 = 10.0;
-					book.m_Value_3 = 0.0;
-					book.m_Value_4 = 0.0;
-					book.m_Value_5 = 0.0;
-					book.m_Slayer_1 = 14;
-					book.m_Slayer_2 = 0;
-					book.m_Owner = killer;
-					book.m_Extra = "of the Black Gate";
-					book.m_FromWho = "Found within the Black Gate";
-					book.m_HowGiven = "Acquired by";
-					book.m_Points = 150;
-					book.m_Hue = 0x497;
+					book.SetItemBonus( new RelicModInfo
+					{
+						ItemSkillVal = 10,
+						Skill2 = SkillName.MagicResist, Skill2Val = 10,
+						Slayer = SlayerName.Exorcism,
+					} );
+					book.Owner = killer;
+					book.Extra = "of the Black Gate";
+					book.FromWho = "Found within the Black Gate";
+					book.HowGiven = "Acquired by";
+					book.Points = 150;
 					MyChest.AddItem( book );
 			}
 

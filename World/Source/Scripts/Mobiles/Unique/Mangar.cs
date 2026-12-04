@@ -338,24 +338,19 @@ namespace Server.Items
 							lexicon.Hue = 0x497;
 							lexicon.Name = "Chest of Mangar Relics";
 							lexicon.m_Charges = 1;
-							lexicon.m_Skill_1 = 17;
-							lexicon.m_Skill_2 = 31;
-							lexicon.m_Skill_3 = 32;
-							lexicon.m_Skill_4 = 33;
-							lexicon.m_Skill_5 = 36;
-							lexicon.m_Value_1 = 5.0;
-							lexicon.m_Value_2 = 5.0;
-							lexicon.m_Value_3 = 5.0;
-							lexicon.m_Value_4 = 5.0;
-							lexicon.m_Value_5 = 5.0;
-							lexicon.m_Slayer_1 = 0;
-							lexicon.m_Slayer_2 = 0;
-							lexicon.m_Owner = from;
-							lexicon.m_Extra = "of Mangar the Dark";
-							lexicon.m_FromWho = "Taken from Mangar";
-							lexicon.m_HowGiven = "Acquired by";
-							lexicon.m_Points = 200;
-							lexicon.m_Hue = 0x497;
+							lexicon.SetItemBonus( new RelicModInfo
+							{
+								Skill1 = SkillName.Psychology, Skill1Val = 5,
+								Skill2 = SkillName.Magery, Skill2Val = 5,
+								Skill3 = SkillName.MagicResist, Skill3Val = 5,
+								Skill4 = SkillName.Meditation, Skill4Val = 5,
+								Skill5 = SkillName.Necromancy, Skill5Val = 5,
+							} );
+							lexicon.Owner = from;
+							lexicon.Extra = "of Mangar the Dark";
+							lexicon.FromWho = "Taken from Mangar";
+							lexicon.HowGiven = "Acquired by";
+							lexicon.Points = 200;
 							MyChest.DropItem( lexicon );
 					}
 

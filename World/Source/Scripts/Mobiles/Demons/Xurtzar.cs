@@ -171,24 +171,15 @@ namespace Server.Items
 							lexicon.Hue = 0x490;
 							lexicon.Name = "Chest of Xurtzar Relics";
 							lexicon.m_Charges = 1;
-							lexicon.m_Skill_1 = 0;
-							lexicon.m_Skill_2 = 0;
-							lexicon.m_Skill_3 = 0;
-							lexicon.m_Skill_4 = 0;
-							lexicon.m_Skill_5 = 0;
-							lexicon.m_Value_1 = 0.0;
-							lexicon.m_Value_2 = 0.0;
-							lexicon.m_Value_3 = 0.0;
-							lexicon.m_Value_4 = 0.0;
-							lexicon.m_Value_5 = 0.0;
-							lexicon.m_Slayer_1 = 11;
-							lexicon.m_Slayer_2 = 0;
-							lexicon.m_Owner = from;
-							lexicon.m_Extra = "of Xurtzar the caddellite dragon";
-							lexicon.m_FromWho = "Taken from Xurtzar";
-							lexicon.m_HowGiven = "Acquired by";
-							lexicon.m_Points = 200;
-							lexicon.m_Hue = 0x490;
+							lexicon.SetItemBonus( new RelicModInfo
+							{
+								Slayer = SlayerName.DaemonDismissal,
+							} );
+							lexicon.Owner = from;
+							lexicon.Extra = "of Xurtzar the caddellite dragon";
+							lexicon.FromWho = "Taken from Xurtzar";
+							lexicon.HowGiven = "Acquired by";
+							lexicon.Points = 200;
 							MyChest.DropItem( lexicon );
 					}
 				}

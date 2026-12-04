@@ -206,24 +206,16 @@ namespace Server.Items
 							lexicon.Hue = 0xB85;
 							lexicon.Name = "Chest of Surtaz Relics";
 							lexicon.m_Charges = 1;
-							lexicon.m_Skill_1 = Utility.RandomList( 31, 36 );
-							lexicon.m_Skill_2 = 0;
-							lexicon.m_Skill_3 = 0;
-							lexicon.m_Skill_4 = 0;
-							lexicon.m_Skill_5 = 0;
-							lexicon.m_Value_1 = 10.0;
-							lexicon.m_Value_2 = 0.0;
-							lexicon.m_Value_3 = 0.0;
-							lexicon.m_Value_4 = 0.0;
-							lexicon.m_Value_5 = 0.0;
-							lexicon.m_Slayer_1 = 1;
-							lexicon.m_Slayer_2 = 0;
-							lexicon.m_Owner = from;
-							lexicon.m_Extra = "of Surtaz the Fallen";
-							lexicon.m_FromWho = "Taken from Surtaz";
-							lexicon.m_HowGiven = "Acquired by";
-							lexicon.m_Points = 200;
-							lexicon.m_Hue = 0xB85;
+							lexicon.SetItemBonus( new RelicModInfo
+							{
+								Skill1 = Utility.RandomBool() ? SkillName.Magery : SkillName.Necromancy, Skill1Val = 10,
+								Slayer = SlayerName.Silver,
+							} );
+							lexicon.Owner = from;
+							lexicon.Extra = "of Surtaz the Fallen";
+							lexicon.FromWho = "Taken from Surtaz";
+							lexicon.HowGiven = "Acquired by";
+							lexicon.Points = 200;
 							MyChest.DropItem( lexicon );
 					}
 				}

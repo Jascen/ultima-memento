@@ -209,24 +209,17 @@ namespace Server.Items
 						book.Hue = 0x5B7;
 						book.Name = "Chest of Tarjan Relics";
 						book.m_Charges = 1;
-						book.m_Skill_1 = 99;
-						book.m_Skill_2 = 32;
-						book.m_Skill_3 = 0;
-						book.m_Skill_4 = 0;
-						book.m_Skill_5 = 0;
-						book.m_Value_1 = 10.0;
-						book.m_Value_2 = 10.0;
-						book.m_Value_3 = 0.0;
-						book.m_Value_4 = 0.0;
-						book.m_Value_5 = 0.0;
-						book.m_Slayer_1 = 11;
-						book.m_Slayer_2 = 0;
-						book.m_Owner = from;
-						book.m_Extra = "of the Mad God";
-						book.m_FromWho = "Taken from Tarjan";
-						book.m_HowGiven = "Acquired by";
-						book.m_Points = 100;
-						book.m_Hue = 0x5B7;
+						book.SetItemBonus( new RelicModInfo
+						{
+							ItemSkillVal = 10,
+							Skill2 = SkillName.MagicResist, Skill2Val = 10,
+							Slayer = SlayerName.DaemonDismissal,
+						} );
+						book.Owner = from;
+						book.Extra = "of the Mad God";
+						book.FromWho = "Taken from Tarjan";
+						book.HowGiven = "Acquired by";
+						book.Points = 100;
 						from.AddToBackpack( book );
 						from.SendMessage( "A small chest has been added to your pack!" );
 				}

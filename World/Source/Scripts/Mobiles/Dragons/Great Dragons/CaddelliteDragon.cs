@@ -192,24 +192,15 @@ namespace Server.Items
 							lexicon.Hue = 0x5B6;
 							lexicon.Name = "Chest of Vordinax Relics";
 							lexicon.m_Charges = 1;
-							lexicon.m_Skill_1 = 0;
-							lexicon.m_Skill_2 = 0;
-							lexicon.m_Skill_3 = 0;
-							lexicon.m_Skill_4 = 0;
-							lexicon.m_Skill_5 = 0;
-							lexicon.m_Value_1 = 0.0;
-							lexicon.m_Value_2 = 0.0;
-							lexicon.m_Value_3 = 0.0;
-							lexicon.m_Value_4 = 0.0;
-							lexicon.m_Value_5 = 0.0;
-							lexicon.m_Slayer_1 = 6;
-							lexicon.m_Slayer_2 = 0;
-							lexicon.m_Owner = from;
-							lexicon.m_Extra = "of Vordinax the Caddellite Dragon";
-							lexicon.m_FromWho = "Taken from Vordinax";
-							lexicon.m_HowGiven = "Acquired by";
-							lexicon.m_Points = 200;
-							lexicon.m_Hue = 0x5B6;
+							lexicon.SetItemBonus( new RelicModInfo
+							{
+								Slayer = SlayerName.DragonSlaying,
+							} );
+							lexicon.Owner = from;
+							lexicon.Extra = "of Vordinax the Caddellite Dragon";
+							lexicon.FromWho = "Taken from Vordinax";
+							lexicon.HowGiven = "Acquired by";
+							lexicon.Points = 200;
 							MyChest.DropItem( lexicon );
 					}
 				}

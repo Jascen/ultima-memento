@@ -94,24 +94,19 @@ namespace Server.Mobiles
 						book.Hue = 0xA20;
 						book.Name = "Chest of Kylearan Relics";
 						book.m_Charges = 1;
-						book.m_Skill_1 = 17;
-						book.m_Skill_2 = 31;
-						book.m_Skill_3 = 32;
-						book.m_Skill_4 = 33;
-						book.m_Skill_5 = 0;
-						book.m_Value_1 = 5.0;
-						book.m_Value_2 = 5.0;
-						book.m_Value_3 = 5.0;
-						book.m_Value_4 = 5.0;
-						book.m_Value_5 = 0.0;
-						book.m_Slayer_1 = 27;
-						book.m_Slayer_2 = 0;
-						book.m_Owner = m_Mobile;
-						book.m_Extra = "of the Archmage";
-						book.m_FromWho = "Gifted from Kylearan";
-						book.m_HowGiven = "Gifted to";
-						book.m_Points = 150;
-						book.m_Hue = 0xA20;
+						book.SetItemBonus( new RelicModInfo
+						{
+							Skill1 = SkillName.Psychology, Skill1Val = 5,
+							Skill2 = SkillName.Magery, Skill2Val = 5,
+							Skill3 = SkillName.MagicResist, Skill3Val = 5,
+							Skill4 = SkillName.Meditation, Skill4Val = 5,
+							Slayer = SlayerName.WizardSlayer,
+						} );
+						book.Owner = m_Mobile;
+						book.Extra = "of the Archmage";
+						book.FromWho = "Gifted from Kylearan";
+						book.HowGiven = "Gifted to";
+						book.Points = 150;
 						m_Mobile.AddToBackpack( book );
 						m_Mobile.SendMessage( "A small chest has been added to your pack!" );
 				}

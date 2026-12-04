@@ -161,24 +161,15 @@ namespace Server.Mobiles
 										book.ItemID = 0x1AA3;
 										book.Name = "Chest of Fire Titan Relics";
 										book.m_Charges = 1;
-										book.m_Skill_1 = 0;
-										book.m_Skill_2 = 0;
-										book.m_Skill_3 = 0;
-										book.m_Skill_4 = 0;
-										book.m_Skill_5 = 0;
-										book.m_Value_1 = 0.0;
-										book.m_Value_2 = 0.0;
-										book.m_Value_3 = 0.0;
-										book.m_Value_4 = 0.0;
-										book.m_Value_5 = 0.0;
-										book.m_Slayer_1 = 5;
-										book.m_Slayer_2 = 0;
-										book.m_Owner = pmi.Mobile;
-										book.m_Extra = "of the Flame";
-										book.m_FromWho = "Taken from Pyros";
-										book.m_HowGiven = "Acquired by";
-										book.m_Points = 300;
-										book.m_Hue = RewardColor;
+										book.SetItemBonus( new RelicModInfo
+										{
+											Slayer = SlayerName.Repond,
+										} );
+										book.Owner = pmi.Mobile;
+										book.Extra = "of the Flame";
+										book.FromWho = "Taken from Pyros";
+										book.HowGiven = "Acquired by";
+										book.Points = 300;
 										pmi.Mobile.AddToBackpack( book );
 
 									pmi.Mobile.SendMessage("An item has appeared in your backpack!");
@@ -193,24 +184,15 @@ namespace Server.Mobiles
 								book.ItemID = 0x1AA3;
 								book.Name = "Chest of Fire Titan Relics";
 								book.m_Charges = 1;
-								book.m_Skill_1 = 0;
-								book.m_Skill_2 = 0;
-								book.m_Skill_3 = 0;
-								book.m_Skill_4 = 0;
-								book.m_Skill_5 = 0;
-								book.m_Value_1 = 0.0;
-								book.m_Value_2 = 0.0;
-								book.m_Value_3 = 0.0;
-								book.m_Value_4 = 0.0;
-								book.m_Value_5 = 0.0;
-								book.m_Slayer_1 = 5;
-								book.m_Slayer_2 = 0;
-								book.m_Owner = winner;
-								book.m_Extra = "of the Flame";
-								book.m_FromWho = "Taken from Pyros";
-								book.m_HowGiven = "Acquired by";
-								book.m_Points = 300;
-								book.m_Hue = RewardColor;
+								book.SetItemBonus( new RelicModInfo
+								{
+									Slayer = SlayerName.Repond,
+								} );
+								book.Owner = winner;
+								book.Extra = "of the Flame";
+								book.FromWho = "Taken from Pyros";
+								book.HowGiven = "Acquired by";
+								book.Points = 300;
 								winner.AddToBackpack( book );
 
 							winner.SendMessage("An item has appeared in your backpack!");

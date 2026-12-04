@@ -1330,12 +1330,14 @@ namespace Server.Misc
 					builder.Append("- Gump - Jester spellbars are now accessible via [toolbars<br>");
 					builder.Append("- Gump - Add ability to preview items from magic relic chest<br>");
 					builder.Append("- Housekeeping - Refactor all custom spell systems<br>");
+					builder.Append("- Housekeeping - Refactor magic relic chests<br>");
 					builder.Append("- Item - Research bag now warns before destroying spellbooks<br>");
 					builder.Append("- Item - Journal quest tomes now warn before pickup<br>");
 					builder.Append("- Item - Fountain of Life now has 50 charges, up from 10<br>");
 					builder.Append("- Item - Adjusted Champion Skull labels<br>");
 					builder.Append("- Item - Add Examine option to describe Champion Skull power levels<br>");
 					builder.Append("- Item - Magic and Master Skeleton Keys can no longer unlock high level treasure map chests<br>");
+					builder.Append("- Item - Iolo's relic weapons now grant Marksmanship<br>");
 					builder.Append("- Misc - Added discord announcement for stolen items<br>");
 					builder.Append("- Misc - Lawn Tools and Remodeling Tools can now deduct from Checks<br>");
 					builder.Append("- Misc - Elementalism cannot be taught if the student has Magery or Necromancy<br>");

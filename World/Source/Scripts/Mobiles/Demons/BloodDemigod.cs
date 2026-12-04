@@ -74,24 +74,18 @@ namespace Server.Mobiles
 					book.Hue = 0x870;
 					book.Name = "Chest of Bloody Relics";
 					book.m_Charges = 1;
-					book.m_Skill_1 = 99;
-					book.m_Skill_2 = 2;
-					book.m_Skill_3 = 23;
-					book.m_Skill_4 = 0;
-					book.m_Skill_5 = 0;
-					book.m_Value_1 = 10.0;
-					book.m_Value_2 = 10.0;
-					book.m_Value_3 = 10.0;
-					book.m_Value_4 = 0.0;
-					book.m_Value_5 = 0.0;
-					book.m_Slayer_1 = 24;
-					book.m_Slayer_2 = 0;
-					book.m_Owner = killer;
-					book.m_Extra = "of Blood";
-					book.m_FromWho = "Taken from the Demigoddess of Blood";
-					book.m_HowGiven = "Acquired by";
-					book.m_Points = 150;
-					book.m_Hue = 0x870;
+					book.SetItemBonus( new RelicModInfo
+					{
+						ItemSkillVal = 10,
+						Skill2 = SkillName.Anatomy, Skill2Val = 10,
+						Skill3 = SkillName.Healing, Skill3Val = 10,
+						Slayer = SlayerName.BloodDrinking,
+					} );
+					book.Owner = killer;
+					book.Extra = "of Blood";
+					book.FromWho = "Taken from the Demigoddess of Blood";
+					book.HowGiven = "Acquired by";
+					book.Points = 150;
 					c.DropItem( book );
 			}
 		}

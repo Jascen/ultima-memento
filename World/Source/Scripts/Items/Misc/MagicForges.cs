@@ -333,24 +333,18 @@ namespace Server.Items
 												book.Hue = 0xB96;
 												book.Name = "Chest of Magical Serpent Relics";
 												book.m_Charges = 1;
-												book.m_Skill_1 = 99;
-												book.m_Skill_2 = 40;
-												book.m_Skill_3 = 0;
-												book.m_Skill_4 = 0;
-												book.m_Skill_5 = 0;
-												book.m_Value_1 = 10.0;
-												book.m_Value_2 = 15.0;
-												book.m_Value_3 = 0.0;
-												book.m_Value_4 = 0.0;
-												book.m_Value_5 = 0.0;
-												book.m_Slayer_1 = 8;
-												book.m_Slayer_2 = 15;
-												book.m_Owner = pmi.Mobile;
-												book.m_Extra = "of the Serpent";
-												book.m_FromWho = "From the Great Earth Serpent";
-												book.m_HowGiven = "Gifted to";
-												book.m_Points = 250;
-												book.m_Hue = 0xB96;
+												book.SetItemBonus( new RelicModInfo
+												{
+													ItemSkillVal = 10,
+													Skill2 = SkillName.Poisoning, Skill2Val = 15,
+													Slayer = SlayerName.SnakesBane,
+													Slayer2 = SlayerName.Ophidian,
+												} );
+												book.Owner = pmi.Mobile;
+												book.Extra = "of the Serpent";
+												book.FromWho = "From the Great Earth Serpent";
+												book.HowGiven = "Gifted to";
+												book.Points = 250;
 												pmi.Mobile.AddToBackpack( book );
 
 											BankCheck check = new BankCheck(5000);
@@ -369,24 +363,18 @@ namespace Server.Items
 										book.Hue = 0xB96;
 										book.Name = "Chest of Magical Serpent Relics";
 										book.m_Charges = 1;
-										book.m_Skill_1 = 99;
-										book.m_Skill_2 = 40;
-										book.m_Skill_3 = 0;
-										book.m_Skill_4 = 0;
-										book.m_Skill_5 = 0;
-										book.m_Value_1 = 10.0;
-										book.m_Value_2 = 15.0;
-										book.m_Value_3 = 0.0;
-										book.m_Value_4 = 0.0;
-										book.m_Value_5 = 0.0;
-										book.m_Slayer_1 = 8;
-										book.m_Slayer_2 = 15;
-										book.m_Owner = m;
-										book.m_Extra = "of the Serpent";
-										book.m_FromWho = "From the Great Earth Serpent";
-										book.m_HowGiven = "Gifted to";
-										book.m_Points = 250;
-										book.m_Hue = 0xB96;
+										book.SetItemBonus( new RelicModInfo
+										{
+											ItemSkillVal = 10,
+											Skill2 = SkillName.Poisoning, Skill2Val = 15,
+											Slayer = SlayerName.SnakesBane,
+											Slayer2 = SlayerName.Ophidian,
+										} );
+										book.Owner = m;
+										book.Extra = "of the Serpent";
+										book.FromWho = "From the Great Earth Serpent";
+										book.HowGiven = "Gifted to";
+										book.Points = 250;
 										m.AddToBackpack( book );
 
 									BankCheck check = new BankCheck(10000);
@@ -536,24 +524,18 @@ namespace Server.Items
 											book.Hue = 0x835;
 											book.Name = "Chest of Exodus Relics";
 											book.m_Charges = 1;
-											book.m_Skill_1 = 99;
-											book.m_Skill_2 = 32;
-											book.m_Skill_3 = 0;
-											book.m_Skill_4 = 0;
-											book.m_Skill_5 = 0;
-											book.m_Value_1 = 15.0;
-											book.m_Value_2 = 10.0;
-											book.m_Value_3 = 0.0;
-											book.m_Value_4 = 0.0;
-											book.m_Value_5 = 0.0;
-											book.m_Slayer_1 = 32;
-											book.m_Slayer_2 = 13;
-											book.m_Owner = pmi.Mobile;
-											book.m_Extra = "of Exodus";
-											book.m_FromWho = "From the Destruction of the Dark Core";
-											book.m_HowGiven = "Acquired by";
-											book.m_Points = 250;
-											book.m_Hue = 0x835;
+											book.SetItemBonus( new RelicModInfo
+											{
+												ItemSkillVal = 15,
+												Skill2 = SkillName.MagicResist, Skill2Val = 10,
+												Slayer = SlayerName.GolemDestruction,
+												Slayer2 = SlayerName.BalronDamnation,
+											} );
+											book.Owner = pmi.Mobile;
+											book.Extra = "of Exodus";
+											book.FromWho = "From the Destruction of the Dark Core";
+											book.HowGiven = "Acquired by";
+											book.Points = 250;
 											pmi.Mobile.AddToBackpack( book );
 
 										pmi.Mobile.SendMessage("An item has appeared in your backpack!");
@@ -571,24 +553,18 @@ namespace Server.Items
 									book.Hue = 0x835;
 									book.Name = "Chest of Exodus Relics";
 									book.m_Charges = 1;
-									book.m_Skill_1 = 99;
-									book.m_Skill_2 = 32;
-									book.m_Skill_3 = 0;
-									book.m_Skill_4 = 0;
-									book.m_Skill_5 = 0;
-									book.m_Value_1 = 15.0;
-									book.m_Value_2 = 10.0;
-									book.m_Value_3 = 0.0;
-									book.m_Value_4 = 0.0;
-									book.m_Value_5 = 0.0;
-									book.m_Slayer_1 = 32;
-									book.m_Slayer_2 = 13;
-									book.m_Owner = m;
-									book.m_Extra = "of Exodus";
-									book.m_FromWho = "From the Destruction of the Dark Core";
-									book.m_HowGiven = "Acquired by";
-									book.m_Points = 250;
-									book.m_Hue = 0x835;
+									book.SetItemBonus( new RelicModInfo
+									{
+										ItemSkillVal = 15,
+										Skill2 = SkillName.MagicResist, Skill2Val = 10,
+										Slayer = SlayerName.GolemDestruction,
+										Slayer2 = SlayerName.BalronDamnation,
+									} );
+									book.Owner = m;
+									book.Extra = "of Exodus";
+									book.FromWho = "From the Destruction of the Dark Core";
+									book.HowGiven = "Acquired by";
+									book.Points = 250;
 									m.AddToBackpack( book );
 									m.SendMessage("An item has appeared in your backpack!");
 							}
