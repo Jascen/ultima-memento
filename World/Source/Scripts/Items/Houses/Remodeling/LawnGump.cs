@@ -211,19 +211,34 @@ namespace Server.Gumps
 			else if (info.ButtonID == 999994)
 			{
 				BaseHouse house = BaseHouse.FindHouseAt( from );
-				if ( house != null )
-				{
-					if ( house.IsOwner(from) )
-						LawnSystem.RemoveLawns( house, from );
-					else
-						from.SendLocalizedMessage( 502092 ); // You must be in your house to do this.
-				}
-				else
+				if ( house == null || !house.IsOwner(from) )
 				{
 					from.SendLocalizedMessage( 502092 ); // You must be in your house to do this.
+					from.SendGump(new LawnGump(from, m_LawnTools, "", 999995, m_SelectedID, m_ItemPrice, m_ItemTitle));
+					return;
 				}
-                LawnTarget yt = new LawnTarget(m_LawnTools, from, 0, 0, "", "", 0);
-				yt.GumpUp();
+
+				LawnTools tools = m_LawnTools;
+				int selectedID = m_SelectedID;
+				int itemPrice = m_ItemPrice;
+				string itemTitle = m_ItemTitle;
+				from.SendGump(new ConfirmationGump(
+					from,
+					"Remove All Lawn Decorations?",
+					"Are you sure you want to remove all lawn decorations from this house? The gold will be refunded to your bank box.",
+					() =>
+					{
+						BaseHouse current = BaseHouse.FindHouseAt( from );
+						if ( current == null || !current.IsOwner(from) )
+							from.SendLocalizedMessage( 502092 ); // You must be in your house to do this.
+						else
+							LawnSystem.RemoveLawns( current, from );
+
+						LawnTarget yt = new LawnTarget(tools, from, 0, 0, "", "", 0);
+						yt.GumpUp();
+					},
+					() => from.SendGump(new LawnGump(from, tools, "", 999995, selectedID, itemPrice, itemTitle))
+				));
 			}
             else if (info.ButtonID == (int)Buttons.Next)
             {

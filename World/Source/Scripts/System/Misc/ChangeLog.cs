@@ -1342,6 +1342,7 @@ namespace Server.Misc
 					builder.Append("- Item - Iolo's relic weapons now grant Marksmanship<br>");
 					builder.Append("- Misc - Added discord announcement for stolen items<br>");
 					builder.Append("- Misc - Lawn Tools and Remodeling Tools can now deduct from Checks<br>");
+					builder.Append("- Misc - Lawn Tools and Remodeling Tools now confirm before removing all decorations<br>");
 					builder.Append("- Misc - Elementalism cannot be taught if the student has Magery or Necromancy<br>");
 					builder.Append("- Misc - Placing traps now performs a Stealth check before revealing players<br>");
 					builder.Append("- Misc - Magery or Necromancy cannot be taught if the student has Elementalism<br>");
