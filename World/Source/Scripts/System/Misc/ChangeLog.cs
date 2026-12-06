@@ -1378,6 +1378,7 @@ namespace Server.Misc
 					builder.Append("- Item - Fountain of Life no longer wastes charges on already-enhanced bandages<br>");
 					builder.Append("- Misc - Fix issue where rare mobs could be teleported to Lodoria instead of a dungeon<br>");
 					builder.Append("- Misc - Fix crash from Lawn Tools and Remodeling Tools placement<br>");
+					builder.Append("- Misc - Lawn Tools and Remodeling Tools no longer require line of sight to remove decorations<br>");
 					builder.Append("- Misc - Fix issue where Hoard Minions would not delete after server restart<br>");
 					builder.Append("- Misc - Reagent jars on space ship are no longer empty<br>");
 					builder.Append("- Misc - Trap secondary effects now trigger even if the target is dead<br>");
