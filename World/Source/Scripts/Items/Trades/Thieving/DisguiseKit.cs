@@ -166,15 +166,18 @@ namespace Server.Items
 					m_Player.RaceBody();
 				}
 			
+				BuffInfo.RemoveBuff( m_Player, BuffIcon.Incognito );
 				DisguiseTimers.RemoveTimer( m_Player );
 			}
 		}
-		
+
 		public static void CreateTimer( Mobile m, TimeSpan delay )
 		{
-			if ( m != null )
-				if ( !m_Timers.Contains( m ) )
-					m_Timers[m] = new InternalTimer( m, delay );
+			if ( m == null )
+				return;
+
+			RemoveTimer( m );
+			m_Timers[m] = new InternalTimer( m, delay );
 		}
 		
 		public static void StartTimer( Mobile m )
