@@ -44,6 +44,9 @@ namespace Server.Engines.Help
 				if ( isEvenRow ){ rowY += ROW_HEIGHT; isEvenRow=false; xs=FIRST_COL_X; } else { isEvenRow=true; xs=THIRD_COL_X; }
 			}
 
+			AddSetting(xs, rowY, from, "Double Click Remove Decorations", PageActionType.Setting_DoubleClickRemoveDecorations, PageActionType.Setting_DoubleClickRemoveDecorations_Info);
+			if ( isEvenRow ){ rowY += ROW_HEIGHT; isEvenRow=false; xs=FIRST_COL_X; } else { isEvenRow=true; xs=THIRD_COL_X; }
+
 			AddSetting(xs, rowY, from, "Double Click Talk", PageActionType.Setting_DoubleClickToTalk, PageActionType.Setting_DoubleClickToTalk_Info);
 			if ( isEvenRow ){ rowY += ROW_HEIGHT; isEvenRow=false; xs=FIRST_COL_X; } else { isEvenRow=true; xs=THIRD_COL_X; }
 

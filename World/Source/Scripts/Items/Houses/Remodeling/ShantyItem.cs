@@ -133,6 +133,32 @@ namespace Server.Items
             }
         }
 
+        public override void OnDoubleClick(Mobile from)
+        {
+            PlayerMobile player = from as PlayerMobile;
+            if ( player == null || !player.Preferences.DoubleClickRemoveDecorations )
+            {
+                base.OnDoubleClick(from);
+                return;
+            }
+
+            if ( !CanRemove( from ) )
+                return;
+
+            player.SendGump( ItemConfirmationGump.Create( player, this, false, "Remove Decoration",
+                string.Format( "Remove {0}? {1} gold will be refunded to your bank box.", Title, Price ),
+                () => {
+                    if ( !Deleted && CanRemove( from ) )
+                        Refund( from );
+                }
+            ) );
+        }
+
+        private bool CanRemove( Mobile from )
+        {
+            return House != null && ( House.IsCoOwner( from ) || House.IsOwner( from ) || from.AccessLevel >= AccessLevel.GameMaster );
+        }
+
         public override void Serialize(GenericWriter writer)
         {
             base.Serialize(writer);

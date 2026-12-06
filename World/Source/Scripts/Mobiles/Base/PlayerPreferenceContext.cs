@@ -86,6 +86,7 @@ namespace Server.Mobiles
 			SuppressSystemMessages = 8 < version ? reader.ReadBool() : false;
 			ModernTrackingEnabled = 9 < version ? reader.ReadBool() : true;
 			ItemPreviewUseTooltip = 10 < version ? reader.ReadBool() : true;
+			DoubleClickRemoveDecorations = 11 < version ? reader.ReadBool() : false;
 		}
 
 		[CommandProperty(AccessLevel.GameMaster)]
@@ -120,6 +121,9 @@ namespace Server.Mobiles
 
 		[CommandProperty(AccessLevel.GameMaster)]
 		public bool DoubleClickID { get; set; }
+
+		[CommandProperty(AccessLevel.GameMaster)]
+		public bool DoubleClickRemoveDecorations { get; set; }
 
 		[CommandProperty(AccessLevel.GameMaster)]
 		public bool DoubleClickToTalk { get; set; }
@@ -204,7 +208,7 @@ namespace Server.Mobiles
 
 		public void Serialize(GenericWriter writer)
 		{
-			writer.Write(11);
+			writer.Write(12);
 
 			writer.Write(DoubleClickID);
 			writer.Write(SuppressVendorTooltip);
@@ -250,6 +254,7 @@ namespace Server.Mobiles
 			writer.Write(SuppressSystemMessages);
 			writer.Write(ModernTrackingEnabled);
 			writer.Write(ItemPreviewUseTooltip);
+			writer.Write(DoubleClickRemoveDecorations);
 		}
 	}
 }
