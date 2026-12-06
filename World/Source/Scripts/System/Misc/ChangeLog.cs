@@ -1354,6 +1354,7 @@ namespace Server.Misc
 					builder.Append("- Misc - Ghost behaviors have changed<br>");
 					builder.Append("       - Players can now always see ghosts<br>");
 					builder.Append("       - Players can now always understand ghosts<br>");
+					builder.Append("- Npc - Guildmasters now confirm before accepting player resignation<br>");
 					builder.Append("- Pets - Reanimations now lose health over time<br>");
 					builder.Append("- Pets - Friends may now access pack animal backpacks<br>");
 					builder.Append("- Spell - Quivering Palm only says it's effect message when the weapon is equipped<br>");

@@ -142,7 +142,7 @@ namespace Server.Items
 				from.SendSound( 0x59 );
 
 				if ( info.ButtonID > 0 )
-					BaseGuildmaster.ResignGuild( from, null );
+					BaseGuildmaster.ConfirmResignGuild( from, null );
 			}
 		}
 

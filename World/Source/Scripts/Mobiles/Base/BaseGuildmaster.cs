@@ -7,6 +7,8 @@ using Server.Network;
 using Server.Mobiles;
 using Server.Items;
 using Server.ContextMenus;
+using Server.Gumps;
+using Server.Utilities;
 
 namespace Server.Mobiles
 {
@@ -108,9 +110,18 @@ namespace Server.Mobiles
 			    if( !( m_Mobile is PlayerMobile ) )
 				return;
 				
-				ResignGuild( m_Mobile, m_Guildmaster );
+				ConfirmResignGuild( m_Mobile, m_Guildmaster );
             }
         }
+
+		public static void ConfirmResignGuild( Mobile player, Mobile guildmaster )
+		{
+			string message = "Are you sure you want to resign from the guild? You will lose your guild ring and membership benefits.";
+			if ( MySettings.S_GuildIncrease )
+				message += GumpUtilities.GetColorizedText(" Joining a guild again will cost " + MyServerSettings.JoiningFee( player ).ToString("n0") + " gold.", HtmlColors.RED);
+
+			player.SendGump( new ConfirmationGump( player, "Resign from Guild", message, () => ResignGuild( player, guildmaster ) ) );
+		}
 
 		public static void JoinGuild( Mobile player, Mobile guildmaster )
 		{
