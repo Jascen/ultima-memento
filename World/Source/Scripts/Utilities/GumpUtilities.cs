@@ -5,6 +5,36 @@ namespace Server.Utilities
 {
 	public static class GumpUtilities
 	{
+		/// <summary>
+		/// Tiles buttons over an area so clicking anywhere in it replies with buttonId. Add the card's
+		/// background after this so it hides them.
+		/// </summary>
+		public static void AddCardHitArea(Gump gump, int x, int y, int width, int height, int buttonId)
+		{
+			const int TILE_GRAPHIC = 2151;
+			const int TILE_SIZE = 29;
+
+			for (int ty = 0; ty < height; ty += TILE_SIZE)
+			{
+				int tileY = y + Math.Max(0, Math.Min(ty, height - TILE_SIZE));
+
+				for (int tx = 0; tx < width; tx += TILE_SIZE)
+				{
+					int tileX = x + Math.Max(0, Math.Min(tx, width - TILE_SIZE));
+					gump.AddButton(tileX, tileY, TILE_GRAPHIC, TILE_GRAPHIC, buttonId, GumpButtonType.Reply, 0);
+				}
+			}
+		}
+
+		/// <summary>
+		/// A background that replies with buttonId when clicked anywhere on it.
+		/// </summary>
+		public static void AddClickableCard(Gump gump, int x, int y, int width, int height, int background, int buttonId)
+		{
+			AddCardHitArea(gump, x, y, width, height, buttonId);
+			gump.AddBackground(x, y, width, height, background);
+		}
+
 		public static void AddItemBackground(Gump gump, int itemId, int x, int y, int slotWidth, int slotHeight, int background, int padding = 20)
 		{
 			var halfGraphicSlotWidth = slotWidth / 2;
@@ -69,6 +99,15 @@ namespace Server.Utilities
 				itemId,
 				hue
 			);
+		}
+
+		/// <summary>
+		/// Wraps text in a BASEFONT tag so gump HTML draws it in color (<see cref="HtmlColors"/>).
+		/// </summary>
+		/// <param name="color">RGB888, e.g. 0xcfc990.</param>
+		public static string GetColorizedText(string text, int color)
+		{
+			return string.Format("<BASEFONT COLOR=#{0:X6}>{1}</BASEFONT>", color, text);
 		}
 	}
 }

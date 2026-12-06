@@ -189,18 +189,12 @@ namespace Scripts.Mythik.Systems.Achievements.Gumps
 		private void AddCategoryButton(int x, int y, int width, int categoryID, int selectedCategoryId)
 		{
 			const int bgID = 3600;
-			const int BUTTON_WIDTH = 29;
-			const int BUTTON_GRAPHIC = 2151;
+			const int CARD_HEIGHT = 50;
 
 			if (categoryID != selectedCategoryId)
-			{
-				for (var i = 0; x + (i * BUTTON_WIDTH) <= width; i++)
-				{
-					AddButton(x + (i * BUTTON_WIDTH), y + 10, BUTTON_GRAPHIC, BUTTON_GRAPHIC, 5000 + categoryID, GumpButtonType.Reply, 0);
-				}
-			}
-
-			AddBackground(x, y, width, 50, bgID);
+				GumpUtilities.AddClickableCard(this, x, y, width, CARD_HEIGHT, bgID, CATEGORY_BUTTON_OFFSET + categoryID);
+			else
+				AddBackground(x, y, width, CARD_HEIGHT, bgID);
 
 			if (categoryID == selectedCategoryId)
 			{
