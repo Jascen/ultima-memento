@@ -496,7 +496,7 @@ namespace Server.Misc
 					RegisterEntry("Ground", 12865, "Swamp Bubble 3", "bubble", 100);
 					RegisterEntry("Ground", 12876, "Swamp Stump 1", "stump", 100);
 					RegisterEntry("Ground", 12877, "Swamp Stump 2", "stump", 100);
-					RegisterEntry("Ground", 12878, "Swamp og North 1", "log", 100);
+					RegisterEntry("Ground", 12878, "Swamp Log North 1", "log", 100);
 					RegisterEntry("Ground", 12879, "Swamp Log North 2", "log", 100);
 					RegisterEntry("Ground", 12880, "Swamp Log East 1", "log", 100);
 					RegisterEntry("Ground", 12881, "Swamp Log East 2", "log", 100);
