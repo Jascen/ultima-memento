@@ -97,7 +97,7 @@ namespace Server.Items
             if ( House.IsCoOwner( from ) || House.IsOwner( from ) || from.AccessLevel >= AccessLevel.GameMaster )
             {
                 list.Add(new LawnSecurityEntry(from, this));
-                list.Add(new RefundEntry(from, this, m_Price));
+                list.Add(new RefundEntry(from, this));
             }
         }
 

@@ -1,32 +1,12 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using Server.ContextMenus;
 using Server.Items;
-using Server.Misc;
 using Server.Gumps;
+using Server.Mobiles;
+using Server.Multis;
 
 namespace Server.Misc
 {
-    public class StairRefundEntry : ContextMenuEntry
-    {
-        private Mobile m_From;
-        private LawnStair m_Stair;
-        private int value = 0;
-
-        public StairRefundEntry(Mobile from, LawnStair stair, int price): base(6104, 9)
-        {
-            m_From = from;
-            m_Stair = stair;
-            value = price;
-        }
-
-        public override void OnClick()
-        {
-            m_Stair.Refund( m_From );
-        }
-    }
-
     public class LawnSecurityEntry : ContextMenuEntry
     {
         private Mobile m_From;
@@ -47,38 +27,66 @@ namespace Server.Misc
     public class RefundEntry : ContextMenuEntry
     {
         private Mobile m_From;
-        private LawnGate m_Gate;
-        private int value = 0;
+        private Item m_Item;
 
-        public RefundEntry(Mobile from, LawnGate gate, int price): base(6104, 9)
+        public RefundEntry(Mobile from, Item item): base(6104, 9)
         {
             m_From = from;
-            m_Gate = gate;
-            value = price;
+            m_Item = item;
         }
 
         public override void OnClick()
         {
-            m_Gate.Refund( m_From );
+            PlayerMobile player = m_From as PlayerMobile;
+            if ( player == null || m_Item == null || m_Item.Deleted )
+                return;
+
+            string title;
+            int price;
+            BaseHouse house;
+            Action refund;
+
+            if ( m_Item is LawnItem )
+            {
+                LawnItem item = (LawnItem)m_Item;
+                title = item.Title; price = item.Price; house = item.House;
+                refund = () => item.Refund( m_From );
+            }
+            else if ( m_Item is ShantyItem )
+            {
+                ShantyItem item = (ShantyItem)m_Item;
+                title = item.Title; price = item.Price; house = item.House;
+                refund = () => item.Refund( m_From );
+            }
+            else if ( m_Item is LawnGate )
+            {
+                LawnGate gate = (LawnGate)m_Item;
+                title = gate.Title; price = gate.Price; house = gate.House;
+                refund = () => gate.Refund( m_From );
+            }
+            else if ( m_Item is ShantyDoor )
+            {
+                ShantyDoor door = (ShantyDoor)m_Item;
+                title = door.Title; price = door.Price; house = door.House;
+                refund = () => door.Refund( m_From );
+            }
+            else
+            {
+                return;
+            }
+
+            player.SendGump( ItemConfirmationGump.Create( player, m_Item, false, "Remove Decoration",
+                string.Format( "Remove {0}? {1} gold will be refunded to your bank box.", title, price ),
+                () => {
+                    if ( !m_Item.Deleted && CanRemove( m_From, house ) )
+                        refund();
+                }
+            ) );
         }
-    }
 
-    public class ShantyStairShantyRefundEntry : ContextMenuEntry
-    {
-        private Mobile m_From;
-        private ShantyStair m_Stair;
-        private int value = 0;
-
-        public ShantyStairShantyRefundEntry(Mobile from, ShantyStair stair, int price): base(6104, 9)
+        private static bool CanRemove( Mobile from, BaseHouse house )
         {
-            m_From = from;
-            m_Stair = stair;
-            value = price;
-        }
-
-        public override void OnClick()
-        {
-            m_Stair.Refund( m_From );
+            return house != null && ( house.IsCoOwner( from ) || house.IsOwner( from ) || from.AccessLevel >= AccessLevel.GameMaster );
         }
     }
 
@@ -99,22 +107,4 @@ namespace Server.Misc
         }
     }
 
-    public class ShantyRefundEntry : ContextMenuEntry
-    {
-        private Mobile m_From;
-        private ShantyDoor m_Gate;
-        private int value = 0;
-
-        public ShantyRefundEntry(Mobile from, ShantyDoor gate, int price): base(6104, 9)
-        {
-            m_From = from;
-            m_Gate = gate;
-            value = price;
-        }
-
-        public override void OnClick()
-        {
-            m_Gate.Refund( m_From );
-        }
-    }
 }

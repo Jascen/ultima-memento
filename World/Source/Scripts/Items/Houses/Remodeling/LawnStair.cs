@@ -54,7 +54,7 @@ namespace Server.Items
             base.GetContextMenuEntries(from, list);
             if ( House.IsCoOwner( from ) || House.IsOwner( from ) || from.AccessLevel >= AccessLevel.GameMaster )
             {
-                list.Add(new StairRefundEntry(from, this, Price));
+                list.Add(new RefundEntry(from, this));
             }
         }
 

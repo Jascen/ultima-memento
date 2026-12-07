@@ -139,7 +139,7 @@ namespace Server.Items
             if ( House.IsCoOwner( from ) || House.IsOwner( from ) || from.AccessLevel >= AccessLevel.GameMaster )
             {
                 list.Add(new ShantySecurityEntry(from, this));
-                list.Add(new ShantyRefundEntry(from, this, m_Price));
+                list.Add(new RefundEntry(from, this));
             }
         }
 
