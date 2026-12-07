@@ -1359,6 +1359,10 @@ namespace Server.Misc
 					builder.Append("- Npc - Guildmasters now confirm before accepting player resignation<br>");
 					builder.Append("- Pets - Reanimations now lose health over time<br>");
 					builder.Append("- Pets - Friends may now access pack animal backpacks<br>");
+					builder.Append("- Skill - Lockpicking changes<br>");
+					builder.Append("        - Level 1-4 Treasure Map chests are now easier to pick<br>");
+					builder.Append("        - Level 5-6 Treasure Map chests are now harder to pick<br>");
+					builder.Append("        - High-end dungeon chests now require up to 125 Lockpicking<br>");
 					builder.Append("- Spell - Quivering Palm only says it's effect message when the weapon is equipped<br>");
 					builder.Append("- Temptation - Added *Feast or Famine* now controls hunger/thirst decay<br>");
 

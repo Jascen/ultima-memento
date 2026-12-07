@@ -10,10 +10,26 @@ namespace Server.Items
 {
 	public interface ILockpickable : IPoint2D
 	{
+		/// <summary>
+		/// Lockpicking skill at which a pick attempt starts to have a chance of success.
+		/// Success chance scales linearly from 0% here to 100% at <see cref="MaxLockLevel"/>.
+		/// Special values: 0 = cannot be picked, -255 = magically locked.
+		/// </summary>
 		int LockLevel{ get; set; }
+
 		bool Locked{ get; set; }
+
 		Mobile Picker{ get; set; }
+
+		/// <summary>
+		/// Lockpicking skill at which a pick attempt always succeeds.
+		/// </summary>
 		int MaxLockLevel{ get; set; }
+
+		/// <summary>
+		/// Lockpicking skill needed to attempt the lock at all (attempts are allowed within 2 points of it).
+		/// Below this the player is told the lock is beyond their skill. Unlock spells and tools also check against it.
+		/// </summary>
 		int RequiredSkill{ get; set; }
 
 		void LockPick( Mobile from );

@@ -61,10 +61,13 @@ namespace Server.Misc
 				if ( box is TreasureMapChest || box is ParagonChest ){ box.Locked = true; }
 
 				box.LockLevel = 1+(level * 10);
-					if ( box.LockLevel > 90 ){ box.LockLevel = 90; }
-					if ( box.LockLevel < 0 ){ box.LockLevel = 0; }
-				box.MaxLockLevel = box.LockLevel + 20;
+				if ( box.LockLevel > 90 ){ box.LockLevel = 90; }
+				if ( box.LockLevel < 0 ){ box.LockLevel = 0; }
+
 				box.RequiredSkill = box.LockLevel;
+
+				// The top tier (capped lock level) gets a wider band so skill up to 125 still matters
+				box.MaxLockLevel = box.LockLevel >= 90 ? 125 : box.LockLevel + 20;
 			}
 			else { box.Locked = false; box.LockLevel = 0; box.MaxLockLevel = 0; box.RequiredSkill = 0; }
 

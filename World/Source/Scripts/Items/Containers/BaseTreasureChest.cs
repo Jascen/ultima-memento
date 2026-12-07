@@ -150,9 +150,11 @@ namespace Server.Items
 					break;
 
 				case TreasureLevel.Level6:
-					this.RequiredSkill = this.LockLevel = 100;
+					this.RequiredSkill = this.LockLevel = 95;
 					break;
 			}
+
+			this.MaxLockLevel = m_TreasureLevel == TreasureLevel.Level6 ? 125 : this.LockLevel + 20;
 		}
 
 		private void StartResetTimer()
