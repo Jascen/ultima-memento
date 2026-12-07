@@ -109,5 +109,29 @@ namespace Server.Utilities
 		{
 			return string.Format("<BASEFONT COLOR=#{0:X6}>{1}</BASEFONT>", color, text);
 		}
+
+		/// <summary>
+		/// Previous and next buttons with "Page N of M" between them. Draws nothing for a single page.
+		/// </summary>
+		/// <param name="color">RGB888, e.g. 0xcfc990.</param>
+		public static void AddPager( Gump gump, int page, int pages, int leftX, int rightX, int y, int prevButtonId, int nextButtonId, int color )
+		{
+			if ( pages <= 1 )
+				return;
+
+			gump.AddButton( leftX, y, 4014, 4014, prevButtonId, GumpButtonType.Reply, 0 );
+			gump.AddButton( rightX, y, 4005, 4005, nextButtonId, GumpButtonType.Reply, 0 );
+
+			int textX = leftX + 35;
+			TextDefinition.AddHtmlText( gump, textX, y + 2, rightX - textX, 20, "<CENTER>Page " + ( page + 1 ) + " of " + pages + "</CENTER>", color );
+		}
+
+		/// <summary>
+		/// The page after or before this one, wrapping around.
+		/// </summary>
+		public static int TurnPage( int page, int pages, bool next )
+		{
+			return next ? ( page + 1 ) % pages : ( page - 1 + pages ) % pages;
+		}
 	}
 }
