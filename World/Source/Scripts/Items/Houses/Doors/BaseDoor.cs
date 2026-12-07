@@ -554,7 +554,7 @@ namespace Server.Items
 			else
 				OnOpened( from );
 
-			if ( from.Hidden && from is PlayerMobile && from.Skills[SkillName.Hiding].Value < Utility.RandomMinMax( 1, 125 ) )
+			if ( from.Hidden && from is PlayerMobile && from.Skills[SkillName.Stealth].Value < Utility.RandomMinMax( 1, 125 ) )
 			{
 				from.RevealingAction();
 			}

@@ -225,7 +225,7 @@ namespace Server.Items
 				from.SendMessage( "You cannot open that while in this state." );
 				return;
 			}
-			else if ( from.Hidden && from is PlayerMobile && from.Skills[SkillName.Hiding].Value < Utility.RandomMinMax( 1, 125 ) )
+			else if ( from.Hidden && from is PlayerMobile && from.Skills[SkillName.Stealth].Value < Utility.RandomMinMax( 1, 125 ) )
 			{
 				from.RevealingAction();
 			}
