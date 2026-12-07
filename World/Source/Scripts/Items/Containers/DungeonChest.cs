@@ -260,6 +260,36 @@ namespace Server.Items
 			base.Open( from );
 		}
 
+		public override void LockPick( Mobile from )
+		{
+			base.LockPick( from );
+
+			// Only lockpicks call LockPick, so this rewards picking over magical unlocking
+			const int LockpickGoldChance = 25;
+			if ( ContainerTouched != 1 && Utility.Random( 100 ) < LockpickGoldChance )
+			{
+				string message;
+				switch ( Utility.Random( 6 ) )
+				{
+					default:
+					case 0: message = "As the lock gives way, a hidden compartment springs open with some coins inside."; break;
+					case 1: message = "You notice a false bottom beneath the lock plate, stuffed with coins."; break;
+					case 2: message = "Some coins, wedged into the lock mechanism, fall free as it opens."; break;
+					case 3: message = "While working the lock, you spot a few coins lying on the ground nearby."; break;
+					case 4: message = "You find a small pouch of coins tucked behind the hinges."; break;
+					case 5: message = "Some coins, left by a careless previous thief, are scattered beside the chest."; break;
+				}
+
+				from.SendMessage( message );
+				from.PlaySound( 0x0037 ); // Gold dropping sound
+
+				// 50% of the chest level, plus 1% per point of Lockpicking above 100
+				double levelScale = 0.5 + Math.Max( 0.0, from.Skills[SkillName.Lockpicking].Value - 100.0 ) * 0.01;
+				int goldLevel = (int)( ContainerLevel * levelScale + 0.5 );
+				LootPackChange.AddGoldToContainer( 0, this, from, goldLevel );
+			}
+		}
+
 		public int m_Tries; // Reset after server restart
 		
 		/// <returns>True if you can attempt again</returns>
