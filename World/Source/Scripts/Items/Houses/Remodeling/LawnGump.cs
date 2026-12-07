@@ -86,7 +86,9 @@ namespace Server.Gumps
 
 				if (m_CurrentCategory != null && m_SelectedID > 0)
 				{
-					Remodeling.ItemLayout( m_SelectedID, m_ItemTitle, this );
+					LawnGumpEntry selected = FindEntry( m_CurrentCategory, m_SelectedID );
+					if ( selected != null )
+						Remodeling.ItemLayout( m_SelectedID, m_ItemTitle, selected.PreviewImage, selected.GetDescription(), this );
 				}
 
 				//Title & Help
@@ -322,5 +324,24 @@ namespace Server.Gumps
 
 			return amount;
         }
+
+		/// <summary>
+		/// The selected entry, looked up in the open category first since the same item can be listed in several.
+		/// </summary>
+		private static LawnGumpEntry FindEntry( LawnGumpCategory current, int itemID )
+		{
+			LawnGumpEntry entry = current.GetEntry( itemID );
+			if ( entry != null )
+				return entry;
+
+			foreach ( LawnGumpCategory category in LawnRegistry.Categories.Values )
+			{
+				entry = category.GetEntry( itemID );
+				if ( entry != null )
+					return entry;
+			}
+
+			return null;
+		}
     }
 }

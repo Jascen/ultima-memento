@@ -395,130 +395,109 @@ namespace Server.Misc
 			}
 		}
 
-		public static void ItemLayout( int m_SelectedID, string m_ItemTitle, Gump gump )
+		// Where ItemLayout draws the selected entry's preview, and the lowest its description starts
+		private const int PREVIEW_X = 300;
+		private const int PREVIEW_Y = 60;
+		private const int DESCRIPTION_GAP = 10;
+		private const int DESCRIPTION_MAX_Y = 250;
+
+		/// <summary>
+		/// The text of each note set in notes, or null for none.
+		/// </summary>
+		public static string GetNotesText( RemodelingNotes notes )
 		{
-			int itemid = m_SelectedID - Remodeling.GroundID( m_ItemTitle );
-			itemid = Remodeling.DisplayID( itemid );
+			List<string> texts = new List<string>();
+			foreach ( RemodelingNotes note in Enum.GetValues( typeof( RemodelingNotes ) ) )
+			{
+				if ( note != RemodelingNotes.None && ( notes & note ) == note )
+					texts.Add( GetNoteText( note ) );
+			}
 
-			if ( itemid == 9541 )
-			{
-				gump.AddImage(300, 40, 40014);
-				gump.AddHtml( 300, 60, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>This lighthouse will allow public houses, or friends of houses, to dock and launch ships.</BASEFONT></BODY>", (bool)false, (bool)false);
-			}
-			else if ( itemid == 15213 ){ gump.AddImage(300, 60, 40006); }
-			else if ( itemid == 5952 ){ gump.AddImage(300, 60, 40008); }
-			else if ( itemid == 6610 ){ gump.AddImage(300, 60, 40007); }
-			else if ( itemid == 7219 ){ gump.AddImage(300, 60, 40000); }
-			else if ( itemid == 7206 ){ gump.AddImage(300, 60, 40001); }
-			else if ( itemid == 7251 ){ gump.AddImage(300, 60, 40002); }
-			else if ( itemid == 7254 ){ gump.AddImage(300, 60, 40004); }
-			else if ( itemid == 7237 ){ gump.AddImage(300, 60, 40003); }
-			else if ( itemid == 7240 ){ gump.AddImage(300, 60, 40005); }
-			else if ( itemid == 3807 ){ gump.AddImage(300, 60, 40010); }
-			else if ( itemid == 13335 ){ gump.AddImage(300, 60, 40009); }
-			else if ( itemid == 3808 ){ gump.AddImage(300, 60, 40011); }
-			else if ( itemid == 7339 ){ gump.AddImage(300, 60, 40035); }
-			else if ( itemid == 7316 ){ gump.AddImage(300, 60, 40033); }
-			else if ( itemid == 7325 ){ gump.AddImage(300, 60, 40031); }
-			else if ( itemid == 7291 ){ gump.AddImage(300, 60, 40036); }
-			else if ( itemid == 7268 ){ gump.AddImage(300, 60, 40034); }
-			else if ( itemid == 7277 ){ gump.AddImage(300, 60, 40032); }
-			else if ( itemid == 12990 ){ gump.AddImage(300, 60, 40037); }
-			else if ( itemid == 12994 ){ gump.AddImage(300, 60, 40038); }
-			else if ( itemid == 12992 ){ gump.AddImage(300, 60, 40039); }
-			else if ( itemid == 13005 ){ gump.AddImage(300, 60, 40040); }
-			else if ( itemid == 8605 ){ gump.AddImage(300, 60, 40041); }
-			else if ( itemid == 8604 ){ gump.AddImage(300, 60, 40042); }
-			else if ( itemid == 12993 ){ gump.AddImage(300, 60, 40043); }
-			else if ( itemid == 13004 ){ gump.AddImage(300, 60, 40044); }
-			else if ( itemid == 8600 ){ gump.AddImage(300, 60, 40045); }
-			else if ( itemid == 8601 ){ gump.AddImage(300, 60, 40046); }
-			else if ( itemid == 4595 ){ gump.AddImage(300, 60, 40012); }
-			else if ( itemid == 4592 ){ gump.AddImage(300, 60, 40013); }
-			else if ( itemid == 4630 ){ gump.AddImage(300, 60, 40047); }
-			else if ( itemid == 4074 ){ gump.AddImage(300, 60, 40016); }
-			else if ( itemid == 8602 )
-			{
-				gump.AddImage(300, 60, 40016);
-				gump.AddHtml( 300, 160, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>This pentagram will eventually bring forth a demon that will be trapped within its circle.</BASEFONT></BODY>", (bool)false, (bool)false);
-			}
-			else if ( itemid == 1607 ){ gump.AddImage(300, 60, 40015); }
-			else if ( itemid == 8603 )
-			{
-				gump.AddImage(300, 60, 40015);
-				gump.AddHtml( 300, 160, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>This pentagram will eventually bring forth a demon that will be trapped within its circle.</BASEFONT></BODY>", (bool)false, (bool)false);
-			}
-			else if ( itemid == 3395 ){ gump.AddImage(300, 60, 40017); }
-			else if ( itemid == 3401 ){ gump.AddImage(300, 60, 40021); }
-			else if ( itemid == 3408 ){ gump.AddImage(300, 60, 40022); }
-			else if ( itemid == 3417 ){ gump.AddImage(300, 60, 40018); }
-			else if ( itemid == 3423 ){ gump.AddImage(300, 60, 40023); }
-			else if ( itemid == 3430 ){ gump.AddImage(300, 60, 40024); }
-			else if ( itemid == 3440 ){ gump.AddImage(300, 60, 40019); }
-			else if ( itemid == 3446 ){ gump.AddImage(300, 60, 40025); }
-			else if ( itemid == 3453 ){ gump.AddImage(300, 60, 40026); }
-			else if ( itemid == 3461 ){ gump.AddImage(300, 60, 40020); }
-			else if ( itemid == 3465 ){ gump.AddImage(300, 60, 40027); }
-			else if ( itemid == 3470 ){ gump.AddImage(300, 60, 40028); }
-			else if ( itemid == 4793 ){ gump.AddImage(300, 60, 40029); }
-			else if ( itemid == 2938 ){ gump.AddImage(300, 60, 40056); }
-			else if ( itemid == 2957 ){ gump.AddImage(300, 60, 40057); }
-			else if ( itemid == 4802 ){ gump.AddImage(300, 60, 40030); }
-			else if ( itemid == 1 ){ gump.AddImage(300, 60, 40048); }
-			else if ( itemid == 9358 ){ gump.AddImage(300, 60, 40049); }
-			else if ( itemid == 9343 ){ gump.AddImage(300, 60, 40050); }
-			else if ( itemid == 8636 ){ gump.AddImage(300, 60, 40054); }
-			else if ( itemid == 10555 ){ gump.AddImage(300, 60, 40051); }
-			else if ( itemid == 65 && m_ItemTitle != "wall" ){ gump.AddImage(300, 60, 40052); }
-			else if ( itemid == 9 && m_ItemTitle != "wall" ){ gump.AddImage(300, 60, 40053); }
-			else if ( itemid == 6875 ){ gump.AddImage(300, 60, 40055); }
-			else if ( m_ItemTitle == "dark stone ground" )
-			{
-				gump.AddImage(300, 60, 164, 2871);
-				gump.AddItem(340, 100, itemid, Remodeling.ItemColor( m_ItemTitle, itemid ) );
-			}
-			else { gump.AddItem(300, 60, itemid, Remodeling.ItemColor( m_ItemTitle, itemid ) ); }
+			return texts.Count == 0 ? null : String.Join( " ", texts.ToArray() );
+		}
 
-			if ( m_ItemTitle == "ladder" )
+		private static string GetNoteText( RemodelingNotes note )
+		{
+			switch ( note )
 			{
-				gump.AddHtml( 300, 180, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>Once placed, you can double click these ladders and move up to the next level of your home. They can also be secured like doors. They are usually used with trapdoors to get back down.</BASEFONT></BODY>", (bool)false, (bool)false);
+				case RemodelingNotes.Pentagram: return "This pentagram will eventually bring forth a demon that will be trapped within its circle.";
+				case RemodelingNotes.Ladder: return "Once placed, you can double click these ladders and move up to the next level of your home. They can also be secured like doors. They are usually used with trapdoors to get back down.";
+				case RemodelingNotes.Trapdoor: return "Once placed, you can double click these doors and move down to the next level of your home. They can also be secured like doors. They are usually used with ladders to get back up.";
+				case RemodelingNotes.Turns: return "Once placed, you can double click these items to turn them in the direction you want. Single click them to select the option to sell them back.";
+				case RemodelingNotes.Opens: return "Once placed, you can double click these items to open or close them. Single click them to select the option to sell them back or to set the security level to allow friends and co-owners to use them when locked.";
+				case RemodelingNotes.BlocksMovement: return "WARNING: These tiles cannot be traversed over, meaning they will block your movement when trying to cross them.";
+				case RemodelingNotes.Dock: return "This item will allow public houses, or friends of houses, to dock and launch ships.";
+				case RemodelingNotes.AdventurerFire: return "Place this fire in an open space so adventurers can eventually stand 2 tiles away on the north, south, east, and west sides of it. Placing these items near other objects may have the risk of no adventurer visiting the particular fire because there isn't a place for them to stand. Also keep in mind that these items should be level with the ground as not to obstruct a visiting adventurer from stopping by.";
+				case RemodelingNotes.RavendarkLamp: return "These lamps will glow a Ravendark Red when placed on your land, making them appropriate for evil looking cemeteries.";
+				case RemodelingNotes.RavendarkTree: return "These trees are from the dark forests of Ravendark, and they will be planted to appear in one of six different shades of evil and death.";
+				case RemodelingNotes.WickedTree: return "These trees are said to house the souls of the most wicked and vile. Planting them will reveal their faces and the eerie looks that gaze upon you.";
 			}
-			else if ( m_ItemTitle == "trapdoor" )
+
+			return null;
+		}
+
+		/// <summary>
+		/// Previews the selected entry: its preview art, or else its item graphic, with its description below.
+		/// </summary>
+		public static void ItemLayout( int selectedID, string title, int previewImage, string description, Gump gump )
+		{
+			int itemid = Remodeling.DisplayID( selectedID - Remodeling.GroundID( title ) );
+			int bottom;
+
+			if ( previewImage > 0 )
 			{
-				gump.AddHtml( 300, 160, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>Once placed, you can double click these doors and move down to the next level of your home. They can also be secured like doors. They are usually used with ladders to get back up.</BASEFONT></BODY>", (bool)false, (bool)false);
+				gump.AddImage( PREVIEW_X, PREVIEW_Y, previewImage );
+				bottom = DESCRIPTION_MAX_Y; // The server has no gump art sizes
 			}
-			else if ( m_ItemTitle == "stairs" || m_ItemTitle == "ramp" )
+			else if ( title == "dark stone ground" )
 			{
-				gump.AddHtml( 300, 160, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>Once placed, you can double click these items to turn them in the direction you want. Single click them to select the option to sell them back.</BASEFONT></BODY>", (bool)false, (bool)false);
+				gump.AddImage( PREVIEW_X, PREVIEW_Y, 164, 2871 );
+				gump.AddItem( PREVIEW_X + 40, PREVIEW_Y + 40, itemid, Remodeling.ItemColor( title, itemid ) );
+				bottom = GetItemBottom( itemid, PREVIEW_Y + 40 );
 			}
-			else if ( m_ItemTitle == "iron gate" || m_ItemTitle == "wooden gate" || m_ItemTitle == "door" )
+			else
 			{
-				gump.AddHtml( 300, 180, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>Once placed, you can double click these items to open or close them. Single click them to select the option to sell them back or to set the security level to allow friends and co-owners to use them when locked.</BASEFONT></BODY>", (bool)false, (bool)false);
+				gump.AddItem( PREVIEW_X, PREVIEW_Y, itemid, Remodeling.ItemColor( title, itemid ) );
+				bottom = GetItemBottom( itemid, PREVIEW_Y );
 			}
-			else if ( m_ItemTitle == "void" )
+
+			if ( !String.IsNullOrEmpty( description ) )
 			{
-				gump.AddHtml( 300, 180, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>WARNING: These tiles cannot be traversed over, meaning they will block your movement when trying to cross them.</BASEFONT></BODY>", (bool)false, (bool)false);
-			}
-			else if ( itemid == 942 || itemid == 20403 || itemid == 20404 )
-			{
-				gump.AddHtml( 300, 160, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>This item will allow public houses, or friends of houses, to dock and launch ships.</BASEFONT></BODY>", (bool)false, (bool)false);
-			}
-			else if ( itemid == 10750 || itemid == 21408 )
-			{
-				gump.AddHtml( 300, 170, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>Place this fire in an open space so adventurers can eventually stand 2 tiles away on the north, south, east, and west sides of it. Placing these items near other objects may have the risk of no adventurer visiting the particular fire because there isn't a place for them to stand. Also keep in mind that these items should be level with the ground as not to obstruct a visiting adventurer from stopping by.</BASEFONT></BODY>", (bool)false, (bool)false);
-			}
-			else if ( itemid == 9895 || itemid == 9893 || itemid == 9897 )
-			{
-				gump.AddHtml( 300, 170, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>These lamps will glow a Ravendark Red when placed on your land, making them appropriate for evil looking cemeteries.</BASEFONT></BODY>", (bool)false, (bool)false);
-			}
-			else if ( itemid == 0x224A || itemid == 0x224B || itemid == 0xCFE || itemid == 0xD01 || itemid == 0x224D )
-			{
-				gump.AddHtml( 300, 250, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>These trees are from the dark forests of Ravendark, and they will be planted to appear in one of six different shades of evil and death.</BASEFONT></BODY>", (bool)false, (bool)false);
-			}
-			else if ( itemid == 3959 || itemid == 3986 || itemid == 3987 || itemid == 3988 )
-			{
-				gump.AddHtml( 300, 250, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>These trees are said to house the souls of the most wicked and vile. Planting them will reveal their faces and the eerie looks that gaze upon you.</BASEFONT></BODY>", (bool)false, (bool)false);
+				int y = Math.Min( bottom + DESCRIPTION_GAP, DESCRIPTION_MAX_Y );
+				gump.AddHtml( PREVIEW_X, y, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>" + description + "</BASEFONT></BODY>", false, false );
 			}
 		}
+
+		/// <summary>
+		/// The bottom of an item graphic drawn at y.
+		/// </summary>
+		private static int GetItemBottom( int itemid, int y )
+		{
+			if ( itemid < 0 || ItemBounds.Table.Length <= itemid )
+				return DESCRIPTION_MAX_Y;
+
+			Rectangle2D bounds = ItemBounds.Table[itemid];
+			return y + bounds.Y + bounds.Height;
+		}
     }
+
+	/// <summary>
+	/// Notes that several lawn and remodeling entries share. An entry with a note of its own uses its Description instead.
+	/// </summary>
+	[Flags]
+	public enum RemodelingNotes
+	{
+		None = 0,
+		Pentagram = 0x001,
+		Ladder = 0x002,
+		Trapdoor = 0x004,
+		Turns = 0x008,
+		Opens = 0x010,
+		BlocksMovement = 0x020,
+		Dock = 0x040,
+		AdventurerFire = 0x080,
+		RavendarkLamp = 0x100,
+		RavendarkTree = 0x200,
+		WickedTree = 0x400
+	}
 }

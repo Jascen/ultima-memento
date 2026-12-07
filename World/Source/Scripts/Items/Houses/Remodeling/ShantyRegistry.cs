@@ -35,12 +35,53 @@ namespace Server.Misc
             set { m_Title = value; }
         }
 
-        public ShantyGumpEntry(int itemID, string name, int price, string title)
+        private int m_PreviewImage;
+        /// <summary>
+        /// Gump art that previews the item, such as one built from several pieces, or 0 when its item graphic does.
+        /// </summary>
+        public int PreviewImage
+        {
+            get { return m_PreviewImage; }
+            set { m_PreviewImage = value; }
+        }
+
+        private RemodelingNotes m_Notes;
+        /// <summary>
+        /// Notes shared with other entries, such as how stairs turn. See Remodeling.GetNotesText.
+        /// </summary>
+        public RemodelingNotes Notes
+        {
+            get { return m_Notes; }
+            set { m_Notes = value; }
+        }
+
+        private string m_Description;
+        /// <summary>
+        /// A note for this entry alone; notes shared with other entries go in Notes instead.
+        /// </summary>
+        public string Description
+        {
+            get { return m_Description; }
+            set { m_Description = value; }
+        }
+
+        public ShantyGumpEntry(int itemID, string name, int price, string title, int previewImage, RemodelingNotes notes, string description)
         {
             ItemID = itemID;
             Price = price;
             Name = name;
 			Title = title;
+            PreviewImage = previewImage;
+            Notes = notes;
+            Description = description;
+        }
+
+        /// <summary>
+        /// The text to show for this entry: its description, or else its notes' text.
+        /// </summary>
+        public string GetDescription()
+        {
+            return string.IsNullOrEmpty(Description) ? Remodeling.GetNotesText(Notes) : Description;
         }
 
         public void AppendToGump(Gump g, int x, int y, int i)
@@ -157,7 +198,8 @@ namespace Server.Misc
             return Categories[category];
         }
 
-        public static void RegisterEntry(string categoryName, int itemID, string name, string title, int price)
+        public static void RegisterEntry(string categoryName, int itemID, string name, string title, int price,
+            int previewImage = 0, RemodelingNotes notes = RemodelingNotes.None, string description = null)
         {
             ShantyGumpCategory category = GetRegisteredCategory(categoryName);
             if (category == null)
@@ -165,7 +207,7 @@ namespace Server.Misc
                 return;
             }
 
-            ShantyGumpEntry entry = new ShantyGumpEntry(itemID, name, price, title);
+            ShantyGumpEntry entry = new ShantyGumpEntry(itemID, name, price, title, previewImage, notes, description);
 
             category.AddEntry(entry);
         }
@@ -244,24 +286,24 @@ namespace Server.Misc
 
 			RegisterEntry("Cemetery", 3087, "Barrel Bones", "barrel of bones", 200);
 			RegisterEntry("Cemetery", 6921, "Bones", "bones", 50);
-			RegisterEntry("Cemetery", 7219, "Casket East", "casket", 250);
-			RegisterEntry("Cemetery", 7206, "Casket South", "casket", 250);
-			RegisterEntry("Cemetery", 7251, "Coffin East", "coffin", 200);
-			RegisterEntry("Cemetery", 7254, "Coffin East Open", "coffin", 200);
-			RegisterEntry("Cemetery", 7237, "Coffin South", "coffin", 200);
-			RegisterEntry("Cemetery", 7240, "Coffin South Open", "coffin", 200);
+			RegisterEntry("Cemetery", 7219, "Casket East", "casket", 250, previewImage: 40000);
+			RegisterEntry("Cemetery", 7206, "Casket South", "casket", 250, previewImage: 40001);
+			RegisterEntry("Cemetery", 7251, "Coffin East", "coffin", 200, previewImage: 40002);
+			RegisterEntry("Cemetery", 7254, "Coffin East Open", "coffin", 200, previewImage: 40004);
+			RegisterEntry("Cemetery", 7237, "Coffin South", "coffin", 200, previewImage: 40003);
+			RegisterEntry("Cemetery", 7240, "Coffin South Open", "coffin", 200, previewImage: 40005);
 			RegisterEntry("Cemetery", 22357, "Ghost East", "ghost", 300);
 			RegisterEntry("Cemetery", 22363, "Ghost South", "ghost", 300);
-			RegisterEntry("Cemetery", 3807, "Grave Dirt East", "grave", 100);
-			RegisterEntry("Cemetery", 13335, "Grave Dirt Restless", "grave", 150);
-			RegisterEntry("Cemetery", 3808, "Grave Dirt South", "grave", 100);
-			RegisterEntry("Cemetery", 6875, "Pile of Skulls", "skull pile", 500);
-			RegisterEntry("Cemetery", 7339, "Sarcophagus East Man", "sarcophagus", 250);
-			RegisterEntry("Cemetery", 7316, "Sarcophagus East Woman", "sarcophagus", 250);
-			RegisterEntry("Cemetery", 7325, "Sarcophagus East Open", "sarcophagus", 250);
-			RegisterEntry("Cemetery", 7291, "Sarcophagus South Man", "sarcophagus", 250);
-			RegisterEntry("Cemetery", 7268, "Sarcophagus South Woman", "sarcophagus", 250);
-			RegisterEntry("Cemetery", 7277, "Sarcophagus South Open", "sarcophagus", 250);
+			RegisterEntry("Cemetery", 3807, "Grave Dirt East", "grave", 100, previewImage: 40010);
+			RegisterEntry("Cemetery", 13335, "Grave Dirt Restless", "grave", 150, previewImage: 40009);
+			RegisterEntry("Cemetery", 3808, "Grave Dirt South", "grave", 100, previewImage: 40011);
+			RegisterEntry("Cemetery", 6875, "Pile of Skulls", "skull pile", 500, previewImage: 40055);
+			RegisterEntry("Cemetery", 7339, "Sarcophagus East Man", "sarcophagus", 250, previewImage: 40035);
+			RegisterEntry("Cemetery", 7316, "Sarcophagus East Woman", "sarcophagus", 250, previewImage: 40033);
+			RegisterEntry("Cemetery", 7325, "Sarcophagus East Open", "sarcophagus", 250, previewImage: 40031);
+			RegisterEntry("Cemetery", 7291, "Sarcophagus South Man", "sarcophagus", 250, previewImage: 40036);
+			RegisterEntry("Cemetery", 7268, "Sarcophagus South Woman", "sarcophagus", 250, previewImage: 40034);
+			RegisterEntry("Cemetery", 7277, "Sarcophagus South Open", "sarcophagus", 250, previewImage: 40032);
 			RegisterEntry("Cemetery", 18076, "Scarecrow East", "scarecrow", 250);
 			RegisterEntry("Cemetery", 18075, "Scarecrow South", "scarecrow", 250);
 			RegisterEntry("Cemetery", 4671, "Skeleton 1 East", "skeleton", 100);
@@ -270,16 +312,16 @@ namespace Server.Misc
 			RegisterEntry("Cemetery", 6658, "Skeleton 2 South", "skeleton", 100);
 			RegisterEntry("Cemetery", 6659, "Skeleton 3 East", "skeleton", 100);
 			RegisterEntry("Cemetery", 6660, "Skeleton 3 South", "skeleton", 100);
-			RegisterEntry("Cemetery", 12990, "Tomb East", "tomb", 250);
-			RegisterEntry("Cemetery", 12994, "Tomb South", "tomb", 250);
-			RegisterEntry("Cemetery", 12992, "Tomb Scorpion East", "tomb", 250);
-			RegisterEntry("Cemetery", 13005, "Tomb Scorpion South", "tomb", 250);
-			RegisterEntry("Cemetery", 8605, "Tomb Deco 1 East", "tomb", 250);
-			RegisterEntry("Cemetery", 8604, "Tomb Deco 1 South", "tomb", 250);
-			RegisterEntry("Cemetery", 12993, "Tomb Deco 2 East", "tomb", 250);
-			RegisterEntry("Cemetery", 13004, "Tomb Deco 2 South", "tomb", 250);
-			RegisterEntry("Cemetery", 8600, "Tomb Deco 3 East", "tomb", 250);
-			RegisterEntry("Cemetery", 8601, "Tomb Deco 3 South", "tomb", 250);
+			RegisterEntry("Cemetery", 12990, "Tomb East", "tomb", 250, previewImage: 40037);
+			RegisterEntry("Cemetery", 12994, "Tomb South", "tomb", 250, previewImage: 40038);
+			RegisterEntry("Cemetery", 12992, "Tomb Scorpion East", "tomb", 250, previewImage: 40039);
+			RegisterEntry("Cemetery", 13005, "Tomb Scorpion South", "tomb", 250, previewImage: 40040);
+			RegisterEntry("Cemetery", 8605, "Tomb Deco 1 East", "tomb", 250, previewImage: 40041);
+			RegisterEntry("Cemetery", 8604, "Tomb Deco 1 South", "tomb", 250, previewImage: 40042);
+			RegisterEntry("Cemetery", 12993, "Tomb Deco 2 East", "tomb", 250, previewImage: 40043);
+			RegisterEntry("Cemetery", 13004, "Tomb Deco 2 South", "tomb", 250, previewImage: 40044);
+			RegisterEntry("Cemetery", 8600, "Tomb Deco 3 East", "tomb", 250, previewImage: 40045);
+			RegisterEntry("Cemetery", 8601, "Tomb Deco 3 South", "tomb", 250, previewImage: 40046);
 			RegisterEntry("Cemetery", 3797, "Tombstone 1 East", "tombstone", 50);
 			RegisterEntry("Cemetery", 3796, "Tombstone 1 South", "tombstone", 50);
 			RegisterEntry("Cemetery", 3799, "Tombstone 2 East", "tombstone", 50);
@@ -311,42 +353,42 @@ namespace Server.Misc
 			RegisterEntry("Cemetery", 0xEE5, "Web 3", "web", 50);
 			RegisterEntry("Cemetery", 0xEE6, "Web 3", "web", 50);
 
-			RegisterEntry("Doors", 1679, "Barred Door E-N", "door", 200);
-			RegisterEntry("Doors", 1677, "Barred Door E-S", "door", 200);
-			RegisterEntry("Doors", 1671, "Barred Door S-E", "door", 200);
-			RegisterEntry("Doors", 1669, "Barred Door S-W", "door", 200);
-			RegisterEntry("Doors", 8183, "Barred Short Door E-N", "door", 200);
-			RegisterEntry("Doors", 8181, "Barred Short Door E-S", "door", 200);
-			RegisterEntry("Doors", 8175, "Barred Short Door S-E", "door", 200);
-			RegisterEntry("Doors", 8173, "Barred Short Door S-W", "door", 200);
-			RegisterEntry("Doors", 1743, "Metal Door E-N", "door", 200);
-			RegisterEntry("Doors", 1741, "Metal Door E-S", "door", 200);
-			RegisterEntry("Doors", 1735, "Metal Door S-E", "door", 200);
-			RegisterEntry("Doors", 1733, "Metal Door S-W", "door", 200);
-			RegisterEntry("Doors", 1663, "Metal Door Short E-N", "door", 200);
-			RegisterEntry("Doors", 1661, "Metal Door Short E-S", "door", 200);
-			RegisterEntry("Doors", 1655, "Metal Door Short S-E", "door", 200);
-			RegisterEntry("Doors", 1653, "Metal Door Short S-W", "door", 200);
-			RegisterEntry("Doors", 1695, "Rattan Door E-N", "door", 200);
-			RegisterEntry("Doors", 1693, "Rattan Door E-S", "door", 200);
-			RegisterEntry("Doors", 1687, "Rattan Door S-E", "door", 200);
-			RegisterEntry("Doors", 1685, "Rattan Door S-W", "door", 200);
-			RegisterEntry("Doors", 1727, "Wood Door E-N", "door", 200);
-			RegisterEntry("Doors", 1725, "Wood Door E-S", "door", 200);
-			RegisterEntry("Doors", 1719, "Wood Door S-E", "door", 200);
-			RegisterEntry("Doors", 1717, "Wood Door S-W", "door", 200);
-			RegisterEntry("Doors", 1711, "Wood Dark Door E-N", "door", 200);
-			RegisterEntry("Doors", 1709, "Wood Dark Door E-S", "door", 200);
-			RegisterEntry("Doors", 1703, "Wood Dark Door S-E", "door", 200);
-			RegisterEntry("Doors", 1701, "Wood Dark Door S-W", "door", 200);
-			RegisterEntry("Doors", 0x6DF, "Wood Light Door E-N", "door", 200);
-			RegisterEntry("Doors", 0x6DD, "Wood Light Door E-S", "door", 200);
-			RegisterEntry("Doors", 0x6D7, "Wood Light Door S-E", "door", 200);
-			RegisterEntry("Doors", 0x6D5, "Wood Light Door S-W", "door", 200);
-			RegisterEntry("Doors", 1775, "Wood Iron Door E-N", "door", 200);
-			RegisterEntry("Doors", 1773, "Wood Iron Door E-S", "door", 200);
-			RegisterEntry("Doors", 1767, "Wood Iron Door S-E", "door", 200);
-			RegisterEntry("Doors", 1765, "Wood Iron Door S-W", "door", 200);
+			RegisterEntry("Doors", 1679, "Barred Door E-N", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1677, "Barred Door E-S", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1671, "Barred Door S-E", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1669, "Barred Door S-W", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 8183, "Barred Short Door E-N", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 8181, "Barred Short Door E-S", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 8175, "Barred Short Door S-E", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 8173, "Barred Short Door S-W", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1743, "Metal Door E-N", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1741, "Metal Door E-S", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1735, "Metal Door S-E", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1733, "Metal Door S-W", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1663, "Metal Door Short E-N", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1661, "Metal Door Short E-S", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1655, "Metal Door Short S-E", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1653, "Metal Door Short S-W", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1695, "Rattan Door E-N", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1693, "Rattan Door E-S", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1687, "Rattan Door S-E", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1685, "Rattan Door S-W", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1727, "Wood Door E-N", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1725, "Wood Door E-S", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1719, "Wood Door S-E", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1717, "Wood Door S-W", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1711, "Wood Dark Door E-N", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1709, "Wood Dark Door E-S", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1703, "Wood Dark Door S-E", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1701, "Wood Dark Door S-W", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 0x6DF, "Wood Light Door E-N", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 0x6DD, "Wood Light Door E-S", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 0x6D7, "Wood Light Door S-E", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 0x6D5, "Wood Light Door S-W", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1775, "Wood Iron Door E-N", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1773, "Wood Iron Door E-S", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1767, "Wood Iron Door S-E", "door", 200, notes: RemodelingNotes.Opens);
+			RegisterEntry("Doors", 1765, "Wood Iron Door S-W", "door", 200, notes: RemodelingNotes.Opens);
 
 			RegisterEntry("Fences", 0x2F9, "Dungeon Corner", "brick fence", 150);
 			RegisterEntry("Fences", 0x2FA, "Dungeon South", "brick fence", 150);
@@ -422,7 +464,7 @@ namespace Server.Misc
 			RegisterEntry("Floor", 0x215F, "Designer Tile 1", "tile", 50);
 			RegisterEntry("Floor", 0x4082, "Designer Tile 2", "tile", 50);
 			RegisterEntry("Floor", 0x3004, "Emerald Tile", "tile", 50);
-			RegisterEntry("Floor", 0x2E40, "Ethereal Void", "void", 50);
+			RegisterEntry("Floor", 0x2E40, "Ethereal Void", "void", 50, notes: RemodelingNotes.BlocksMovement);
 			RegisterEntry("Floor", 1276, "Flagstone EW", "flagstone", 50);
 			RegisterEntry("Floor", 1277, "Flagstone NS", "flagstone", 50);
 			RegisterEntry("Floor", 1280, "Flagstone Sand EW", "flagstone", 50);
@@ -455,38 +497,38 @@ namespace Server.Misc
 
 			//For adding new gates/doors, please see ShantyDoor.cs in the Items folder for examples.
 
-			RegisterEntry("Gates", 2124, "Iron Short Gate SDW", "iron gate", 150);
-			RegisterEntry("Gates", 2126, "Iron Short Gate SDE", "iron gate", 150);
-			RegisterEntry("Gates", 2128, "Iron Short Gate SUW", "iron gate", 150);
-			RegisterEntry("Gates", 2130, "Iron Short Gate SUE", "iron gate", 150);
-			RegisterEntry("Gates", 2132, "Iron Short Gate EUE", "iron gate", 150);
-			RegisterEntry("Gates", 2134, "Iron Short Gate EDE", "iron gate", 150);
-			RegisterEntry("Gates", 2136, "Iron Short Gate EDW", "iron gate", 150);
-			RegisterEntry("Gates", 2138, "Iron Short Gate EUW", "iron gate", 150);
-			RegisterEntry("Gates", 2084, "Iron Tall Gate SDW", "iron gate", 150);
-			RegisterEntry("Gates", 2086, "Iron Tall Gate SDE", "iron gate", 150);
-			RegisterEntry("Gates", 2088, "Iron Tall Gate SUW", "iron gate", 150);
-			RegisterEntry("Gates", 2090, "Iron Tall Gate SUE", "iron gate", 150);
-			RegisterEntry("Gates", 2092, "Iron Tall Gate EUE", "iron gate", 150);
-			RegisterEntry("Gates", 2094, "Iron Tall Gate EDE", "iron gate", 150);
-			RegisterEntry("Gates", 2096, "Iron Tall Gate EDW", "iron gate", 150);
-			RegisterEntry("Gates", 2098, "Iron Tall Gate EUW", "iron gate", 150);
-			RegisterEntry("Gates", 2150, "Wood Dark Gate SDW", "wooden gate", 150);
-			RegisterEntry("Gates", 2152, "Wood Dark Gate SDE", "wooden gate", 150);
-			RegisterEntry("Gates", 2154, "Wood Dark Gate SUW", "wooden gate", 150);
-			RegisterEntry("Gates", 2156, "Wood Dark Gate SUE", "wooden gate", 150);
-			RegisterEntry("Gates", 2158, "Wood Dark Gate EUE", "wooden gate", 150);
-			RegisterEntry("Gates", 2160, "Wood Dark Gate EDE", "wooden gate", 150);
-			RegisterEntry("Gates", 2162, "Wood Dark Gate EDW", "wooden gate", 150);
-			RegisterEntry("Gates", 2164, "Wood Dark Gate EUW", "wooden gate", 150);
-			RegisterEntry("Gates", 2105, "Wood Light Gate SDW", "wooden gate", 150);
-			RegisterEntry("Gates", 2107, "Wood Light Gate SDE", "wooden gate", 150);
-			RegisterEntry("Gates", 2109, "Wood Light Gate SUW", "wooden gate", 150);
-			RegisterEntry("Gates", 2111, "Wood Light Gate SUE", "wooden gate", 150);
-			RegisterEntry("Gates", 2113, "Wood Light Gate EUE", "wooden gate", 150);
-			RegisterEntry("Gates", 2115, "Wood Light Gate EDE", "wooden gate", 150);
-			RegisterEntry("Gates", 2117, "Wood Light Gate EDW", "wooden gate", 150);
-			RegisterEntry("Gates", 2119, "Wood Light Gate EUW", "wooden gate", 150); 
+			RegisterEntry("Gates", 2124, "Iron Short Gate SDW", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2126, "Iron Short Gate SDE", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2128, "Iron Short Gate SUW", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2130, "Iron Short Gate SUE", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2132, "Iron Short Gate EUE", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2134, "Iron Short Gate EDE", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2136, "Iron Short Gate EDW", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2138, "Iron Short Gate EUW", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2084, "Iron Tall Gate SDW", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2086, "Iron Tall Gate SDE", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2088, "Iron Tall Gate SUW", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2090, "Iron Tall Gate SUE", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2092, "Iron Tall Gate EUE", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2094, "Iron Tall Gate EDE", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2096, "Iron Tall Gate EDW", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2098, "Iron Tall Gate EUW", "iron gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2150, "Wood Dark Gate SDW", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2152, "Wood Dark Gate SDE", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2154, "Wood Dark Gate SUW", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2156, "Wood Dark Gate SUE", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2158, "Wood Dark Gate EUE", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2160, "Wood Dark Gate EDE", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2162, "Wood Dark Gate EDW", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2164, "Wood Dark Gate EUW", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2105, "Wood Light Gate SDW", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2107, "Wood Light Gate SDE", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2109, "Wood Light Gate SUW", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2111, "Wood Light Gate SUE", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2113, "Wood Light Gate EUE", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2115, "Wood Light Gate EDE", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2117, "Wood Light Gate EDW", "wooden gate", 150, notes: RemodelingNotes.Opens);
+			RegisterEntry("Gates", 2119, "Wood Light Gate EUW", "wooden gate", 150, notes: RemodelingNotes.Opens); 
 
 			int cycle = 0;
 			while ( cycle < 18 )
@@ -609,7 +651,7 @@ namespace Server.Misc
 			RegisterEntry("Items", 0xB2C, "Bench Wooden South", "bench", 100);
 			RegisterEntry("Items", 21281, "Bonfire Lit", "bonfire", 350);
 			RegisterEntry("Items", 21280, "Bonfire Unlit", "pile of wood", 350);
-			RegisterEntry("Items", 21408, "Bonfire Social", "huge fire", 3500);
+			RegisterEntry("Items", 21408, "Bonfire Social", "huge fire", 3500, notes: RemodelingNotes.AdventurerFire);
 			RegisterEntry("Items", 8885, "Bridge Board Dark East", "bridge", 100);
 			RegisterEntry("Items", 8886, "Bridge Board Dark South", "bridge", 100);
 			RegisterEntry("Items", 8883, "Bridge Board Light East", "bridge", 100);
@@ -621,15 +663,15 @@ namespace Server.Misc
 			RegisterEntry("Items", 2879, "Counter East", "counter", 100);
 			RegisterEntry("Items", 2880, "Counter South", "counter", 100);
 			RegisterEntry("Items", 10749, "Fire Pit", "fire pit", 300);
-			RegisterEntry("Items", 10750, "Fire Pit Social", "burning pit", 3000);
+			RegisterEntry("Items", 10750, "Fire Pit Social", "burning pit", 3000, notes: RemodelingNotes.AdventurerFire);
 			RegisterEntry("Items", 19663, "Fish Tub", "tub of fish", 300);
-			RegisterEntry("Items", 4595, "Hammock East", "hammock", 150);
-			RegisterEntry("Items", 4592, "Hammock South", "hammock", 150);
+			RegisterEntry("Items", 4595, "Hammock East", "hammock", 150, previewImage: 40012);
+			RegisterEntry("Items", 4592, "Hammock South", "hammock", 150, previewImage: 40013);
 			RegisterEntry("Items", 3894, "Hay Sheaf", "hay", 50);
 			RegisterEntry("Items", 4201, "Hide Stretched East", "hide", 50);
 			RegisterEntry("Items", 4218, "Hide Stretched South", "hide", 50);
-			RegisterEntry("Items", 25667, "Ladder North", "ladder", 2000);
-			RegisterEntry("Items", 25668, "Ladder West", "ladder", 2000);
+			RegisterEntry("Items", 25667, "Ladder North", "ladder", 2000, notes: RemodelingNotes.Ladder);
+			RegisterEntry("Items", 25668, "Ladder West", "ladder", 2000, notes: RemodelingNotes.Ladder);
 			RegisterEntry("Items", 7135, "Logs East", "logs", 50);
 			RegisterEntry("Items", 7138, "Logs South", "logs", 50);
 			RegisterEntry("Items", 1981, "Platform 1", "platform", 50);
@@ -637,9 +679,9 @@ namespace Server.Misc
 			RegisterEntry("Items", 1987, "Platform 3", "platform", 50);
 			RegisterEntry("Items", 2327, "Stone Step Dark", "stone step", 100);
 			RegisterEntry("Items", 2325, "Stone Step Light", "stone step", 100);
-			RegisterEntry("Items", 1, "Telescope", "telescope", 10000);
-			RegisterEntry("Items", 705, "Trapdoor East", "trapdoor", 2000);
-			RegisterEntry("Items", 708, "Trapdoor South", "trapdoor", 2000);
+			RegisterEntry("Items", 1, "Telescope", "telescope", 10000, previewImage: 40048);
+			RegisterEntry("Items", 705, "Trapdoor East", "trapdoor", 2000, notes: RemodelingNotes.Trapdoor);
+			RegisterEntry("Items", 708, "Trapdoor South", "trapdoor", 2000, notes: RemodelingNotes.Trapdoor);
 
 			RegisterEntry("Lava", 13371, "Bubble 1", "lava", 100);
 			RegisterEntry("Lava", 13401, "Bubble 2", "lava", 100);
@@ -697,16 +739,16 @@ namespace Server.Misc
 			RegisterEntry("Magical", 6182, "Alchemy Symbol 10", "alchemy symbol", 200);
 			RegisterEntry("Magical", 6183, "Alchemy Symbol 11", "alchemy symbol", 200);
 			RegisterEntry("Magical", 6184, "Alchemy Symbol 12", "alchemy symbol", 200);
-			RegisterEntry("Magical", 4630, "Altar", "altar", 500);
+			RegisterEntry("Magical", 4630, "Altar", "altar", 500, previewImage: 40047);
 			RegisterEntry("Magical", 3676, "Glowing Rune 1", "glowing rune", 300);
 			RegisterEntry("Magical", 3679, "Glowing Rune 2", "glowing rune", 300);
 			RegisterEntry("Magical", 3682, "Glowing Rune 3", "glowing rune", 300);
 			RegisterEntry("Magical", 3685, "Glowing Rune 4", "glowing rune", 300);
 			RegisterEntry("Magical", 3688, "Glowing Rune 5", "glowing rune", 300);
-			RegisterEntry("Magical", 4074, "Pentagram Red", "pentagram", 500);
-			RegisterEntry("Magical", 8602, "Pentagram Red Summon", "summoning pentagram", 4000);
-			RegisterEntry("Magical", 1607, "Pentagram Dark", "pentagram", 500);
-			RegisterEntry("Magical", 8603, "Pentagram Dark Summon", "summoning pentagram", 4000);
+			RegisterEntry("Magical", 4074, "Pentagram Red", "pentagram", 500, previewImage: 40016);
+			RegisterEntry("Magical", 8602, "Pentagram Red Summon", "summoning pentagram", 4000, previewImage: 40016, notes: RemodelingNotes.Pentagram);
+			RegisterEntry("Magical", 1607, "Pentagram Dark", "pentagram", 500, previewImage: 40015);
+			RegisterEntry("Magical", 8603, "Pentagram Dark Summon", "summoning pentagram", 4000, previewImage: 40015, notes: RemodelingNotes.Pentagram);
 			RegisterEntry("Magical", 18491, "Runic Symbol 1", "runic symbol", 350);
 			RegisterEntry("Magical", 18494, "Runic Symbol 2", "runic symbol", 350);
 			RegisterEntry("Magical", 18497, "Runic Symbol 3", "runic symbol", 350);
@@ -742,61 +784,61 @@ namespace Server.Misc
 			RegisterEntry("Magical", 14752, "Wizard Stone Table East", "stone table", 400);
 			RegisterEntry("Magical", 14753, "Wizard Stone Table South", "stone table", 400);
 
-			RegisterEntry("Stairs", 1978, "Carpeted Red Block", "stairs", 50);
-			RegisterEntry("Stairs", 1979, "Carpeted Red Stair", "stairs", 50);
-			RegisterEntry("Stairs", 998, "Carpeted Red Curved", "stairs", 50);
-			RegisterEntry("Stairs", 1801, "Marble Block", "stairs", 50);
-			RegisterEntry("Stairs", 1802, "Marble Stair", "stairs", 50);
-			RegisterEntry("Stairs", 1806, "Marble Corner", "stairs", 50);
-			RegisterEntry("Stairs", 1810, "Marble Curved", "stairs", 50);
-			RegisterEntry("Stairs", 1814, "Marble Invert", "stairs", 50);
-			RegisterEntry("Stairs", 1818, "Marble ICurved", "stairs", 50);
-			RegisterEntry("Stairs", 1822, "Stone Dark Block", "stairs", 50);
-			RegisterEntry("Stairs", 1823, "Stone Dark Stair", "stairs", 50);
-			RegisterEntry("Stairs", 1866, "Stone Dark Corner", "stairs", 50);
-			RegisterEntry("Stairs", 1870, "Stone Dark Curved", "stairs", 50);
-			RegisterEntry("Stairs", 1952, "Stone Dark Invert", "stairs", 50);
-			RegisterEntry("Stairs", 2015, "Stone Dark ICurved", "stairs", 50);
-			RegisterEntry("Stairs", 1955, "Stone Dungeon Block", "stairs", 50);
-			RegisterEntry("Stairs", 1956, "Stone Dungeon Stair", "stairs", 50);
-			RegisterEntry("Stairs", 1960, "Stone Dungeon Corner", "stairs", 50);
-			RegisterEntry("Stairs", 1964, "Stone Dungeon Invert", "stairs", 50);
-			RegisterEntry("Stairs", 1928, "Stone Light Block", "stairs", 50);
-			RegisterEntry("Stairs", 1929, "Stone Light Stair", "stairs", 50);
-			RegisterEntry("Stairs", 1933, "Stone Light Corner", "stairs", 50);
-			RegisterEntry("Stairs", 1937, "Stone Light Curved", "stairs", 50);
-			RegisterEntry("Stairs", 1941, "Stone Light Invert", "stairs", 50);
-			RegisterEntry("Stairs", 1945, "Stone Light ICurved", "stairs", 50);
-			RegisterEntry("Stairs", 1006, "Stone Sand Block", "stairs", 50);
-			RegisterEntry("Stairs", 1007, "Stone Sand Stair", "stairs", 50);
-			RegisterEntry("Stairs", 1011, "Stone Sand Corner", "stairs", 50);
-			RegisterEntry("Stairs", 1015, "Stone Sand Curved", "stairs", 50);
-			RegisterEntry("Stairs", 1019, "Stone Sand Invert", "stairs", 50);
-			RegisterEntry("Stairs", 1023, "Stone Sand ICurved", "stairs", 50);
-			RegisterEntry("Stairs", 1900, "Stone Sand Smooth Block", "stairs", 50);
-			RegisterEntry("Stairs", 1901, "Stone Sand Smooth Stair", "stairs", 50);
-			RegisterEntry("Stairs", 1905, "Stone Sand Smooth Corner", "stairs", 50);
-			RegisterEntry("Stairs", 1909, "Stone Sand Smooth Curved", "stairs", 50);
-			RegisterEntry("Stairs", 1913, "Stone Sand Smooth Invert", "stairs", 50);
-			RegisterEntry("Stairs", 1917, "Stone Sand Smooth ICurved", "stairs", 50);
-			RegisterEntry("Stairs", 1872, "Stone White Block", "stairs", 50);
-			RegisterEntry("Stairs", 1873, "Stone White Stair", "stairs", 50);
-			RegisterEntry("Stairs", 1877, "Stone White Corner", "stairs", 50);
-			RegisterEntry("Stairs", 1881, "Stone White Curved", "stairs", 50);
-			RegisterEntry("Stairs", 1885, "Stone White Invert", "stairs", 50);
-			RegisterEntry("Stairs", 1889, "Stone White ICurved", "stairs", 50);
-			RegisterEntry("Stairs", 1848, "Wood Dark Block", "stairs", 50);
-			RegisterEntry("Stairs", 1849, "Wood Dark Stair", "stairs", 50);
-			RegisterEntry("Stairs", 1853, "Wood Dark Corner", "stairs", 50);
-			RegisterEntry("Stairs", 1861, "Wood Dark Curved", "stairs", 50);
-			RegisterEntry("Stairs", 1857, "Wood Dark Invert", "stairs", 50);
-			RegisterEntry("Stairs", 1825, "Wood Light Block", "stairs", 50);
-			RegisterEntry("Stairs", 1826, "Wood Light Stair", "stairs", 50);
-			RegisterEntry("Stairs", 1830, "Wood Light Corner", "stairs", 50);
-			RegisterEntry("Stairs", 1834, "Wood Light Curved", "stairs", 50);
-			RegisterEntry("Stairs", 1838, "Wood Light Invert", "stairs", 50);
-			RegisterEntry("Stairs", 1842, "Wood Light ICurved", "stairs", 50);
-			RegisterEntry("Stairs", 2170, "Wooden Ramp", "ramp", 50);
+			RegisterEntry("Stairs", 1978, "Carpeted Red Block", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1979, "Carpeted Red Stair", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 998, "Carpeted Red Curved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1801, "Marble Block", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1802, "Marble Stair", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1806, "Marble Corner", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1810, "Marble Curved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1814, "Marble Invert", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1818, "Marble ICurved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1822, "Stone Dark Block", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1823, "Stone Dark Stair", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1866, "Stone Dark Corner", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1870, "Stone Dark Curved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1952, "Stone Dark Invert", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 2015, "Stone Dark ICurved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1955, "Stone Dungeon Block", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1956, "Stone Dungeon Stair", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1960, "Stone Dungeon Corner", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1964, "Stone Dungeon Invert", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1928, "Stone Light Block", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1929, "Stone Light Stair", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1933, "Stone Light Corner", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1937, "Stone Light Curved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1941, "Stone Light Invert", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1945, "Stone Light ICurved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1006, "Stone Sand Block", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1007, "Stone Sand Stair", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1011, "Stone Sand Corner", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1015, "Stone Sand Curved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1019, "Stone Sand Invert", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1023, "Stone Sand ICurved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1900, "Stone Sand Smooth Block", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1901, "Stone Sand Smooth Stair", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1905, "Stone Sand Smooth Corner", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1909, "Stone Sand Smooth Curved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1913, "Stone Sand Smooth Invert", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1917, "Stone Sand Smooth ICurved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1872, "Stone White Block", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1873, "Stone White Stair", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1877, "Stone White Corner", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1881, "Stone White Curved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1885, "Stone White Invert", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1889, "Stone White ICurved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1848, "Wood Dark Block", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1849, "Wood Dark Stair", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1853, "Wood Dark Corner", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1861, "Wood Dark Curved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1857, "Wood Dark Invert", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1825, "Wood Light Block", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1826, "Wood Light Stair", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1830, "Wood Light Corner", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1834, "Wood Light Curved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1838, "Wood Light Invert", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 1842, "Wood Light ICurved", "stairs", 50, notes: RemodelingNotes.Turns);
+			RegisterEntry("Stairs", 2170, "Wooden Ramp", "ramp", 50, notes: RemodelingNotes.Turns);
 
 			RegisterEntry("Walls", 0x33, "Brick, Corner", "wall", 200);
 			RegisterEntry("Walls", 0x35, "Brick, East", "wall", 200);
