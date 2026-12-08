@@ -360,7 +360,7 @@ namespace Server.Engines.Harvest
 		{
 			base.OnHarvestStarted( from, tool, def, toHarvest );
 
-			if ( Core.ML )
+			if ( from.Hidden && !from.CheckSkillExplicit( SkillName.Stealth, 0, 125 ) )
 				from.RevealingAction();
 		}
 

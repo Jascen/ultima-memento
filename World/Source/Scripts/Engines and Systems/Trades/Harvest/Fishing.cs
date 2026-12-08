@@ -1053,7 +1053,7 @@ namespace Server.Engines.Harvest
 				Timer.DelayCall( TimeSpan.FromSeconds( 1.5 ), 
 				delegate
 				{
-					if( Core.ML )
+					if ( from.Hidden && !from.CheckSkillExplicit( SkillName.Stealth, 0, 125 ) )
 						from.RevealingAction();
 
 					Effects.SendLocationEffect( loc, map, 0x352D, 16, 4 );
@@ -1065,7 +1065,7 @@ namespace Server.Engines.Harvest
 		{
 			base.OnHarvestFinished( from, tool, def, vein, bank, resource, harvested );
 
-			if ( Core.ML )
+			if ( from.Hidden && !from.CheckSkillExplicit( SkillName.Stealth, 0, 125 ) )
 				from.RevealingAction();
 		}
 

@@ -186,8 +186,9 @@ namespace Server.Engines.Harvest
 		public override void OnHarvestStarted( Mobile from, Item tool, HarvestDefinition def, object toHarvest )
 		{
 			base.OnHarvestStarted( from, tool, def, toHarvest );
-			
-			from.RevealingAction();
+
+			if ( from.Hidden && !from.CheckSkillExplicit( SkillName.Stealth, 0, 125 ) )
+				from.RevealingAction();
 
 			Server.Misc.WearAndTear.OnUsed( tool );
 		}
