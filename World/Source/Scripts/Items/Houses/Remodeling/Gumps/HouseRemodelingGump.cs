@@ -28,12 +28,13 @@ namespace Server.Remodeling
 		private const int CONTENT_RIGHT = BACKGROUND_WIDTH - 13;
 		private const int CONTENT_WIDTH = CONTENT_RIGHT - CONTENT_X;
 
-		// Top row: Search, Toggle Grid, Remove and Remove All on the left, Settings and Help on the right
+		// Top row: Search, Copy, Toggle Grid, Remove and Remove All on the left, Settings and Help on the right
 		private const int TITLE_Y = 13;
 		private const int SEARCH_X = CONTENT_X;
 		private const int SEARCH_ICON = 13006;
 		private const int SEARCH_ICON_SIZE = 21;
-		private const int TOGGLE_GRID_X = SEARCH_X + 100;
+		private const int COPY_X = SEARCH_X + 100;
+		private const int TOGGLE_GRID_X = COPY_X + 90;
 		private const int REMOVE_X = TOGGLE_GRID_X + 130;
 		private const int REMOVE_ALL_X = REMOVE_X + 110;
 		private const int SETTINGS_WIDTH = BUTTON_LABEL_OFFSET + 55; // Icon and "Settings"
@@ -105,6 +106,7 @@ namespace Server.Remodeling
 		private const int BUTTON_CLOSE_HELP = 7;
 		private const int BUTTON_PREV_PAGE = 8;
 		private const int BUTTON_NEXT_PAGE = 9;
+		private const int BUTTON_COPY = 10;
 		private const int BUTTON_CATEGORY_BASE = 100;
 		private const int BUTTON_ENTRY_BASE = 1000; // + the entry's place in the drawn list, since entries can share an ItemID
 	}
@@ -211,8 +213,8 @@ namespace Server.Remodeling
 
 		private void AddButtonRow()
 		{
-			AddButton(SEARCH_X, TITLE_Y - ((SEARCH_ICON_SIZE - 18) / 2), SEARCH_ICON, SEARCH_ICON, BUTTON_SEARCH, GumpButtonType.Reply, 0);
-			AddText(SEARCH_X + SEARCH_ICON_SIZE + 6, TITLE_Y, 70, "Search", m_State.SearchText != null ? SELECTED_COLOR : TEXT_COLOR);
+			AddSearchIconButton(SEARCH_X, BUTTON_SEARCH, "Search", m_State.SearchText != null ? SELECTED_COLOR : TEXT_COLOR);
+			AddSearchIconButton(COPY_X, BUTTON_COPY, "Copy", TEXT_COLOR);
 
 			AddLabeledButton(TOGGLE_GRID_X, ARROW_ICON, BUTTON_TOGGLE_GRID, "Toggle Grid", TEXT_COLOR);
 			AddLabeledButton(REMOVE_X, ARROW_ICON, BUTTON_REMOVE, "Remove", TEXT_COLOR);
@@ -220,6 +222,15 @@ namespace Server.Remodeling
 			AddLabeledButton(SETTINGS_X, PAGE_ICON, BUTTON_SETTINGS, "Settings", TEXT_COLOR);
 
 			AddButton(BUTTON_ART_RIGHT - HELP_ICON_WIDTH, 12, HELP_ICON, HELP_ICON, BUTTON_HELP, GumpButtonType.Reply, 0);
+		}
+
+		/// <summary>
+		/// A button with the crosshair icon, for the actions that find an item.
+		/// </summary>
+		private void AddSearchIconButton(int x, int button, string label, int color)
+		{
+			AddButton(x, TITLE_Y - ((SEARCH_ICON_SIZE - 18) / 2), SEARCH_ICON, SEARCH_ICON, button, GumpButtonType.Reply, 0);
+			AddText(x + SEARCH_ICON_SIZE + 6, TITLE_Y, 70, label, color);
 		}
 
 		private void AddLabeledButton(int x, int icon, int button, string label, int color)
@@ -475,6 +486,12 @@ namespace Server.Remodeling
 				m_State.ShowHelp = button == BUTTON_HELP;
 				Open(from);
 			}
+			else if (button == BUTTON_COPY)
+			{
+				from.SendMessage("Target a decoration to copy.");
+				from.Target = new CopyTarget();
+				Open(from);
+			}
 			else if (button == BUTTON_SEARCH)
 			{
 				from.SendMessage("Enter an item name to search for (ESC to cancel):");
@@ -505,7 +522,16 @@ namespace Server.Remodeling
 
 		private void SelectEntry(Mobile from, RemodelingGumpEntry entry)
 		{
-			m_State.Selected = entry;
+			StartPlacing(from, m_State, entry);
+			Open(from);
+		}
+
+		/// <summary>
+		/// Selects an entry and gives the cursor to place it.
+		/// </summary>
+		private static void StartPlacing(Mobile from, ViewState state, RemodelingGumpEntry entry)
+		{
+			state.Selected = entry;
 
 			from.SendMessage("Choose where to place the " + entry.Name + ".");
 
@@ -517,9 +543,7 @@ namespace Server.Remodeling
 
 			var prefs = GetPreferences(from);
 			if (prefs != null && prefs.RemodelingAutoCollapseGrid)
-				m_State.GridHidden = true;
-
-			Open(from);
+				state.GridHidden = true;
 		}
 
 		/// <summary>
@@ -536,6 +560,64 @@ namespace Server.Remodeling
 			state.Selected = null;
 
 			Open(from);
+		}
+
+		/// <summary>
+		/// Shows an entry's category on the page that holds it, with the entry selected and its placing cursor.
+		/// </summary>
+		private static void CopyEntry(Mobile from, string category, RemodelingGumpEntry entry)
+		{
+			var state = GetState(from);
+			state.Category = category;
+			state.SearchText = null;
+			state.GridHidden = false;
+			state.ShowHelp = false;
+
+			var entries = GetEntries(from, state);
+			var prefs = GetPreferences(from);
+			var pageStarts = prefs != null && prefs.RemodelingShowNames
+				? MasterDetailGumpUtilities.GetShelfPageStarts(entries, NAME_COLUMNS, NAME_ROWS, GetNameSpan)
+				: MasterDetailGumpUtilities.GetShelfPageStarts(entries, DETAIL_COLUMNS, DETAIL_ROWS, GetSpan);
+
+			var index = entries.IndexOf(entry);
+			state.Page = 0;
+			for (var page = 0; page < pageStarts.Count && pageStarts[page] <= index; page++)
+				state.Page = page;
+
+			StartPlacing(from, state, entry);
+			Open(from);
+		}
+
+		/// <summary>
+		/// Finds the catalogue entry a placed decoration, door or stair came from, and selects it to place again.
+		/// </summary>
+		private class CopyTarget : Target
+		{
+			public CopyTarget() : base(-1, false, TargetFlags.None)
+			{
+			}
+
+			protected override void OnTarget(Mobile from, object targeted)
+			{
+				var item = targeted as Item;
+				string category = null;
+				var entry = item == null ? null : RemodelingRegistry.FindPlacedEntry(item, out category);
+
+				if (entry == null)
+				{
+					from.SendMessage("That was not placed with remodeling tools.");
+					Open(from);
+					return;
+				}
+
+				CopyEntry(from, category, entry);
+			}
+
+			protected override void OnTargetCancel(Mobile from, TargetCancelType cancelType)
+			{
+				if (cancelType == TargetCancelType.Canceled)
+					Open(from);
+			}
 		}
 
 		private static void ClearPlacingTarget(Mobile from)
@@ -614,7 +696,7 @@ namespace Server.Remodeling
 		private const string HELP_TEXT =
 			"These tools, with the additional use of homeowner tools, can be used to decorate your house and the land around it. Each item placed costs gold, taken from your backpack first and then your bank box. The gold you have is shown at the bottom left, and the price of the selected item beside it. You must always be standing in your home to add items or maneuver them using the homeowner tools."
 			+ "<br><br>"
-			+ "Choose a category at the top, and pictures of its choices will appear below it. Page through them with the arrow buttons at the bottom right. Very large items are shown on a page of their own. To find something by name, press Search and type part of its name. The RECENT category lists the last 50 things you placed, the most recent first. Toggle Grid hides or shows the pictures, and Settings lets you show names instead of pictures or hide the pictures each time you select an item."
+			+ "Choose a category at the top, and pictures of its choices will appear below it. Page through them with the arrow buttons at the bottom right. Very large items are shown on a page of their own. To find something by name, press Search and type part of its name. To place more of something already placed, press Copy and target it: its category opens on the page that shows it, with it selected and the target cursor ready to place it. The RECENT category lists the last 50 things you placed, the most recent first. Toggle Grid hides or shows the pictures, and Settings lets you show names instead of pictures or hide the pictures each time you select an item."
 			+ "<br><br>"
 			+ "Select an item by clicking its picture, and a target cursor will appear so you can choose where it is placed. If you successfully place the item, the target cursor will remain so you can quickly place another. Press ESC to clear the target cursor, or select a different item to place that instead. Choosing a different category clears your selection and the target cursor."
 			+ "<br><br>"

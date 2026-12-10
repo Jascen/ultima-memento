@@ -61,6 +61,18 @@ namespace Server.Remodeling
 			set { m_House = value; }
 		}
 
+		private int m_EntryID;
+		/// <summary>
+		/// The ItemID of the registry entry this was placed from, which its own ItemID can differ from, or 0
+		/// for decorations placed before it was recorded.
+		/// </summary>
+		[CommandProperty( AccessLevel.GameMaster )]
+		public int EntryID
+		{
+			get { return m_EntryID; }
+			set { m_EntryID = value; }
+		}
+
 		private List<RemodelingPiece> m_Pieces;
 		public List<RemodelingPiece> Pieces
 		{
@@ -159,7 +171,10 @@ namespace Server.Remodeling
 		public override void Serialize( GenericWriter writer )
 		{
 			base.Serialize( writer );
-			writer.Write( (int)1 ); // version
+			writer.Write( (int)2 ); // version
+
+			// Version 2
+			writer.Write( EntryID );
 
 			// Version 1
 			if ( House == null || House.Deleted || !Remodeling.IsAllowed( this ) )
@@ -187,6 +202,11 @@ namespace Server.Remodeling
 
 			switch ( version )
 			{
+				case 2:
+					{
+						EntryID = reader.ReadInt();
+						goto case 1;
+					}
 				case 1:
 					{
 						if ( reader.ReadBool() )
