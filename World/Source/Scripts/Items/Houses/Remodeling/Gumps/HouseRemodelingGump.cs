@@ -410,7 +410,8 @@ namespace Server.Remodeling
 				return new GridSpan(PREVIEW_IMAGE_COLUMNS, PREVIEW_IMAGE_ROWS);
 			}
 
-			return MasterDetailGumpUtilities.GetItemSpan(GetGraphicID(entry), DETAIL_CELL_WIDTH, DETAIL_CELL_HEIGHT, padding);
+			// Measure the graphic that is drawn: animated effects show a later, larger frame than their ItemID
+			return MasterDetailGumpUtilities.GetItemSpan(Remodeling.DisplayID(GetGraphicID(entry)), DETAIL_CELL_WIDTH, DETAIL_CELL_HEIGHT, padding);
 		}
 
 		/// <summary>

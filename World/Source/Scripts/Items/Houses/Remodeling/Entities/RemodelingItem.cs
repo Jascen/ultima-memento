@@ -154,7 +154,7 @@ namespace Server.Remodeling
 			if ( !CanRemove( from ) )
 				return;
 
-			player.SendGump( ItemConfirmationGump.Create( player, this, false, "Remove Decoration",
+			player.SendGump( ItemConfirmationGump.Create( player, this, Remodeling.DisplayID( ItemID ), false, "Remove Decoration",
 				string.Format( "Remove {0}? {1} gold will be refunded to your bank box.", Title, Price ),
 				() => {
 					if ( !Deleted && CanRemove( from ) )

@@ -45,7 +45,7 @@ namespace Server.Remodeling
                 return;
             }
 
-            player.SendGump( ItemConfirmationGump.Create( player, m_Item, false, "Remove Decoration",
+            player.SendGump( ItemConfirmationGump.Create( player, m_Item, Remodeling.DisplayID( m_Item.ItemID ), false, "Remove Decoration",
                 string.Format( "Remove {0}? {1} gold will be refunded to your bank box.", title, price ),
                 () => {
                     if ( !m_Item.Deleted && CanRemove( m_From, house ) )
