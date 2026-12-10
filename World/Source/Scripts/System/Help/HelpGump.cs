@@ -15,6 +15,7 @@ using Server.SpellBars;
 using Server.ModernSkill;
 using System.Linq;
 using System.Text;
+using Server.Remodeling;
 
 namespace Server.Engines.Help
 {
@@ -229,8 +230,8 @@ namespace Server.Engines.Help
 			Setting_CustomTitle,
 			Setting_DoubleClickToIDItems_Info,
 			Setting_DoubleClickToIDItems,
-			Setting_DoubleClickRemoveDecorations_Info,
-			Setting_DoubleClickRemoveDecorations,
+			Show_RemodelingSettings_Info,
+			Show_RemodelingSettings,
 			Setting_DoubleClickToTalk_Info,
 			Setting_DoubleClickToTalk,
 			Setting_GumpImages_Info,
@@ -970,6 +971,7 @@ namespace Server.Engines.Help
 				case PageActionType.Setting_SkillTitle:
 				case PageActionType.Show_VendorContainerSell:
 				case PageActionType.Show_ModernSkills:
+				case PageActionType.Show_RemodelingSettings:
 					return RIGHT_ARROW;
 			}
 			
@@ -995,7 +997,6 @@ namespace Server.Engines.Help
 				case PageActionType.Setting_UseAncientSpellbook: return ResearchSettings.BookCaster( from );
 				case PageActionType.Setting_DoubleClickToIDItems: return from.Preferences.DoubleClickID;
 				case PageActionType.Setting_DoubleClickToTalk: return from.Preferences.DoubleClickToTalk;
-				case PageActionType.Setting_DoubleClickRemoveDecorations: return from.Preferences.DoubleClickRemoveDecorations;
 				case PageActionType.Setting_OrdinaryResources: return from.HarvestOrdinary;
 				case PageActionType.Setting_RemoveVendorGoldSafeguard: return from.Preferences.IgnoreVendorGoldSafeguard;
 				case PageActionType.Setting_SuppressVendorTooltips: return from.Preferences.SuppressVendorTooltip;
@@ -1477,10 +1478,10 @@ namespace Server.Engines.Help
 					from.Preferences.DoubleClickToTalk = !from.Preferences.DoubleClickToTalk;
 					break;
 				}
-				case PageActionType.Setting_DoubleClickRemoveDecorations:
+				case PageActionType.Show_RemodelingSettings:
 				{
-					reopenPage = true;
-					from.Preferences.DoubleClickRemoveDecorations = !from.Preferences.DoubleClickRemoveDecorations;
+					from.CloseGump( typeof( RemodelingSettingsGump ) );
+					from.SendGump( new RemodelingSettingsGump( from, (int)PageActionType.Show_Preferences ) );
 					break;
 				}
 				case PageActionType.Setting_RemoveVendorGoldSafeguard:
@@ -2433,12 +2434,12 @@ namespace Server.Engines.Help
 					break;
 				}
 
-				case PageActionType.Setting_DoubleClickRemoveDecorations_Info:
+				case PageActionType.Show_RemodelingSettings_Info:
 				{
 					returnPage = PageActionType.Show_Preferences;
 					scrollbar = false;
-					title = "Double Click Remove Decorations";
-					info = "When enabled, double clicking a lawn or remodeling decoration that belongs to a house you own or co-own will immediately remove it and refund its gold to your bank box. When disabled, decorations can only be removed with the Remove Target or Remove All options in the Lawn Tools and Remodeling Tools.";
+					title = "Remodeling Settings";
+					info = "Configure the Lawn Tools and Remodeling Tools: whether the item grid collapses after you select an item, whether the grid shows item names instead of images, and whether double clicking a lawn or remodeling decoration that belongs to a house you own or co-own immediately removes it and refunds its gold to your bank box. These settings can also be opened from the Settings button in the tools.";
 					break;
 				}
 

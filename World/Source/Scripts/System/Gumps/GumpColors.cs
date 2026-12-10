@@ -8,7 +8,9 @@ namespace Server.Gumps
         public const int GRAY = 0xdddddd;
         public const int GRAY_BLUE = 0x7083aa;
         public const int KHAKI = 0xdcb179;
+        public const int LIGHT_BLUE = 0x7ebfe1;
         public const int LIGHT_GOLD = 0xd6c382;
+        public const int LIGHT_GREEN = 0x87d287;
         public const int LIGHT_PINK = 0xe59de2;
         public const int MINT_GREEN = 0x81db9f;
         public const int MUSTARD = 0xcfcc82;

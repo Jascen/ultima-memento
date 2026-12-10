@@ -5,6 +5,7 @@ using Server.Multis;
 using Server.Multis.Deeds;
 using Server.Network;
 using Server.Mobiles;
+using Server.Remodeling;
 
 namespace Server.Gumps
 {
@@ -121,8 +122,8 @@ namespace Server.Gumps
 								m_Mobile.SendMessage( "The deed has been returned to your bank box." );
 
 							m_House.RemoveKeys( m_Mobile );
-							Server.Misc.LawnSystem.RemoveLawns( m_House, m_Mobile );
-							Server.Misc.ShantySystem.RemoveShantys( m_House, m_Mobile );
+							LawnSystem.RemoveLawns( m_House, m_Mobile );
+							ShantySystem.RemoveShantys( m_House, m_Mobile );
 							m_House.Delete();
 						}
 						else

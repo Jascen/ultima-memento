@@ -1,30 +1,12 @@
-﻿using System;
+using System;
 using Server.ContextMenus;
-using Server.Items;
 using Server.Gumps;
 using Server.Mobiles;
 using Server.Multis;
 
-namespace Server.Misc
+namespace Server.Remodeling
 {
-    public class LawnSecurityEntry : ContextMenuEntry
-    {
-        private Mobile m_From;
-        private BaseDoor m_Gate;
-
-        public LawnSecurityEntry(Mobile from, LawnGate gate): base(6203, 9)
-        {
-            m_From = from;
-            m_Gate = gate;
-        }
-
-        public override void OnClick()
-        {
-            m_From.SendGump(new LawnSecurityGump(m_From, m_Gate));
-        }
-    }
-
-    public class RefundEntry : ContextMenuEntry
+	public class RefundEntry : ContextMenuEntry
     {
         private Mobile m_From;
         private Item m_Item;
@@ -87,23 +69,6 @@ namespace Server.Misc
         private static bool CanRemove( Mobile from, BaseHouse house )
         {
             return house != null && ( house.IsCoOwner( from ) || house.IsOwner( from ) || from.AccessLevel >= AccessLevel.GameMaster );
-        }
-    }
-
-    public class ShantySecurityEntry : ContextMenuEntry
-    {
-        private Mobile m_From;
-        private BaseDoor m_Gate;
-
-        public ShantySecurityEntry(Mobile from, ShantyDoor gate): base(6203, 9)
-        {
-            m_From = from;
-            m_Gate = gate;
-        }
-
-        public override void OnClick()
-        {
-            m_From.SendGump(new ShantySecurityGump(m_From, m_Gate));
         }
     }
 

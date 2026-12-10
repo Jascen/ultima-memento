@@ -87,6 +87,12 @@ namespace Server.Mobiles
 			ModernTrackingEnabled = 9 < version ? reader.ReadBool() : true;
 			ItemPreviewUseTooltip = 10 < version ? reader.ReadBool() : true;
 			DoubleClickRemoveDecorations = 11 < version ? reader.ReadBool() : false;
+
+			if (12 < version)
+			{
+				RemodelingAutoCollapseGrid = reader.ReadBool();
+				RemodelingShowNames = reader.ReadBool();
+			}
 		}
 
 		[CommandProperty(AccessLevel.GameMaster)]
@@ -174,6 +180,12 @@ namespace Server.Mobiles
 		public string RegBar { get; set; }
 
 		[CommandProperty(AccessLevel.GameMaster)]
+		public bool RemodelingAutoCollapseGrid { get; set; }
+
+		[CommandProperty(AccessLevel.GameMaster)]
+		public bool RemodelingShowNames { get; set; }
+
+		[CommandProperty(AccessLevel.GameMaster)]
 		public bool ShowGumpImages { get; set; }
 
 		[CommandProperty(AccessLevel.GameMaster)]
@@ -208,7 +220,7 @@ namespace Server.Mobiles
 
 		public void Serialize(GenericWriter writer)
 		{
-			writer.Write(12);
+			writer.Write(13);
 
 			writer.Write(DoubleClickID);
 			writer.Write(SuppressVendorTooltip);
@@ -255,6 +267,9 @@ namespace Server.Mobiles
 			writer.Write(ModernTrackingEnabled);
 			writer.Write(ItemPreviewUseTooltip);
 			writer.Write(DoubleClickRemoveDecorations);
+
+			writer.Write(RemodelingAutoCollapseGrid);
+			writer.Write(RemodelingShowNames);
 		}
 	}
 }

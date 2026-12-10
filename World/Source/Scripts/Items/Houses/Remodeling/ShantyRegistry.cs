@@ -1,166 +1,7 @@
-﻿using System.Collections.Generic;
-using Server.Gumps;
-using Server.Items;
-using Server.Misc;
+using System.Collections.Generic;
 
-namespace Server.Misc
+namespace Server.Remodeling
 {
-    public class ShantyGumpEntry
-    {
-        private int m_ItemID;
-        public int ItemID
-        {
-            get { return m_ItemID; }
-            set { m_ItemID = value; }
-        }
-
-        private string m_Name;
-        public string Name
-        {
-            get { return m_Name; }
-            set { m_Name = value; }
-        }
-
-        private int m_Price;
-        public int Price
-        {
-            get { return m_Price; }
-            set { m_Price = value; }
-        }
-
-        private string m_Title;
-        public string Title
-        {
-            get { return m_Title; }
-            set { m_Title = value; }
-        }
-
-        private int m_PreviewImage;
-        /// <summary>
-        /// Gump art that previews the item, such as one built from several pieces, or 0 when its item graphic does.
-        /// </summary>
-        public int PreviewImage
-        {
-            get { return m_PreviewImage; }
-            set { m_PreviewImage = value; }
-        }
-
-        private RemodelingNotes m_Notes;
-        /// <summary>
-        /// Notes shared with other entries, such as how stairs turn. See Remodeling.GetNotesText.
-        /// </summary>
-        public RemodelingNotes Notes
-        {
-            get { return m_Notes; }
-            set { m_Notes = value; }
-        }
-
-        private string m_Description;
-        /// <summary>
-        /// A note for this entry alone; notes shared with other entries go in Notes instead.
-        /// </summary>
-        public string Description
-        {
-            get { return m_Description; }
-            set { m_Description = value; }
-        }
-
-        public ShantyGumpEntry(int itemID, string name, int price, string title, int previewImage, RemodelingNotes notes, string description)
-        {
-            ItemID = itemID;
-            Price = price;
-            Name = name;
-			Title = title;
-            PreviewImage = previewImage;
-            Notes = notes;
-            Description = description;
-        }
-
-        /// <summary>
-        /// The text to show for this entry: its description, or else its notes' text.
-        /// </summary>
-        public string GetDescription()
-        {
-            return string.IsNullOrEmpty(Description) ? Remodeling.GetNotesText(Notes) : Description;
-        }
-
-        public void AppendToGump(Gump g, int x, int y, int i)
-        {
-			int button = 2447; if ( i == ItemID ){ button = 2449; }
-			int color = 1477; if ( i == ItemID ){ color = 1671; }
-			y = y+7;
-			x = x+20;
-            g.AddLabel(x, y, color, Name);
-            g.AddButton(x - 18, y + 5, button, button, ItemID, GumpButtonType.Reply, 0);
-        }
-    }
-
-    public class ShantyGumpCategory
-    {
-        private string m_Name;
-        public string Name
-        {
-            get { return m_Name; }
-            set { m_Name = value; }
-        }
-
-        private List<Dictionary<int, ShantyGumpEntry>> m_Pages;
-        public List<Dictionary<int, ShantyGumpEntry>> Pages
-        {
-            get
-            {
-                if (m_Pages == null)
-                {
-                    m_Pages = new List<Dictionary<int, ShantyGumpEntry>>();
-                }
-                return m_Pages;
-            }
-            set { m_Pages = value; }
-        }
-
-        public ShantyGumpCategory(string name)
-        {
-            Name = name;
-            Pages = new List<Dictionary<int, ShantyGumpEntry>>();
-        }
-
-        public void AddEntry(ShantyGumpEntry entry)
-        {
-            if (Pages.Count == 0)
-            {
-                Pages.Add(new Dictionary<int, ShantyGumpEntry>());
-                Pages[0].Add(entry.ItemID, entry);
-            }
-            else
-            {
-                if (Pages[Pages.Count - 1].Count >= 12)
-                {
-                    Pages.Add(new Dictionary<int, ShantyGumpEntry>());
-                }
-
-                Pages[Pages.Count - 1].Add(entry.ItemID, entry);
-            }
-        }
-
-        public ShantyGumpEntry GetEntry(int itemID)
-        {
-            if (Pages.Count == 0)
-            {
-                return null;
-            }
-
-            foreach (Dictionary<int, ShantyGumpEntry> item in Pages)
-            {
-                if (item.ContainsKey(itemID) && item[itemID] != null)
-                {
-                    return item[itemID];
-                }
-            }
-
-            return null;
-        }
-    }
-
     class ShantyRegistry
     {
         public static Dictionary<int, List<ShantyMultiInfo>> ShantyMultiIDs;
@@ -171,13 +12,13 @@ namespace Server.Misc
          */
         public static Dictionary<int, int[]> ShantyStairIDGroups;
 
-        public static Dictionary<string, ShantyGumpCategory> Categories = new Dictionary<string, ShantyGumpCategory>();
+        public static Dictionary<string, RemodelingGumpCategory> Categories = new Dictionary<string, RemodelingGumpCategory>();
 
         public static void RegisterCategory(string category)
         {
             if (Categories == null)
             {
-                Categories = new Dictionary<string, ShantyGumpCategory>();
+                Categories = new Dictionary<string, RemodelingGumpCategory>();
             }
 
             if (Categories.ContainsKey(category))
@@ -185,10 +26,10 @@ namespace Server.Misc
                 return;
             }
 
-            Categories.Add(category, new ShantyGumpCategory(category));
+            Categories.Add(category, new RemodelingGumpCategory(category));
         }
 
-        public static ShantyGumpCategory GetRegisteredCategory(string category)
+        public static RemodelingGumpCategory GetRegisteredCategory(string category)
         {
             if (!Categories.ContainsKey(category))
             {
@@ -201,13 +42,13 @@ namespace Server.Misc
         public static void RegisterEntry(string categoryName, int itemID, string name, string title, int price,
             int previewImage = 0, RemodelingNotes notes = RemodelingNotes.None, string description = null)
         {
-            ShantyGumpCategory category = GetRegisteredCategory(categoryName);
+            RemodelingGumpCategory category = GetRegisteredCategory(categoryName);
             if (category == null)
             {
                 return;
             }
 
-            ShantyGumpEntry entry = new ShantyGumpEntry(itemID, name, price, title, previewImage, notes, description);
+            RemodelingGumpEntry entry = new RemodelingGumpEntry(itemID, name, price, title, previewImage, notes, description);
 
             category.AddEntry(entry);
         }
@@ -583,7 +424,7 @@ namespace Server.Misc
 					RegisterEntry("Ground", 12865, "Swamp Bubble 3", "bubble", 100);
 					RegisterEntry("Ground", 12876, "Swamp Stump 1", "stump", 100);
 					RegisterEntry("Ground", 12877, "Swamp Stump 2", "stump", 100);
-					RegisterEntry("Ground", 12878, "Swamp og North 1", "log", 100);
+					RegisterEntry("Ground", 12878, "Swamp Log North 1", "log", 100);
 					RegisterEntry("Ground", 12879, "Swamp Log North 2", "log", 100);
 					RegisterEntry("Ground", 12880, "Swamp Log East 1", "log", 100);
 					RegisterEntry("Ground", 12881, "Swamp Log East 2", "log", 100);

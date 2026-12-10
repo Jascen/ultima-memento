@@ -8,6 +8,7 @@ using Server.Spells;
 using Server.Gumps;
 using Server.Targeting;
 using Server.Misc;
+using Server.Remodeling;
 
 namespace Server.Items
 {
@@ -2006,11 +2007,11 @@ namespace Server.Items
 					{
 						from.SendMessage("You cannot move that over there!");
 					}
-					else if ( m_PointDest.Y > from.Location.Y + Remodeling.Front || m_PointDest.Y < from.Location.Y - Remodeling.Back )
+					else if ( m_PointDest.Y > from.Location.Y + Server.Remodeling.Remodeling.Front || m_PointDest.Y < from.Location.Y - Server.Remodeling.Remodeling.Back )
 					{
 						from.SendMessage("You may have to get closer to move that within your land!");
 					}
-					else if ( m_PointDest.X > from.Location.X + Remodeling.Right || m_PointDest.X < from.Location.X - Remodeling.Left )
+					else if ( m_PointDest.X > from.Location.X + Server.Remodeling.Remodeling.Right || m_PointDest.X < from.Location.X - Server.Remodeling.Remodeling.Left )
 					{
 						from.SendMessage("You may have to get closer to move that within your land!");
 					}
@@ -2050,11 +2051,11 @@ namespace Server.Items
 					{
 						from.SendMessage("You cannot move that over there!");
 					}
-					else if ( m_PointDest.Y > from.Location.Y + Remodeling.Front || m_PointDest.Y < from.Location.Y - Remodeling.Back )
+					else if ( m_PointDest.Y > from.Location.Y + Server.Remodeling.Remodeling.Front || m_PointDest.Y < from.Location.Y - Server.Remodeling.Remodeling.Back )
 					{
 						from.SendMessage("You may have to get closer to move that within your land!");
 					}
-					else if ( m_PointDest.X > from.Location.X + Remodeling.Right || m_PointDest.X < from.Location.X - Remodeling.Left )
+					else if ( m_PointDest.X > from.Location.X + Server.Remodeling.Remodeling.Right || m_PointDest.X < from.Location.X - Server.Remodeling.Remodeling.Left )
 					{
 						from.SendMessage("You may have to get closer to move that within your land!");
 					}
@@ -2094,11 +2095,11 @@ namespace Server.Items
 					{
 						from.SendMessage("You cannot move that over there!");
 					}
-					else if ( m_PointDest.Y > from.Location.Y + Remodeling.Front || m_PointDest.Y < from.Location.Y - Remodeling.Back )
+					else if ( m_PointDest.Y > from.Location.Y + Server.Remodeling.Remodeling.Front || m_PointDest.Y < from.Location.Y - Server.Remodeling.Remodeling.Back )
 					{
 						from.SendMessage("You may have to get closer to move that within your land!");
 					}
-					else if ( m_PointDest.X > from.Location.X + Remodeling.Right || m_PointDest.X < from.Location.X - Remodeling.Left )
+					else if ( m_PointDest.X > from.Location.X + Server.Remodeling.Remodeling.Right || m_PointDest.X < from.Location.X - Server.Remodeling.Remodeling.Left )
 					{
 						from.SendMessage("You may have to get closer to move that within your land!");
 					}
@@ -2138,11 +2139,11 @@ namespace Server.Items
 					{
 						from.SendMessage("You cannot move that over there!");
 					}
-					else if ( m_PointDest.Y > from.Location.Y + Remodeling.Front || m_PointDest.Y < from.Location.Y - Remodeling.Back )
+					else if ( m_PointDest.Y > from.Location.Y + Server.Remodeling.Remodeling.Front || m_PointDest.Y < from.Location.Y - Server.Remodeling.Remodeling.Back )
 					{
 						from.SendMessage("You may have to get closer to move that within your land!");
 					}
-					else if ( m_PointDest.X > from.Location.X + Remodeling.Right || m_PointDest.X < from.Location.X - Remodeling.Left )
+					else if ( m_PointDest.X > from.Location.X + Server.Remodeling.Remodeling.Right || m_PointDest.X < from.Location.X - Server.Remodeling.Remodeling.Left )
 					{
 						from.SendMessage("You may have to get closer to move that within your land!");
 					}
@@ -2346,10 +2347,10 @@ namespace Server.Items
 				if ( from.Map == Map.Underworld && from.X > 1625 && from.Y > 0 )
 					return false;
 
-				else if ( loc.Y > from.Location.Y + Remodeling.Front || loc.Y < from.Location.Y - Remodeling.Back )
+				else if ( loc.Y > from.Location.Y + Server.Remodeling.Remodeling.Front || loc.Y < from.Location.Y - Server.Remodeling.Remodeling.Back )
 					return false;
 
-				else if ( loc.X > from.Location.X + Remodeling.Right || loc.X < from.Location.X - Remodeling.Left )
+				else if ( loc.X > from.Location.X + Server.Remodeling.Remodeling.Right || loc.X < from.Location.X - Server.Remodeling.Remodeling.Left )
 					return false;
 
 				return true;

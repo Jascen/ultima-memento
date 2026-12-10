@@ -1354,6 +1354,7 @@ namespace Server.Misc
 					builder.Append("- Misc - Boat gump now opens when a player logs in, boards, or dies on a boat<br>");
 					builder.Append("- Misc - Strange Portals are now deleted after server restarts<br>");
 					builder.Append("- Misc - Custom house plots now require 70 to 110 Carpentry<br>");
+					builder.Append("- Misc - Lawn and Remodeling tool gumps have been rewritten<br>");
 					builder.Append("- Misc - Ghost behaviors have changed<br>");
 					builder.Append("       - Players can now always see ghosts<br>");
 					builder.Append("       - Players can now always understand ghosts<br>");
@@ -1392,6 +1393,7 @@ namespace Server.Misc
 					builder.Append("- Misc - Trap secondary effects now trigger even if the target is dead<br>");
 					builder.Append("- Misc - Guards now correctly steal your Gold when they jail you<br>");
 					builder.Append("- Misc - Disguise kits now correctly refresh on re-use<br>");
+					builder.Append("- Misc - Players can no longer place remodeling items in another player's house<br>");
 					builder.Append("- Npc - Assassin guildmaster can now be Hired by non-guildmembers<br>");
 					builder.Append("- Spell - Fix excessive item iteration with Enchant after player logouts<br>");
 					builder.Append("- Spell - Protection and Elemental Protection no longer stack<br>");

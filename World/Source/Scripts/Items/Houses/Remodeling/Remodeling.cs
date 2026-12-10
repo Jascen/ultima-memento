@@ -4,8 +4,10 @@ using System.Text;
 using Server.Multis;
 using Server.Items;
 using Server.Gumps;
+using Server.ClientData;
+using Server.Misc;
 
-namespace Server.Misc
+namespace Server.Remodeling
 {
     public class Remodeling
     {
@@ -54,6 +56,31 @@ namespace Server.Misc
 			else if ( item == 9895 || item == 9893 || item == 9897 ){ color = 0x982; }
 
 			return color;
+		}
+
+		/// <summary>
+		/// Whether placing this ItemID with this title builds the multi a registry keys on that ID. A multi's
+		/// key is its anchor tile, which can also be listed as a plain tile under another title: tile 65 is
+		/// both the stone well and a brick corner wall. An ID the registry does not list is always the multi.
+		/// </summary>
+		public static bool IsMultiEntry( Dictionary<string, RemodelingGumpCategory> categories, int itemID, string title )
+		{
+			bool listed = false;
+			foreach ( RemodelingGumpCategory category in categories.Values )
+			{
+				foreach ( RemodelingGumpEntry entry in category.Entries )
+				{
+					if ( entry.ItemID != itemID )
+						continue;
+
+					if ( entry.Title == title )
+						return true;
+
+					listed = true;
+				}
+			}
+
+			return !listed;
 		}
 
 		public static int GroundID( string name )
@@ -395,11 +422,9 @@ namespace Server.Misc
 			}
 		}
 
-		// Where ItemLayout draws the selected entry's preview, and the lowest its description starts
-		private const int PREVIEW_X = 300;
-		private const int PREVIEW_Y = 60;
+		// The gap above ItemLayout's description, and the lowest it starts below the preview's top
 		private const int DESCRIPTION_GAP = 10;
-		private const int DESCRIPTION_MAX_Y = 250;
+		private const int DESCRIPTION_MAX_OFFSET = 190;
 
 		/// <summary>
 		/// The text of each note set in notes, or null for none.
@@ -439,42 +464,52 @@ namespace Server.Misc
 		/// <summary>
 		/// Previews the selected entry: its preview art, or else its item graphic, with its description below.
 		/// </summary>
-		public static void ItemLayout( int selectedID, string title, int previewImage, string description, Gump gump )
+		public static void ItemLayout( int selectedID, string title, int previewImage, string description, Gump gump, int x, int y )
 		{
 			int itemid = Remodeling.DisplayID( selectedID - Remodeling.GroundID( title ) );
+			int maxY = y + DESCRIPTION_MAX_OFFSET;
 			int bottom;
 
 			if ( previewImage > 0 )
 			{
-				gump.AddImage( PREVIEW_X, PREVIEW_Y, previewImage );
-				bottom = DESCRIPTION_MAX_Y; // The server has no gump art sizes
+				gump.AddImage( x, y, previewImage );
+				bottom = GetImageBottom( previewImage, y, maxY );
 			}
 			else if ( title == "dark stone ground" )
 			{
-				gump.AddImage( PREVIEW_X, PREVIEW_Y, 164, 2871 );
-				gump.AddItem( PREVIEW_X + 40, PREVIEW_Y + 40, itemid, Remodeling.ItemColor( title, itemid ) );
-				bottom = GetItemBottom( itemid, PREVIEW_Y + 40 );
+				gump.AddImage( x, y, 164, 2871 );
+				gump.AddItem( x + 40, y + 40, itemid, Remodeling.ItemColor( title, itemid ) );
+				bottom = Math.Max( GetImageBottom( 164, y, maxY ), GetItemBottom( itemid, y + 40, maxY ) );
 			}
 			else
 			{
-				gump.AddItem( PREVIEW_X, PREVIEW_Y, itemid, Remodeling.ItemColor( title, itemid ) );
-				bottom = GetItemBottom( itemid, PREVIEW_Y );
+				gump.AddItem( x, y, itemid, Remodeling.ItemColor( title, itemid ) );
+				bottom = GetItemBottom( itemid, y, maxY );
 			}
 
 			if ( !String.IsNullOrEmpty( description ) )
 			{
-				int y = Math.Min( bottom + DESCRIPTION_GAP, DESCRIPTION_MAX_Y );
-				gump.AddHtml( PREVIEW_X, y, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>" + description + "</BASEFONT></BODY>", false, false );
+				int descriptionY = Math.Min( bottom + DESCRIPTION_GAP, maxY );
+				gump.AddHtml( x, descriptionY, 300, 200, @"<BODY><BASEFONT Color=#FBFBFB>" + description + "</BASEFONT></BODY>", false, false );
 			}
+		}
+
+		/// <summary>
+		/// The bottom of gump art drawn at y, or the lowest description position when GumpBounds has no size for it.
+		/// </summary>
+		private static int GetImageBottom( int image, int y, int maxY )
+		{
+			int width, height;
+			return GumpBounds.TryGetSize( image, out width, out height ) ? y + height : maxY;
 		}
 
 		/// <summary>
 		/// The bottom of an item graphic drawn at y.
 		/// </summary>
-		private static int GetItemBottom( int itemid, int y )
+		private static int GetItemBottom( int itemid, int y, int maxY )
 		{
 			if ( itemid < 0 || ItemBounds.Table.Length <= itemid )
-				return DESCRIPTION_MAX_Y;
+				return maxY;
 
 			Rectangle2D bounds = ItemBounds.Table[itemid];
 			return y + bounds.Y + bounds.Height;

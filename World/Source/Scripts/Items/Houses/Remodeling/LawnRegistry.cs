@@ -1,166 +1,7 @@
-﻿using System.Collections.Generic;
-using Server.Gumps;
-using Server.Items;
-using Server.Misc;
+using System.Collections.Generic;
 
-namespace Server.Misc
+namespace Server.Remodeling
 {
-    public class LawnGumpEntry
-    {
-        private int m_ItemID;
-        public int ItemID
-        {
-            get { return m_ItemID; }
-            set { m_ItemID = value; }
-        }
-
-        private string m_Name;
-        public string Name
-        {
-            get { return m_Name; }
-            set { m_Name = value; }
-        }
-
-        private int m_Price;
-        public int Price
-        {
-            get { return m_Price; }
-            set { m_Price = value; }
-        }
-
-        private string m_Title;
-        public string Title
-        {
-            get { return m_Title; }
-            set { m_Title = value; }
-        }
-
-        private int m_PreviewImage;
-        /// <summary>
-        /// Gump art that previews the item, such as one built from several pieces, or 0 when its item graphic does.
-        /// </summary>
-        public int PreviewImage
-        {
-            get { return m_PreviewImage; }
-            set { m_PreviewImage = value; }
-        }
-
-        private RemodelingNotes m_Notes;
-        /// <summary>
-        /// Notes shared with other entries, such as how stairs turn. See Remodeling.GetNotesText.
-        /// </summary>
-        public RemodelingNotes Notes
-        {
-            get { return m_Notes; }
-            set { m_Notes = value; }
-        }
-
-        private string m_Description;
-        /// <summary>
-        /// A note for this entry alone; notes shared with other entries go in Notes instead.
-        /// </summary>
-        public string Description
-        {
-            get { return m_Description; }
-            set { m_Description = value; }
-        }
-
-        public LawnGumpEntry(int itemID, string name, int price, string title, int previewImage, RemodelingNotes notes, string description)
-        {
-            ItemID = itemID;
-            Price = price;
-            Name = name;
-			Title = title;
-            PreviewImage = previewImage;
-            Notes = notes;
-            Description = description;
-        }
-
-        /// <summary>
-        /// The text to show for this entry: its description, or else its notes' text.
-        /// </summary>
-        public string GetDescription()
-        {
-            return string.IsNullOrEmpty(Description) ? Remodeling.GetNotesText(Notes) : Description;
-        }
-
-        public void AppendToGump(Gump g, int x, int y, int i)
-        {
-			int button = 2447; if ( i == ItemID ){ button = 2449; }
-			int color = 1477; if ( i == ItemID ){ color = 1671; }
-			y = y+7;
-			x = x+20;
-            g.AddLabel(x, y, color, Name);
-            g.AddButton(x - 18, y + 5, button, button, ItemID, GumpButtonType.Reply, 0);
-        }
-    }
-
-    public class LawnGumpCategory
-    {
-        private string m_Name;
-        public string Name
-        {
-            get { return m_Name; }
-            set { m_Name = value; }
-        }
-
-        private List<Dictionary<int, LawnGumpEntry>> m_Pages;
-        public List<Dictionary<int, LawnGumpEntry>> Pages
-        {
-            get
-            {
-                if (m_Pages == null)
-                {
-                    m_Pages = new List<Dictionary<int, LawnGumpEntry>>();
-                }
-                return m_Pages;
-            }
-            set { m_Pages = value; }
-        }
-
-        public LawnGumpCategory(string name)
-        {
-            Name = name;
-            Pages = new List<Dictionary<int, LawnGumpEntry>>();
-        }
-
-        public void AddEntry(LawnGumpEntry entry)
-        {
-            if (Pages.Count == 0)
-            {
-                Pages.Add(new Dictionary<int, LawnGumpEntry>());
-                Pages[0].Add(entry.ItemID, entry);
-            }
-            else
-            {
-                if (Pages[Pages.Count - 1].Count >= 12)
-                {
-                    Pages.Add(new Dictionary<int, LawnGumpEntry>());
-                }
-
-                Pages[Pages.Count - 1].Add(entry.ItemID, entry);
-            }
-        }
-
-        public LawnGumpEntry GetEntry(int itemID)
-        {
-            if (Pages.Count == 0)
-            {
-                return null;
-            }
-
-            foreach (Dictionary<int, LawnGumpEntry> item in Pages)
-            {
-                if (item.ContainsKey(itemID) && item[itemID] != null)
-                {
-                    return item[itemID];
-                }
-            }
-
-            return null;
-        }
-    }
-
     class LawnRegistry
     {
         public static Dictionary<int, List<LawnMultiInfo>> LawnMultiIDs;
@@ -171,13 +12,13 @@ namespace Server.Misc
          */
         public static Dictionary<int, int[]> LawnStairIDGroups;
 
-        public static Dictionary<string, LawnGumpCategory> Categories = new Dictionary<string, LawnGumpCategory>();
+        public static Dictionary<string, RemodelingGumpCategory> Categories = new Dictionary<string, RemodelingGumpCategory>();
 
         public static void RegisterCategory(string category)
         {
             if (Categories == null)
             {
-                Categories = new Dictionary<string, LawnGumpCategory>();
+                Categories = new Dictionary<string, RemodelingGumpCategory>();
             }
 
             if (Categories.ContainsKey(category))
@@ -185,10 +26,10 @@ namespace Server.Misc
                 return;
             }
 
-            Categories.Add(category, new LawnGumpCategory(category));
+            Categories.Add(category, new RemodelingGumpCategory(category));
         }
 
-        public static LawnGumpCategory GetRegisteredCategory(string category)
+        public static RemodelingGumpCategory GetRegisteredCategory(string category)
         {
             if (!Categories.ContainsKey(category))
             {
@@ -201,13 +42,13 @@ namespace Server.Misc
         public static void RegisterEntry(string categoryName, int itemID, string name, string title, int price,
             int previewImage = 0, RemodelingNotes notes = RemodelingNotes.None, string description = null)
         {
-            LawnGumpCategory category = GetRegisteredCategory(categoryName);
+            RemodelingGumpCategory category = GetRegisteredCategory(categoryName);
             if (category == null)
             {
                 return;
             }
 
-            LawnGumpEntry entry = new LawnGumpEntry(itemID, name, price, title, previewImage, notes, description);
+            RemodelingGumpEntry entry = new RemodelingGumpEntry(itemID, name, price, title, previewImage, notes, description);
 
             category.AddEntry(entry);
         }
@@ -221,7 +62,7 @@ namespace Server.Misc
 
         public static void RegisterItems()
         {
-            //Each category will hold 12 entries per page in order of their registration.
+            //Each category lists its entries in order of their registration.
 
 			RegisterEntry("Cemetery", 3087, "Barrel Bones", "barrel of bones", 200);
 			RegisterEntry("Cemetery", 15213, "Blood Fountain", "blood fountain", 500, previewImage: 40006);
@@ -637,49 +478,49 @@ namespace Server.Misc
 			RegisterEntry("Items", 2938, "Picnic Table East", "table", 200, previewImage: 40056);
 			RegisterEntry("Items", 2957, "Picnic Table South", "table", 200, previewImage: 40057);
 
-			RegisterEntry("Lava & Water", 13371, "Bubble 1", "lava", 100);
-			RegisterEntry("Lava & Water", 13401, "Bubble 2", "lava", 100);
-			RegisterEntry("Lava & Water", 13390, "Bubble 3", "lava", 100);
-			RegisterEntry("Lava & Water", 4846, "Lava East", "lava", 100);
-			RegisterEntry("Lava & Water", 4870, "Lava South", "lava", 100);
-			RegisterEntry("Lava & Water", 4894, "Lava Edge 1", "lava", 100);
-			RegisterEntry("Lava & Water", 4897, "Lava Edge 2", "lava", 100);
-			RegisterEntry("Lava & Water", 4900, "Lava Edge 3", "lava", 100);
-			RegisterEntry("Lava & Water", 4903, "Lava Edge 4", "lava", 100);
-			RegisterEntry("Lava & Water", 4906, "Lava Edge 5", "lava", 100);
-			RegisterEntry("Lava & Water", 4909, "Lava Edge 6", "lava", 100);
-			RegisterEntry("Lava & Water", 4912, "Lava Edge 7", "lava", 100);
-			RegisterEntry("Lava & Water", 4915, "Lava Edge 8", "lava", 100);
-			RegisterEntry("Lava & Water", 4918, "Lava Edge 9", "lava", 100);
-			RegisterEntry("Lava & Water", 4921, "Lava Edge 10", "lava", 100);
-			RegisterEntry("Lava & Water", 4924, "Lava Edge 11", "lava", 100);
-			RegisterEntry("Lava & Water", 4927, "Lava Edge 12", "lava", 100);
-			RegisterEntry("Lava & Water", 4930, "Lava Edge 13", "lava", 100);
-			RegisterEntry("Lava & Water", 4933, "Lava Edge 14", "lava", 100);
-			RegisterEntry("Lava & Water", 4936, "Lava Edge 15", "lava", 100);
-			RegisterEntry("Lava & Water", 4939, "Lava Edge 16", "lava", 100);
-			RegisterEntry("Lava & Water", 6681, "Lavafall East 1", "lava", 100);
-			RegisterEntry("Lava & Water", 6686, "Lavafall East 2", "lava", 100);
-			RegisterEntry("Lava & Water", 6691, "Lavafall East 3", "lava", 100);
-			RegisterEntry("Lava & Water", 6696, "Lavafall East 4", "lava", 100);
-			RegisterEntry("Lava & Water", 6701, "Lavafall East 5", "lava", 100);
-			RegisterEntry("Lava & Water", 6706, "Lavafall East 6", "lava", 100);
-			RegisterEntry("Lava & Water", 6711, "Lavafall East 7", "lava", 100);
-			RegisterEntry("Lava & Water", 6715, "Lavafall East 8", "lava", 100);
-			RegisterEntry("Lava & Water", 6719, "Lavafall East 9", "lava", 100);
-			RegisterEntry("Lava & Water", 6723, "Lavafall East 10", "lava", 100);
-			RegisterEntry("Lava & Water", 6727, "Lavafall South 1", "lava", 100);
-			RegisterEntry("Lava & Water", 6732, "Lavafall South 2", "lava", 100);
-			RegisterEntry("Lava & Water", 6737, "Lavafall South 3", "lava", 100);
-			RegisterEntry("Lava & Water", 6742, "Lavafall South 4", "lava", 100);
-			RegisterEntry("Lava & Water", 6747, "Lavafall South 5", "lava", 100);
-			RegisterEntry("Lava & Water", 6752, "Lavafall South 6", "lava", 100);
-			RegisterEntry("Lava & Water", 6757, "Lavafall South 7", "lava", 100);
-			RegisterEntry("Lava & Water", 6761, "Lavafall South 8", "lava", 100);
-			RegisterEntry("Lava & Water", 6765, "Lavafall South 9", "lava", 100);
-			RegisterEntry("Lava & Water", 6769, "Lavafall South 10", "lava", 100);
-			RegisterEntry("Lava & Water", 13410, "Lava Stagnant 1", "lava", 100);
-			RegisterEntry("Lava & Water", 13416, "Lava Stagnant 2", "lava", 100);
+			RegisterEntry("Lava", 13371, "Bubble 1", "lava", 100);
+			RegisterEntry("Lava", 13401, "Bubble 2", "lava", 100);
+			RegisterEntry("Lava", 13390, "Bubble 3", "lava", 100);
+			RegisterEntry("Lava", 4846, "Lava East", "lava", 100);
+			RegisterEntry("Lava", 4870, "Lava South", "lava", 100);
+			RegisterEntry("Lava", 4894, "Lava Edge 1", "lava", 100);
+			RegisterEntry("Lava", 4897, "Lava Edge 2", "lava", 100);
+			RegisterEntry("Lava", 4900, "Lava Edge 3", "lava", 100);
+			RegisterEntry("Lava", 4903, "Lava Edge 4", "lava", 100);
+			RegisterEntry("Lava", 4906, "Lava Edge 5", "lava", 100);
+			RegisterEntry("Lava", 4909, "Lava Edge 6", "lava", 100);
+			RegisterEntry("Lava", 4912, "Lava Edge 7", "lava", 100);
+			RegisterEntry("Lava", 4915, "Lava Edge 8", "lava", 100);
+			RegisterEntry("Lava", 4918, "Lava Edge 9", "lava", 100);
+			RegisterEntry("Lava", 4921, "Lava Edge 10", "lava", 100);
+			RegisterEntry("Lava", 4924, "Lava Edge 11", "lava", 100);
+			RegisterEntry("Lava", 4927, "Lava Edge 12", "lava", 100);
+			RegisterEntry("Lava", 4930, "Lava Edge 13", "lava", 100);
+			RegisterEntry("Lava", 4933, "Lava Edge 14", "lava", 100);
+			RegisterEntry("Lava", 4936, "Lava Edge 15", "lava", 100);
+			RegisterEntry("Lava", 4939, "Lava Edge 16", "lava", 100);
+			RegisterEntry("Lava", 6681, "Lavafall East 1", "lava", 100);
+			RegisterEntry("Lava", 6686, "Lavafall East 2", "lava", 100);
+			RegisterEntry("Lava", 6691, "Lavafall East 3", "lava", 100);
+			RegisterEntry("Lava", 6696, "Lavafall East 4", "lava", 100);
+			RegisterEntry("Lava", 6701, "Lavafall East 5", "lava", 100);
+			RegisterEntry("Lava", 6706, "Lavafall East 6", "lava", 100);
+			RegisterEntry("Lava", 6711, "Lavafall East 7", "lava", 100);
+			RegisterEntry("Lava", 6715, "Lavafall East 8", "lava", 100);
+			RegisterEntry("Lava", 6719, "Lavafall East 9", "lava", 100);
+			RegisterEntry("Lava", 6723, "Lavafall East 10", "lava", 100);
+			RegisterEntry("Lava", 6727, "Lavafall South 1", "lava", 100);
+			RegisterEntry("Lava", 6732, "Lavafall South 2", "lava", 100);
+			RegisterEntry("Lava", 6737, "Lavafall South 3", "lava", 100);
+			RegisterEntry("Lava", 6742, "Lavafall South 4", "lava", 100);
+			RegisterEntry("Lava", 6747, "Lavafall South 5", "lava", 100);
+			RegisterEntry("Lava", 6752, "Lavafall South 6", "lava", 100);
+			RegisterEntry("Lava", 6757, "Lavafall South 7", "lava", 100);
+			RegisterEntry("Lava", 6761, "Lavafall South 8", "lava", 100);
+			RegisterEntry("Lava", 6765, "Lavafall South 9", "lava", 100);
+			RegisterEntry("Lava", 6769, "Lavafall South 10", "lava", 100);
+			RegisterEntry("Lava", 13410, "Lava Stagnant 1", "lava", 100);
+			RegisterEntry("Lava", 13416, "Lava Stagnant 2", "lava", 100);
 
 			RegisterEntry("Magical", 6173, "Alchemy Symbol 1", "alchemy symbol", 200);
 			RegisterEntry("Magical", 6174, "Alchemy Symbol 2", "alchemy symbol", 200);
@@ -1029,49 +870,49 @@ namespace Server.Misc
 			RegisterEntry("Trees", 3673, "Stump East", "stump", 200);
 			RegisterEntry("Trees", 3671, "Stump South", "stump", 200);
 
-			RegisterEntry("Lava & Water", 13422, "Water", "water", 100);
-			RegisterEntry("Lava & Water", 13493, "Whirlpool", "whirlpool", 100);
-			RegisterEntry("Lava & Water", 13555, "Waterfall East 1", "waterfall", 100);
-			RegisterEntry("Lava & Water", 13549, "Waterfall East 2", "waterfall", 100);
-			RegisterEntry("Lava & Water", 13561, "Waterfall East 3", "waterfall", 100);
-			RegisterEntry("Lava & Water", 13567, "Waterfall East 4", "waterfall", 100);
-			RegisterEntry("Lava & Water", 13573, "Waterfall East 5", "waterfall", 100);
-			RegisterEntry("Lava & Water", 13585, "Waterfall South 1", "waterfall", 100);
-			RegisterEntry("Lava & Water", 13579, "Waterfall South 2", "waterfall", 100);
-			RegisterEntry("Lava & Water", 13591, "Waterfall South 3", "waterfall", 100);
-			RegisterEntry("Lava & Water", 13597, "Waterfall South 4", "waterfall", 100);
-			RegisterEntry("Lava & Water", 13603, "Waterfall South 5", "waterfall", 100);
-			RegisterEntry("Lava & Water", 13446, "Large Rock 1", "rock", 100);
-			RegisterEntry("Lava & Water", 13451, "Large Rock 2", "rock", 100);
-			RegisterEntry("Lava & Water", 13345, "Large Rock 3", "rock", 100);
-			RegisterEntry("Lava & Water", 13356, "Small Rock 1", "rock", 100);
-			RegisterEntry("Lava & Water", 13484, "Small Rock 2", "rock", 100);
-			RegisterEntry("Lava & Water", 13488, "Small Rock 3", "rock", 100);
-			RegisterEntry("Lava & Water", 13350, "Small Rock 4", "rock", 100);
-			RegisterEntry("Lava & Water", 8099, "Small Wave North", "wave", 100);
-			RegisterEntry("Lava & Water", 8104, "Small Wave West", "wave", 100);
-			RegisterEntry("Lava & Water", 8109, "Small Wave East", "wave", 100);
-			RegisterEntry("Lava & Water", 8114, "Small Wave South", "wave", 100);
-			RegisterEntry("Lava & Water", 8119, "Large Wave North", "wave", 100);
-			RegisterEntry("Lava & Water", 8124, "Large Wave West", "wave", 100);
-			RegisterEntry("Lava & Water", 8129, "Large Wave East", "wave", 100);
-			RegisterEntry("Lava & Water", 8134, "Large Wave South", "wave", 100);
-			RegisterEntry("Lava & Water", 6045, "Edging 1", "water", 50);
-			RegisterEntry("Lava & Water", 6046, "Edging 2", "water", 50);
-			RegisterEntry("Lava & Water", 6047, "Edging 3", "water", 50);
-			RegisterEntry("Lava & Water", 6048, "Edging 4", "water", 50);
-			RegisterEntry("Lava & Water", 6049, "Edging 5", "water", 50);
-			RegisterEntry("Lava & Water", 6050, "Edging 6", "water", 50);
-			RegisterEntry("Lava & Water", 6051, "Edging 7", "water", 50);
-			RegisterEntry("Lava & Water", 6052, "Edging 8", "water", 50);
-			RegisterEntry("Lava & Water", 6053, "Edging 9", "water", 50);
-			RegisterEntry("Lava & Water", 6054, "Edging 10", "water", 50);
-			RegisterEntry("Lava & Water", 6055, "Edging 11", "water", 50);
-			RegisterEntry("Lava & Water", 6056, "Edging 12", "water", 50);
-			RegisterEntry("Lava & Water", 6057, "Edging 13", "water", 50);
-			RegisterEntry("Lava & Water", 6058, "Edging 14", "water", 50);
-			RegisterEntry("Lava & Water", 6059, "Edging 15", "water", 50);
-			RegisterEntry("Lava & Water", 6060, "Edging 16", "water", 50);
+			RegisterEntry("Water", 13422, "Water", "water", 100);
+			RegisterEntry("Water", 13493, "Whirlpool", "whirlpool", 100);
+			RegisterEntry("Water", 13555, "Waterfall East 1", "waterfall", 100);
+			RegisterEntry("Water", 13549, "Waterfall East 2", "waterfall", 100);
+			RegisterEntry("Water", 13561, "Waterfall East 3", "waterfall", 100);
+			RegisterEntry("Water", 13567, "Waterfall East 4", "waterfall", 100);
+			RegisterEntry("Water", 13573, "Waterfall East 5", "waterfall", 100);
+			RegisterEntry("Water", 13585, "Waterfall South 1", "waterfall", 100);
+			RegisterEntry("Water", 13579, "Waterfall South 2", "waterfall", 100);
+			RegisterEntry("Water", 13591, "Waterfall South 3", "waterfall", 100);
+			RegisterEntry("Water", 13597, "Waterfall South 4", "waterfall", 100);
+			RegisterEntry("Water", 13603, "Waterfall South 5", "waterfall", 100);
+			RegisterEntry("Water", 13446, "Large Rock 1", "rock", 100);
+			RegisterEntry("Water", 13451, "Large Rock 2", "rock", 100);
+			RegisterEntry("Water", 13345, "Large Rock 3", "rock", 100);
+			RegisterEntry("Water", 13356, "Small Rock 1", "rock", 100);
+			RegisterEntry("Water", 13484, "Small Rock 2", "rock", 100);
+			RegisterEntry("Water", 13488, "Small Rock 3", "rock", 100);
+			RegisterEntry("Water", 13350, "Small Rock 4", "rock", 100);
+			RegisterEntry("Water", 8099, "Small Wave North", "wave", 100);
+			RegisterEntry("Water", 8104, "Small Wave West", "wave", 100);
+			RegisterEntry("Water", 8109, "Small Wave East", "wave", 100);
+			RegisterEntry("Water", 8114, "Small Wave South", "wave", 100);
+			RegisterEntry("Water", 8119, "Large Wave North", "wave", 100);
+			RegisterEntry("Water", 8124, "Large Wave West", "wave", 100);
+			RegisterEntry("Water", 8129, "Large Wave East", "wave", 100);
+			RegisterEntry("Water", 8134, "Large Wave South", "wave", 100);
+			RegisterEntry("Water", 6045, "Edging 1", "water", 50);
+			RegisterEntry("Water", 6046, "Edging 2", "water", 50);
+			RegisterEntry("Water", 6047, "Edging 3", "water", 50);
+			RegisterEntry("Water", 6048, "Edging 4", "water", 50);
+			RegisterEntry("Water", 6049, "Edging 5", "water", 50);
+			RegisterEntry("Water", 6050, "Edging 6", "water", 50);
+			RegisterEntry("Water", 6051, "Edging 7", "water", 50);
+			RegisterEntry("Water", 6052, "Edging 8", "water", 50);
+			RegisterEntry("Water", 6053, "Edging 9", "water", 50);
+			RegisterEntry("Water", 6054, "Edging 10", "water", 50);
+			RegisterEntry("Water", 6055, "Edging 11", "water", 50);
+			RegisterEntry("Water", 6056, "Edging 12", "water", 50);
+			RegisterEntry("Water", 6057, "Edging 13", "water", 50);
+			RegisterEntry("Water", 6058, "Edging 14", "water", 50);
+			RegisterEntry("Water", 6059, "Edging 15", "water", 50);
+			RegisterEntry("Water", 6060, "Edging 16", "water", 50);
         }
 
         public static void RegisterMultis()

@@ -1,20 +1,8 @@
-using System;
-using Server;
-using Server.Network;
-using Server.Items;
-using Server.Gumps;
-using Server.Misc;
-using Server.Regions;
 using Server.Multis;
-using Server.Mobiles;
-using Server.Targeting;
-using Server.ContextMenus;
-using System.Collections;
-using System.Collections.Generic;
-using Server.Commands;
 
-namespace Server.Items
+namespace Server.Remodeling
 {
+    [TypeAlias( "Server.Items.ShantyTools", "Server.HouseRemodeling.ShantyTools" )]
     public class ShantyTools : Item
     {
         private string m_Category;
@@ -61,18 +49,7 @@ namespace Server.Items
 				return;
 			}
 
-            ShantyTarget yt;
-            
-            if (m_Category != null)
-            {
-                yt = new ShantyTarget(this, from, 0, 0, Category, Title, Page);
-            }
-            else
-            {
-                yt = new ShantyTarget(this, from, 0, 0, "", "", 0);
-            }
-
-            yt.GumpUp();
+            HouseRemodelingGump.Open( from );
 			from.SendSound( 0x4A ); 
         }
 
