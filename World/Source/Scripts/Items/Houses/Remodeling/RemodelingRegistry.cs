@@ -3,12 +3,39 @@ using System.Collections.Generic;
 namespace Server.Remodeling
 {
 	/// <summary>
-	/// The catalogue both the lawn tools and the remodeling tools show: every category from both
-	/// registries, in alphabetical order. An item listed by both is shown once. Each tool still places
-	/// with its own rules, inside or outside the house.
+	/// The catalogue the remodeling tools show: every category from both
+	/// registries, in alphabetical order. An item listed by both is shown once. Also looks up the extra
+	/// tiles of multi-tile decorations and the facings of stairs, from whichever registry lists them.
 	/// </summary>
 	public static class RemodelingRegistry
 	{
+		/// <summary>
+		/// The extra tiles to place around this ItemID's anchor, or null when this entry is a single tile.
+		/// </summary>
+		public static List<RemodelingMultiInfo> GetMultiPieces( int itemID, string title )
+		{
+			List<RemodelingMultiInfo> infos;
+			if ( LawnRegistry.LawnMultiIDs.TryGetValue( itemID, out infos ) && infos != null && Remodeling.IsMultiEntry( LawnRegistry.Categories, itemID, title ) )
+				return infos;
+
+			if ( ShantyRegistry.ShantyMultiIDs.TryGetValue( itemID, out infos ) && infos != null && Remodeling.IsMultiEntry( ShantyRegistry.Categories, itemID, title ) )
+				return infos;
+
+			return null;
+		}
+
+		/// <summary>
+		/// The ItemIDs a stair turns through, starting from the one it was placed as, or null when it is not a stair.
+		/// </summary>
+		public static int[] GetStairIDs( int defaultID )
+		{
+			int[] ids;
+			if ( LawnRegistry.LawnStairIDGroups.TryGetValue( defaultID, out ids ) || ShantyRegistry.ShantyStairIDGroups.TryGetValue( defaultID, out ids ) )
+				return ids;
+
+			return null;
+		}
+
 		private static Dictionary<string, RemodelingGumpCategory> m_Categories;
 
 		/// <summary>

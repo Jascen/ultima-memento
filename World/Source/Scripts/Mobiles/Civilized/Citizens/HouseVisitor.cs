@@ -46,7 +46,7 @@ namespace Server.Mobiles
 
 		public override void OnThink()
 		{
-			if ( DateTime.Now >= m_NextChat && ( Server.Items.TavernTable.isShantyVisitor( this ) || Server.Items.TavernTable.isLawnVisitor( this ) || Server.Items.TavernTable.CountPatrons( this ) > 1 ) )
+			if ( DateTime.Now >= m_NextChat && ( Server.Items.TavernTable.isRemodelingVisitor( this ) || Server.Items.TavernTable.CountPatrons( this ) > 1 ) )
 			{
 				m_NextChat = (DateTime.Now + TimeSpan.FromSeconds( Utility.RandomMinMax( 15, 45 ) ));
 

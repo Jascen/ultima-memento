@@ -4,10 +4,10 @@ namespace Server.Remodeling
 {
     class ShantyRegistry
     {
-        public static Dictionary<int, List<ShantyMultiInfo>> ShantyMultiIDs;
+        public static Dictionary<int, List<RemodelingMultiInfo>> ShantyMultiIDs;
 
         /* This dictionary keeps track of the directions for each primary stair ID
-         * When a ShantyStair is double clicked, it changes the ItemID to the next in the list
+         * When a RemodelingStair is double clicked, it changes the ItemID to the next in the list
          * which changes the direction of the stair.
          */
         public static Dictionary<int, int[]> ShantyStairIDGroups;
@@ -336,7 +336,7 @@ namespace Server.Remodeling
 			RegisterEntry("Floor", 1222, "Wooden Planks EW", "planks", 50);
 			RegisterEntry("Floor", 1236, "Wooden Planks NS", "planks", 50);
 
-			//For adding new gates/doors, please see ShantyDoor.cs in the Items folder for examples.
+			//For adding new gates/doors, please see Remodeling.Place and RemodelingDoor.cs for examples.
 
 			RegisterEntry("Gates", 2124, "Iron Short Gate SDW", "iron gate", 150, notes: RemodelingNotes.Opens);
 			RegisterEntry("Gates", 2126, "Iron Short Gate SDE", "iron gate", 150, notes: RemodelingNotes.Opens);
@@ -844,35 +844,35 @@ namespace Server.Remodeling
 
         public static void RegisterMultis()
         {
-            ShantyMultiIDs = new Dictionary<int, List<ShantyMultiInfo>>();
+            ShantyMultiIDs = new Dictionary<int, List<RemodelingMultiInfo>>();
             int locationID;
-            List<ShantyMultiInfo> infos;
+            List<RemodelingMultiInfo> infos;
 
 
 
             #region Tables
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 2938;
-			infos.Add(new ShantyMultiInfo(2912, new Point3D(-1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(2913, new Point3D(-1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(2911, new Point3D(-1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(2934, new Point3D(0, -1, 0)));
-			infos.Add(new ShantyMultiInfo(2933, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(2912, new Point3D(1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(2913, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(2911, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(2912, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(2913, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(2911, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(2934, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(2933, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(2912, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(2913, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(2911, new Point3D(1, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 2957;
-			infos.Add(new ShantyMultiInfo(2918, new Point3D(-1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(2953, new Point3D(-1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(2918, new Point3D(-1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(2919, new Point3D(0, -1, 0)));
-			infos.Add(new ShantyMultiInfo(2919, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(2917, new Point3D(1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(2952, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(2917, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(2918, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(2953, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(2918, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(2919, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(2919, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(2917, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(2952, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(2917, new Point3D(1, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
             #endregion
 
@@ -880,314 +880,314 @@ namespace Server.Remodeling
 
             #region Pentagrams
             //Altar
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 4630;
-			infos.Add(new ShantyMultiInfo(4622, new Point3D(-1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(4629, new Point3D(-1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(4628, new Point3D(-1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(4623, new Point3D(0, -1, 0)));
-			infos.Add(new ShantyMultiInfo(4627, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(4624, new Point3D(1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(4625, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(4626, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4622, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4629, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4628, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4623, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4627, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4624, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4625, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4626, new Point3D(1, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
             //Red Pentagram
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 4074;
-			infos.Add(new ShantyMultiInfo(4071, new Point3D(-1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(4070, new Point3D(-1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(4073, new Point3D(-1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(4072, new Point3D(0, -1, 0)));
-			infos.Add(new ShantyMultiInfo(4076, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(4075, new Point3D(1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(4078, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(4077, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4071, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4070, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4073, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4072, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4076, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4075, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4078, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4077, new Point3D(1, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
             //Dark Pentagram
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 1607;
-			infos.Add(new ShantyMultiInfo(1599, new Point3D(-1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(1606, new Point3D(-1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(1605, new Point3D(-1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(1600, new Point3D(0, -1, 0)));
-			infos.Add(new ShantyMultiInfo(1604, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(1601, new Point3D(1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(1602, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(1603, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1599, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1606, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(1605, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1600, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1604, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1601, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1602, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(1603, new Point3D(1, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
             //Red Pentagram Summoning
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 8602;
-			infos.Add(new ShantyMultiInfo(4071, new Point3D(-1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(4070, new Point3D(-1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(4073, new Point3D(-1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(4072, new Point3D(0, -1, 0)));
-			infos.Add(new ShantyMultiInfo(4076, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(4075, new Point3D(1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(4078, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(4077, new Point3D(1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(4074, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4071, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4070, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4073, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4072, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4076, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4075, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4078, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4077, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4074, new Point3D(0, 0, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
             //Dark Pentagram Summoning
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 8603;
-			infos.Add(new ShantyMultiInfo(1599, new Point3D(-1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(1606, new Point3D(-1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(1605, new Point3D(-1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(1600, new Point3D(0, -1, 0)));
-			infos.Add(new ShantyMultiInfo(1604, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(1601, new Point3D(1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(1602, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(1603, new Point3D(1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(1607, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(1599, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1606, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(1605, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1600, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1604, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1601, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1602, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(1603, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1607, new Point3D(0, 0, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 			#endregion
 
 
 
 			#region Telescope
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 1;
-			infos.Add(new ShantyMultiInfo(0x1494, new Point3D(0, 5, 0)));
-			infos.Add(new ShantyMultiInfo(0x145B, new Point3D(0, 6, 0)));
-			infos.Add(new ShantyMultiInfo(0x145A, new Point3D(0, 7, 0)));
-			infos.Add(new ShantyMultiInfo(0x1495, new Point3D(1, 4, 0)));
-			infos.Add(new ShantyMultiInfo(0x145C, new Point3D(1, 7, 0)));
-			infos.Add(new ShantyMultiInfo(0x145D, new Point3D(1, 8, 0)));
-			infos.Add(new ShantyMultiInfo(0x1496, new Point3D(2, 3, 0)));
-			infos.Add(new ShantyMultiInfo(0x1499, new Point3D(2, 4, 0)));
-			infos.Add(new ShantyMultiInfo(0x148E, new Point3D(2, 6, 0)));
-			infos.Add(new ShantyMultiInfo(0x1493, new Point3D(2, 7, 0)));
-			infos.Add(new ShantyMultiInfo(0x1492, new Point3D(2, 8, 0)));
-			infos.Add(new ShantyMultiInfo(0x145E, new Point3D(2, 9, 0)));
-			infos.Add(new ShantyMultiInfo(0x1459, new Point3D(2,10, 0)));
-			infos.Add(new ShantyMultiInfo(0x1497, new Point3D(3, 2, 0)));
-			infos.Add(new ShantyMultiInfo(0x145F, new Point3D(3, 9, 0)));
-			infos.Add(new ShantyMultiInfo(0x1461, new Point3D(3,10, 0)));
-			infos.Add(new ShantyMultiInfo(0x149A, new Point3D(4, 1, 0)));
-			infos.Add(new ShantyMultiInfo(0x1498, new Point3D(4, 2, 0)));
-			infos.Add(new ShantyMultiInfo(0x148F, new Point3D(4, 4, 0)));
-			infos.Add(new ShantyMultiInfo(0x148D, new Point3D(4, 6, 0)));
-			infos.Add(new ShantyMultiInfo(0x1488, new Point3D(4, 8, 0)));
-			infos.Add(new ShantyMultiInfo(0x1460, new Point3D(4, 9, 0)));
-			infos.Add(new ShantyMultiInfo(0x1462, new Point3D(4,10, 0)));
-			infos.Add(new ShantyMultiInfo(0x147D, new Point3D(5, 0, 0)));
-			infos.Add(new ShantyMultiInfo(0x1490, new Point3D(5, 4, 0)));
-			infos.Add(new ShantyMultiInfo(0x148B, new Point3D(5, 5, 0)));
-			infos.Add(new ShantyMultiInfo(0x148A, new Point3D(5, 6, 0)));
-			infos.Add(new ShantyMultiInfo(0x1486, new Point3D(5, 7, 0)));
-			infos.Add(new ShantyMultiInfo(0x1485, new Point3D(5, 8, 0)));
-			infos.Add(new ShantyMultiInfo(0x147C, new Point3D(6, 0, 0)));
-			infos.Add(new ShantyMultiInfo(0x1491, new Point3D(6, 4, 0)));
-			infos.Add(new ShantyMultiInfo(0x148C, new Point3D(6, 5, 0)));
-			infos.Add(new ShantyMultiInfo(0x1489, new Point3D(6, 6, 0)));
-			infos.Add(new ShantyMultiInfo(0x1487, new Point3D(6, 7, 0)));
-			infos.Add(new ShantyMultiInfo(0x1484, new Point3D(6, 8, 0)));
-			infos.Add(new ShantyMultiInfo(0x1463, new Point3D(6,10, 0)));
-			infos.Add(new ShantyMultiInfo(0x147B, new Point3D(7, 0, 0)));
-			infos.Add(new ShantyMultiInfo(0x147F, new Point3D(7, 3, 0)));
-			infos.Add(new ShantyMultiInfo(0x1480, new Point3D(7, 4, 0)));
-			infos.Add(new ShantyMultiInfo(0x1482, new Point3D(7, 5, 0)));
-			infos.Add(new ShantyMultiInfo(0x1469, new Point3D(7, 6, 0)));
-			infos.Add(new ShantyMultiInfo(0x1468, new Point3D(7, 7, 0)));
-			infos.Add(new ShantyMultiInfo(0x1465, new Point3D(7, 8, 0)));
-			infos.Add(new ShantyMultiInfo(0x1464, new Point3D(7, 9, 0)));
-			infos.Add(new ShantyMultiInfo(0x147A, new Point3D(8, 0, 0)));
-			infos.Add(new ShantyMultiInfo(0x1479, new Point3D(8, 1, 0)));
-			infos.Add(new ShantyMultiInfo(0x1477, new Point3D(8, 2, 0)));
-			infos.Add(new ShantyMultiInfo(0x147E, new Point3D(8, 3, 0)));
-			infos.Add(new ShantyMultiInfo(0x1481, new Point3D(8, 4, 0)));
-			infos.Add(new ShantyMultiInfo(0x1483, new Point3D(8, 5, 0)));
-			infos.Add(new ShantyMultiInfo(0x146A, new Point3D(8, 6, 0)));
-			infos.Add(new ShantyMultiInfo(0x1467, new Point3D(8, 7, 0)));
-			infos.Add(new ShantyMultiInfo(0x1466, new Point3D(8, 8, 0)));
-			infos.Add(new ShantyMultiInfo(0x1478, new Point3D(9, 1, 0)));
-			infos.Add(new ShantyMultiInfo(0x1475, new Point3D(9, 2, 0)));
-			infos.Add(new ShantyMultiInfo(0x1474, new Point3D(9, 3, 0)));
-			infos.Add(new ShantyMultiInfo(0x146F, new Point3D(9, 4, 0)));
-			infos.Add(new ShantyMultiInfo(0x146E, new Point3D(9, 5, 0)));
-			infos.Add(new ShantyMultiInfo(0x146D, new Point3D(9, 6, 0)));
-			infos.Add(new ShantyMultiInfo(0x146B, new Point3D(9, 7, 0)));
-			infos.Add(new ShantyMultiInfo(0x1476, new Point3D(10, 2, 0)));
-			infos.Add(new ShantyMultiInfo(0x1473, new Point3D(10, 3, 0)));
-			infos.Add(new ShantyMultiInfo(0x1470, new Point3D(10, 4, 0)));
-			infos.Add(new ShantyMultiInfo(0x1471, new Point3D(10, 5, 0)));
-			infos.Add(new ShantyMultiInfo(0x1472, new Point3D(10, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1494, new Point3D(0, 5, 0)));
+			infos.Add(new RemodelingMultiInfo(0x145B, new Point3D(0, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x145A, new Point3D(0, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1495, new Point3D(1, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x145C, new Point3D(1, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x145D, new Point3D(1, 8, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1496, new Point3D(2, 3, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1499, new Point3D(2, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x148E, new Point3D(2, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1493, new Point3D(2, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1492, new Point3D(2, 8, 0)));
+			infos.Add(new RemodelingMultiInfo(0x145E, new Point3D(2, 9, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1459, new Point3D(2,10, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1497, new Point3D(3, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(0x145F, new Point3D(3, 9, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1461, new Point3D(3,10, 0)));
+			infos.Add(new RemodelingMultiInfo(0x149A, new Point3D(4, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1498, new Point3D(4, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(0x148F, new Point3D(4, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x148D, new Point3D(4, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1488, new Point3D(4, 8, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1460, new Point3D(4, 9, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1462, new Point3D(4,10, 0)));
+			infos.Add(new RemodelingMultiInfo(0x147D, new Point3D(5, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1490, new Point3D(5, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x148B, new Point3D(5, 5, 0)));
+			infos.Add(new RemodelingMultiInfo(0x148A, new Point3D(5, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1486, new Point3D(5, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1485, new Point3D(5, 8, 0)));
+			infos.Add(new RemodelingMultiInfo(0x147C, new Point3D(6, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1491, new Point3D(6, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x148C, new Point3D(6, 5, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1489, new Point3D(6, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1487, new Point3D(6, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1484, new Point3D(6, 8, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1463, new Point3D(6,10, 0)));
+			infos.Add(new RemodelingMultiInfo(0x147B, new Point3D(7, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(0x147F, new Point3D(7, 3, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1480, new Point3D(7, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1482, new Point3D(7, 5, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1469, new Point3D(7, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1468, new Point3D(7, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1465, new Point3D(7, 8, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1464, new Point3D(7, 9, 0)));
+			infos.Add(new RemodelingMultiInfo(0x147A, new Point3D(8, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1479, new Point3D(8, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1477, new Point3D(8, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(0x147E, new Point3D(8, 3, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1481, new Point3D(8, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1483, new Point3D(8, 5, 0)));
+			infos.Add(new RemodelingMultiInfo(0x146A, new Point3D(8, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1467, new Point3D(8, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1466, new Point3D(8, 8, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1478, new Point3D(9, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1475, new Point3D(9, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1474, new Point3D(9, 3, 0)));
+			infos.Add(new RemodelingMultiInfo(0x146F, new Point3D(9, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x146E, new Point3D(9, 5, 0)));
+			infos.Add(new RemodelingMultiInfo(0x146D, new Point3D(9, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x146B, new Point3D(9, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1476, new Point3D(10, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1473, new Point3D(10, 3, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1470, new Point3D(10, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1471, new Point3D(10, 5, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1472, new Point3D(10, 6, 0)));
             ShantyMultiIDs.Add(locationID, infos);
             #endregion
 
 
 
 			#region Skull Pile
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 6875;
-			infos.Add(new ShantyMultiInfo(6877, new Point3D(1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(6878, new Point3D(2, -1, 0)));
-			infos.Add(new ShantyMultiInfo(6874, new Point3D(-1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(6873, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(6876, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(6872, new Point3D(1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(6879, new Point3D(2, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(6877, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(6878, new Point3D(2, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(6874, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(6873, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(6876, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(6872, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(6879, new Point3D(2, 0, 0)));
             ShantyMultiIDs.Add(locationID, infos);
             #endregion
 
 
 
 			#region Tombs
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7206;
-			infos.Add(new ShantyMultiInfo(7205, new Point3D(-1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(7204, new Point3D(-1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(7203, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(7207, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(7202, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7205, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7204, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7203, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7207, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7202, new Point3D(1, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7219;
-			infos.Add(new ShantyMultiInfo(7218, new Point3D(0, -1, 0)));
-			infos.Add(new ShantyMultiInfo(7220, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(7217, new Point3D(1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(7216, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(7215, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7218, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7220, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7217, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7216, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7215, new Point3D(1, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7251;
-			infos.Add(new ShantyMultiInfo(7250, new Point3D(0, -1, 0)));
-			infos.Add(new ShantyMultiInfo(7252, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7250, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7252, new Point3D(0, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7240;
-			infos.Add(new ShantyMultiInfo(7239, new Point3D(-1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(7241, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7239, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7241, new Point3D(1, 0, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7237;
-			infos.Add(new ShantyMultiInfo(7236, new Point3D(-1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(7238, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7236, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7238, new Point3D(1, 0, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7254;
-			infos.Add(new ShantyMultiInfo(7255, new Point3D(0, -1, 0)));
-			infos.Add(new ShantyMultiInfo(7253, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7255, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7253, new Point3D(0, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7339;
-			infos.Add(new ShantyMultiInfo(7338, new Point3D(0, -1, 0)));
-			infos.Add(new ShantyMultiInfo(7340, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(7337, new Point3D(1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(7336, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(7335, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7338, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7340, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7337, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7336, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7335, new Point3D(1, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7316;
-			infos.Add(new ShantyMultiInfo(7315, new Point3D(0, -1, 0)));
-			infos.Add(new ShantyMultiInfo(7314, new Point3D(1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(7313, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(7317, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(7312, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7315, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7314, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7313, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7317, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7312, new Point3D(1, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7325;
-			infos.Add(new ShantyMultiInfo(7324, new Point3D(0, -1, 0)));
-			infos.Add(new ShantyMultiInfo(7326, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(7323, new Point3D(1, -1, 0)));
-			infos.Add(new ShantyMultiInfo(7322, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(7321, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7324, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7326, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7323, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7322, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7321, new Point3D(1, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7291;
-			infos.Add(new ShantyMultiInfo(7290, new Point3D(-1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(7289, new Point3D(-1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(7288, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(7292, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(7287, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7290, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7289, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7288, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7292, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7287, new Point3D(1, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7268;
-			infos.Add(new ShantyMultiInfo(7267, new Point3D(-1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(7266, new Point3D(-1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(7265, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(7269, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(7264, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7267, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7266, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7265, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7269, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7264, new Point3D(1, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7277;
-			infos.Add(new ShantyMultiInfo(7276, new Point3D(-1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(7275, new Point3D(-1, 1, 0)));
-			infos.Add(new ShantyMultiInfo(7274, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(7278, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(7273, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7276, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7275, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7274, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7278, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7273, new Point3D(1, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 12990;
-			infos.Add(new ShantyMultiInfo(12988, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(12988, new Point3D(0, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 12994;
-			infos.Add(new ShantyMultiInfo(13003, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(13003, new Point3D(1, 0, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 12992;
-			infos.Add(new ShantyMultiInfo(12990, new Point3D(0, -1, 0)));
-			infos.Add(new ShantyMultiInfo(12988, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(12990, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(12988, new Point3D(0, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 13005;
-			infos.Add(new ShantyMultiInfo(13003, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(12994, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(13003, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(12994, new Point3D(-1, 0, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 8605;
-			infos.Add(new ShantyMultiInfo(12991, new Point3D(0, 1, 0)));
-			infos.Add(new ShantyMultiInfo(12990, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(12991, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(12990, new Point3D(0, 0, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 8604;
-			infos.Add(new ShantyMultiInfo(13006, new Point3D(1, 0, 0)));
-			infos.Add(new ShantyMultiInfo(12994, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(13006, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(12994, new Point3D(0, 0, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 12993;
-			infos.Add(new ShantyMultiInfo(12988, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(12988, new Point3D(0, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 13004;
-			infos.Add(new ShantyMultiInfo(13003, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(13003, new Point3D(1, 0, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 8600;
-			infos.Add(new ShantyMultiInfo(12993, new Point3D(0, 0, 0)));
-			infos.Add(new ShantyMultiInfo(12991, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(12993, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(12991, new Point3D(0, 1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 8601;
-			infos.Add(new ShantyMultiInfo(13004, new Point3D(0, 0, 0)));
-			infos.Add(new ShantyMultiInfo(13006, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(13004, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(13006, new Point3D(1, 0, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 			#endregion
 
@@ -1195,21 +1195,21 @@ namespace Server.Remodeling
 
             #region Graves
             //Restless
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 13335;
-            infos.Add(new ShantyMultiInfo(3809, new Point3D(0, -1, 0)));
+            infos.Add(new RemodelingMultiInfo(3809, new Point3D(0, -1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
             //NS
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 3807;
-            infos.Add(new ShantyMultiInfo(3809, new Point3D(0, -1, 0)));
+            infos.Add(new RemodelingMultiInfo(3809, new Point3D(0, -1, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
             //EW
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 3808;
-            infos.Add(new ShantyMultiInfo(3810, new Point3D(-1, 0, 0)));
+            infos.Add(new RemodelingMultiInfo(3810, new Point3D(-1, 0, 0)));
             ShantyMultiIDs.Add(locationID, infos);
             #endregion
 
@@ -1217,54 +1217,54 @@ namespace Server.Remodeling
 
             #region Hammock
             //NS
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 4592;
-            infos.Add(new ShantyMultiInfo(4593, new Point3D(2, 0, 0)));
+            infos.Add(new RemodelingMultiInfo(4593, new Point3D(2, 0, 0)));
             ShantyMultiIDs.Add(locationID, infos);
 
             //EW
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 4595;
-            infos.Add(new ShantyMultiInfo(4594, new Point3D(0, 2, 0)));
+            infos.Add(new RemodelingMultiInfo(4594, new Point3D(0, 2, 0)));
             ShantyMultiIDs.Add(locationID, infos);
             #endregion
 
 
 
             #region Sparkles
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 0x373A;
-            infos.Add(new ShantyMultiInfo(0x17F3, new Point3D(0, 0, 5)));
+            infos.Add(new RemodelingMultiInfo(0x17F3, new Point3D(0, 0, 5)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 0x3039;
-            infos.Add(new ShantyMultiInfo(0x17F3, new Point3D(0, 0, 5)));
+            infos.Add(new RemodelingMultiInfo(0x17F3, new Point3D(0, 0, 5)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 0x374A;
-            infos.Add(new ShantyMultiInfo(0x17F3, new Point3D(0, 0, 5)));
+            infos.Add(new RemodelingMultiInfo(0x17F3, new Point3D(0, 0, 5)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 0x375A;
-            infos.Add(new ShantyMultiInfo(0x17F3, new Point3D(0, 0, 5)));
+            infos.Add(new RemodelingMultiInfo(0x17F3, new Point3D(0, 0, 5)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 0x376A;
-            infos.Add(new ShantyMultiInfo(0x17F3, new Point3D(0, 0, 5)));
+            infos.Add(new RemodelingMultiInfo(0x17F3, new Point3D(0, 0, 5)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 0x5469;
-            infos.Add(new ShantyMultiInfo(0x17F3, new Point3D(0, 0, 5)));
+            infos.Add(new RemodelingMultiInfo(0x17F3, new Point3D(0, 0, 5)));
             ShantyMultiIDs.Add(locationID, infos);
 
-            infos = new List<ShantyMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 0x54E1;
-            infos.Add(new ShantyMultiInfo(0x17F3, new Point3D(0, 0, 5)));
+            infos.Add(new RemodelingMultiInfo(0x17F3, new Point3D(0, 0, 5)));
             ShantyMultiIDs.Add(locationID, infos);
             #endregion
         }

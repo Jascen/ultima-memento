@@ -142,18 +142,18 @@ namespace Server.Misc
 						if (house != null && !house.HasSecureAccess(m, light.m_Level)){ IsNearDock = false; }
 						if ( IsNearDock ) break;
 					}
-					else if ( lantern is LawnItem && ( lantern.ItemID == 942 || lantern.ItemID == 20403 || lantern.ItemID == 20404 ) )
+					else if ( lantern is RemodelingItem && ( lantern.ItemID == 942 || lantern.ItemID == 20403 || lantern.ItemID == 20404 ) )
 					{
-						LawnItem pier = (LawnItem)lantern;
+						RemodelingItem pier = (RemodelingItem)lantern;
 						IsNearDock = true;
 						BaseHouse house = pier.House;
 						if (house != null && (house.Public ? house.IsBanned(m) : !house.HasAccess(m))){ IsNearDock = false; }
 						if ( IsNearDock ) break;
 					}
-					else if ( lantern is LawnPiece && lantern.ItemID == 0x1AD0 && ((LawnPiece)lantern).ParentLawnItem != null && ((LawnItem)(((LawnPiece)lantern).ParentLawnItem)).House != null )
+					else if ( lantern is RemodelingPiece && lantern.ItemID == 0x1AD0 && ((RemodelingPiece)lantern).ParentItem != null && ((RemodelingPiece)lantern).ParentItem.House != null )
 					{
 						IsNearDock = true;
-						BaseHouse house = ((LawnItem)(((LawnPiece)lantern).ParentLawnItem)).House;
+						BaseHouse house = ((RemodelingPiece)lantern).ParentItem.House;
 						if (house != null && (house.Public ? house.IsBanned(m) : !house.HasAccess(m))){ IsNearDock = false; }
 						if ( IsNearDock ) break;
 					}

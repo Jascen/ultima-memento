@@ -43,10 +43,7 @@ namespace Server.Remodeling
 
 			if ( house != null && Pay( from ) )
 			{
-				if ( inside )
-					Remodeling.EndPlacement( m_Entry.ItemID, from, m_Entry.Price, m_Entry.Title, house, loc );
-				else
-					Remodeling.EndPut( m_Entry.ItemID, from, m_Entry.Price, m_Entry.Title, house, loc );
+				Remodeling.Place( m_Entry.ItemID, from, m_Entry.Price, m_Entry.Title, house, loc );
 
 				RemodelingHistory.Record( from, m_Entry );
 

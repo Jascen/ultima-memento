@@ -1169,11 +1169,11 @@ namespace Server.Mobiles
 				{
 					meetingPets.Add( item );
 				}
-				else if ( ( item is LawnItem || item is ShantyItem ) && ( item.Name == "burning pit" || item.Name == "huge fire" ) )
+				else if ( item is RemodelingItem && ( item.Name == "burning pit" || item.Name == "huge fire" ) )
 				{
 					meetingLawns.Add( item );
 				}
-				else if ( ( item is LawnPiece || item is ShantyPiece ) && item.Name == "summoning pentagram" && ( item.ItemID == 0x647 || item.ItemID == 0xFEA ) )
+				else if ( item is RemodelingPiece && item.Name == "summoning pentagram" && ( item.ItemID == 0x647 || item.ItemID == 0xFEA ) )
 				{
 					meetingDemons.Add( item );
 				}
@@ -1239,7 +1239,7 @@ namespace Server.Mobiles
 			if ( reg.Name == "the Lyceum" ){ mount = false; mod = 3; }
 			else if ( Server.Mobiles.AnimalTrainer.IsNoMountRegion( m, m.Region ) && MySettings.S_NoMountsInCertainRegions ){ /* DO NOTHING IN NO MOUNT REGIONS */ }
 			else if ( MySettings.S_NoMountBuilding && Server.Misc.Worlds.InBuilding( m ) ){ /* DO NOTHING IN NO MOUNT REGIONS */ }
-			else if ( spot is LawnItem || spot is ShantyItem ){} // NO MOUNTS ON LAWNS
+			else if ( spot is RemodelingItem ){} // NO MOUNTS ON LAWNS
 			else if ( Worlds.IsSeaTown( spot.Location, spot.Map ) && !reg.IsPartOf( "the Port" ) ){} // SEA AREAS BUT NOT THE MAIN PORT...NO HORSES
 			else if ( spot.Map == Map.Sosaria && spot.Z >= 105 && spot.X == 1418 && spot.Y == 3665 ){} // UMBER VEIL TOWER...NO HORSES
 			else if ( Utility.RandomBool() ){ mount = true; mod = 3; }
@@ -1258,37 +1258,36 @@ namespace Server.Mobiles
 			int humanW = 0;
 			int humanN = 0;
 
+			// Visitors gather on the same side of the house walls as their fire: indoors or on the lawn
+			bool indoors = reg is HouseRegion;
+
 			bool canSpawn1 = true;
 			int z_1 = cit1.Z;
 				if ( (spot.Map).GetAverageZ(cit1.X, cit1.Y) != z_1 ){ z_1 = (spot.Map).GetAverageZ(cit1.X, cit1.Y); }
 				if ( !((spot.Map).CanSpawnMobile( cit1.X, cit1.Y, z_1 )) ){ z_1 = cit1.Z; }
-				if ( spot is LawnItem && (spot.Map).CanSpawnMobile( cit1.X, cit1.Y, z_1 ) && !(Region.Find( cit1, spot.Map ) is HouseRegion) ){ canSpawn1 = true; cit1 = new Point3D( ( spot.X-mod ), ( spot.Y ), z_1 ); }
-				else if ( spot is ShantyItem && (spot.Map).CanSpawnMobile( cit1.X, cit1.Y, z_1 ) && Region.Find( cit1, spot.Map ) is HouseRegion ){ canSpawn1 = true; cit1 = new Point3D( ( spot.X-mod ), ( spot.Y ), z_1 ); }
-				else if ( spot is LawnItem || spot is ShantyItem ){ canSpawn1 = false; }
+				if ( spot is RemodelingItem && (spot.Map).CanSpawnMobile( cit1.X, cit1.Y, z_1 ) && ( Region.Find( cit1, spot.Map ) is HouseRegion ) == indoors ){ canSpawn1 = true; cit1 = new Point3D( ( spot.X-mod ), ( spot.Y ), z_1 ); }
+				else if ( spot is RemodelingItem ){ canSpawn1 = false; }
 
 			bool canSpawn2 = true;
 			int z_2 = cit2.Z;
 				if ( (spot.Map).GetAverageZ(cit2.X, cit2.Y) != z_2 ){ z_2 = (spot.Map).GetAverageZ(cit2.X, cit2.Y); }
 				if ( !((spot.Map).CanSpawnMobile( cit2.X, cit2.Y, z_2 )) ){ z_2 = cit2.Z; }
-				if ( spot is ShantyItem && (spot.Map).CanSpawnMobile( cit2.X, cit2.Y, z_2 ) && !(Region.Find( cit2, spot.Map ) is HouseRegion) ){ canSpawn2 = true; cit2 = new Point3D( ( spot.X ), ( spot.Y-mod ), z_2 ); }
-				else if ( spot is ShantyItem && (spot.Map).CanSpawnMobile( cit2.X, cit2.Y, z_2 ) && Region.Find( cit2, spot.Map ) is HouseRegion ){ canSpawn2 = true; cit2 = new Point3D( ( spot.X ), ( spot.Y-mod ), z_2 ); }
-				else if ( spot is LawnItem || spot is ShantyItem ){ canSpawn2 = false; }
+				if ( spot is RemodelingItem && (spot.Map).CanSpawnMobile( cit2.X, cit2.Y, z_2 ) && ( Region.Find( cit2, spot.Map ) is HouseRegion ) == indoors ){ canSpawn2 = true; cit2 = new Point3D( ( spot.X ), ( spot.Y-mod ), z_2 ); }
+				else if ( spot is RemodelingItem ){ canSpawn2 = false; }
 
 			bool canSpawn3 = true;
 			int z_3 = cit3.Z;
 				if ( (spot.Map).GetAverageZ(cit3.X, cit3.Y) != z_3 ){ z_3 = (spot.Map).GetAverageZ(cit3.X, cit3.Y); }
 				if ( !((spot.Map).CanSpawnMobile( cit3.X, cit3.Y, z_3 )) ){ z_3 = cit3.Z; }
-				if ( spot is LawnItem && (spot.Map).CanSpawnMobile( cit3.X, cit3.Y, z_3 ) && !(Region.Find( cit3, spot.Map ) is HouseRegion) ){ canSpawn3 = true; cit3 = new Point3D( ( spot.X+mod ), ( spot.Y ), z_3 ); }
-				else if ( spot is LawnItem && (spot.Map).CanSpawnMobile( cit3.X, cit3.Y, z_3 ) && Region.Find( cit3, spot.Map ) is HouseRegion ){ canSpawn3 = true; cit3 = new Point3D( ( spot.X+mod ), ( spot.Y ), z_3 ); }
-				else if ( spot is LawnItem || spot is ShantyItem ){ canSpawn3 = false; }
+				if ( spot is RemodelingItem && (spot.Map).CanSpawnMobile( cit3.X, cit3.Y, z_3 ) && ( Region.Find( cit3, spot.Map ) is HouseRegion ) == indoors ){ canSpawn3 = true; cit3 = new Point3D( ( spot.X+mod ), ( spot.Y ), z_3 ); }
+				else if ( spot is RemodelingItem ){ canSpawn3 = false; }
 
 			bool canSpawn4 = true;
 			int z_4 = cit4.Z;
 				if ( (spot.Map).GetAverageZ(cit4.X, cit4.Y) != z_4 ){ z_4 = (spot.Map).GetAverageZ(cit4.X, cit4.Y); }
 				if ( !((spot.Map).CanSpawnMobile( cit4.X, cit4.Y, z_4 )) ){ z_4 = cit4.Z; }
-				if ( spot is LawnItem && (spot.Map).CanSpawnMobile( cit4.X, cit4.Y, z_4 ) && !(Region.Find( cit4, spot.Map ) is HouseRegion) ){ canSpawn4 = true; cit4 = new Point3D( ( spot.X ), ( spot.Y+mod ), z_4 ); }
-				else if ( spot is LawnItem && (spot.Map).CanSpawnMobile( cit4.X, cit4.Y, z_4 ) && Region.Find( cit4, spot.Map ) is HouseRegion ){ canSpawn4 = true; cit4 = new Point3D( ( spot.X ), ( spot.Y+mod ), z_4 ); }
-				else if ( spot is LawnItem || spot is ShantyItem ){ canSpawn4 = false; }
+				if ( spot is RemodelingItem && (spot.Map).CanSpawnMobile( cit4.X, cit4.Y, z_4 ) && ( Region.Find( cit4, spot.Map ) is HouseRegion ) == indoors ){ canSpawn4 = true; cit4 = new Point3D( ( spot.X ), ( spot.Y+mod ), z_4 ); }
+				else if ( spot is RemodelingItem ){ canSpawn4 = false; }
 
 			bool process = true;
 			int w = 0;
@@ -1296,7 +1295,7 @@ namespace Server.Mobiles
 			while ( process )
 			{
 				w++;
-				if ( ( spot is LawnItem || spot is ShantyItem ) && w > 10 ){ process = false; }
+				if ( ( spot is RemodelingItem ) && w > 10 ){ process = false; }
 
 				if ( Utility.RandomBool() && humanE == 0 && canSpawn1 )
 				{
@@ -1308,9 +1307,9 @@ namespace Server.Mobiles
 						if ( citizen != null )
 						{
 							humanE = 1;
-							if ( MyServerSettings.Humanoids() && humanoids < 1 && !(spot is LawnItem) && !(spot is ShantyItem) ){ citizen.Delete(); citizen = new Humanoid(); humanoids++; }
-							else if ( spot is LawnItem || spot is ShantyItem ){ citizen.Delete(); citizen = new HouseVisitor(); }
-							if ( !(spot is LawnItem) && !(spot is ShantyItem) ){ citizen.AddItem( new LightCitizen( false ) ); }
+							if ( MyServerSettings.Humanoids() && humanoids < 1 && !(spot is RemodelingItem) ){ citizen.Delete(); citizen = new Humanoid(); humanoids++; }
+							else if ( spot is RemodelingItem ){ citizen.Delete(); citizen = new HouseVisitor(); }
+							if ( !(spot is RemodelingItem) ){ citizen.AddItem( new LightCitizen( false ) ); }
 							citizen.MoveToWorld( cit1, spot.Map );
 							if ( citizen is Humanoid ){ Humanoid.HumanoidSetup( citizen, false ); total=total-1;}
 							if ( mount ){ MountCitizens ( citizen, true ); }
@@ -1329,9 +1328,9 @@ namespace Server.Mobiles
 						if ( citizen != null )
 						{
 							humanS = 1;
-							if ( MyServerSettings.Humanoids() && humanoids < 1 && !(spot is LawnItem) && !(spot is ShantyItem) ){ citizen.Delete(); citizen = new Humanoid(); humanoids++; }
-							else if ( spot is LawnItem || spot is ShantyItem ){ citizen.Delete(); citizen = new HouseVisitor(); }
-							if ( !(spot is LawnItem) && !(spot is ShantyItem) ){ citizen.AddItem( new LightCitizen( false ) ); }
+							if ( MyServerSettings.Humanoids() && humanoids < 1 && !(spot is RemodelingItem) ){ citizen.Delete(); citizen = new Humanoid(); humanoids++; }
+							else if ( spot is RemodelingItem ){ citizen.Delete(); citizen = new HouseVisitor(); }
+							if ( !(spot is RemodelingItem) ){ citizen.AddItem( new LightCitizen( false ) ); }
 							citizen.MoveToWorld( cit2, spot.Map );
 							if ( citizen is Humanoid ){ Humanoid.HumanoidSetup( citizen, false ); total=total-1;}
 							if ( mount ){ MountCitizens ( citizen, true ); }
@@ -1350,9 +1349,9 @@ namespace Server.Mobiles
 						if ( citizen != null )
 						{
 							humanW = 1;
-							if ( MyServerSettings.Humanoids() && humanoids < 1 && !(spot is LawnItem) && !(spot is ShantyItem) ){ citizen.Delete(); citizen = new Humanoid(); humanoids++; }
-							else if ( spot is LawnItem || spot is ShantyItem ){ citizen.Delete(); citizen = new HouseVisitor(); }
-							if ( !(spot is LawnItem) && !(spot is ShantyItem) ){ citizen.AddItem( new LightCitizen( false ) ); }
+							if ( MyServerSettings.Humanoids() && humanoids < 1 && !(spot is RemodelingItem) ){ citizen.Delete(); citizen = new Humanoid(); humanoids++; }
+							else if ( spot is RemodelingItem ){ citizen.Delete(); citizen = new HouseVisitor(); }
+							if ( !(spot is RemodelingItem) ){ citizen.AddItem( new LightCitizen( false ) ); }
 							citizen.MoveToWorld( cit3, spot.Map );
 							if ( citizen is Humanoid ){ Humanoid.HumanoidSetup( citizen, false ); total=total-1;}
 							if ( mount ){ MountCitizens ( citizen, true ); }
@@ -1371,9 +1370,9 @@ namespace Server.Mobiles
 						if ( citizen != null )
 						{
 							humanN = 1;
-							if ( MyServerSettings.Humanoids() && humanoids < 1 && !(spot is LawnItem) && !(spot is ShantyItem) ){ citizen.Delete(); citizen = new Humanoid(); humanoids++; }
-							else if ( spot is LawnItem || spot is ShantyItem ){ citizen.Delete(); citizen = new HouseVisitor(); }
-							if ( !(spot is LawnItem) && !(spot is ShantyItem) ){ citizen.AddItem( new LightCitizen( false ) ); }
+							if ( MyServerSettings.Humanoids() && humanoids < 1 && !(spot is RemodelingItem) ){ citizen.Delete(); citizen = new Humanoid(); humanoids++; }
+							else if ( spot is RemodelingItem ){ citizen.Delete(); citizen = new HouseVisitor(); }
+							if ( !(spot is RemodelingItem) ){ citizen.AddItem( new LightCitizen( false ) ); }
 							citizen.MoveToWorld( cit4, spot.Map );
 							if ( citizen is Humanoid ){ Humanoid.HumanoidSetup( citizen, false ); total=total-1;}
 							if ( mount ){ MountCitizens ( citizen, true ); }

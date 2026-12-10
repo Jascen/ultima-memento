@@ -27,10 +27,54 @@ namespace Server.Remodeling
         public static int Back = 15;
 
         //This variable is used to tell the system how many seconds after 
-        //the World.Save the cleanup of any orphaned LawnItems happens.
+        //the World.Save the cleanup of any orphaned decorations happens.
         //Set it so it runs after the save is complete, so if your saves 
         //take 10 seconds, set it to 15.
         public static int SecondsToCleanup = 30;
+
+		/// <summary>
+		/// Whether a decoration stands inside a house rather than on its lawn.
+		/// </summary>
+		public static bool IsIndoors( Item item )
+		{
+			return item.Map != null && item.Map != Map.Internal && BaseHouse.FindHouseAt( item ) != null;
+		}
+
+		/// <summary>
+		/// Whether the server allows this decoration where it stands: indoor decorations follow the shanty
+		/// setting and lawn decorations the lawn setting, as the two tools did.
+		/// </summary>
+		public static bool IsAllowed( Item item )
+		{
+			return IsIndoors( item ) ? MySettings.S_ShantysAllowed : MySettings.S_LawnsAllowed;
+		}
+
+		/// <summary>
+		/// The house a decoration belongs to: current if it has one, else a house within 20 tiles owned by
+		/// its placer, else null.
+		/// </summary>
+		public static BaseHouse FindHouseOfPlacer( Item item, Mobile placer, BaseHouse current )
+		{
+			if ( current != null || placer == null || item.Map == null )
+				return current;
+
+			IPooledEnumerable eable = item.Map.GetItemsInRange( item.Location, 20 );
+			try
+			{
+				foreach ( Item nearby in eable )
+				{
+					BaseHouse house = nearby as BaseHouse;
+					if ( house != null && house.Owner == placer )
+						return house;
+				}
+			}
+			finally
+			{
+				eable.Free();
+			}
+
+			return null;
+		}
 
 		public static int ItemColor( string name, int item )
 		{
@@ -186,236 +230,122 @@ namespace Server.Remodeling
 			else if ( item.ItemID == 1293 ){ item.ItemID = Utility.RandomList( 1293, 1294 ); }
 		}
 
-		public static void EndPut( int m_SelectedID, Mobile m_From, int m_Price, string m_Title, BaseHouse m_House, Point3D loc )
+		/// <summary>
+		/// Builds the selected entry at loc for the house: a door, gate, ladder or trapdoor, a stair, or a
+		/// decoration with any extra tiles of a multi-tile item. The same for inside and outside the house.
+		/// </summary>
+		public static void Place( int m_SelectedID, Mobile m_From, int m_Price, string m_Title, BaseHouse m_House, Point3D loc )
 		{
 			switch (m_SelectedID)
 			{
 				//Tall Iron
-				case 2084: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				case 2086: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 2088: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCCW); break; }
-				case 2090: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 2092: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 2094: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCCW); break; }
-				case 2096: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCCW); break; }
-				case 2098: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCW); break; }
+				case 2084: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 2086: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
+				case 2088: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCCW); break; }
+				case 2090: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
+				case 2092: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
+				case 2094: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCCW); break; }
+				case 2096: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCCW); break; }
+				case 2098: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCW); break; }
 				//Short Iron
-				case 2124: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				case 2126: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 2128: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCCW); break; }
-				case 2130: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 2132: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 2134: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCCW); break; }
-				case 2136: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCCW); break; }
-				case 2138: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCW); break; }
+				case 2124: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 2126: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
+				case 2128: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCCW); break; }
+				case 2130: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
+				case 2132: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
+				case 2134: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCCW); break; }
+				case 2136: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCCW); break; }
+				case 2138: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCW); break; }
 				//Light Wood
-				case 2105: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				case 2107: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 2109: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCCW); break; }
-				case 2111: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 2113: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 2115: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCCW); break; }
-				case 2117: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCCW); break; }
-				case 2119: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCW); break; }
+				case 2105: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 2107: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
+				case 2109: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCCW); break; }
+				case 2111: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
+				case 2113: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
+				case 2115: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCCW); break; }
+				case 2117: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCCW); break; }
+				case 2119: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCW); break; }
 				//Dark Wood
-				case 2150: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				case 2152: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 2154: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCCW); break; }
-				case 2156: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 2158: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 2160: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCCW); break; }
-				case 2162: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCCW); break; }
-				case 2164: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCW); break; }
+				case 2150: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 2152: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
+				case 2154: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCCW); break; }
+				case 2156: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
+				case 2158: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
+				case 2160: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCCW); break; }
+				case 2162: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCCW); break; }
+				case 2164: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCW); break; }
 
 				//Doors
 
-				case 1679: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 1677: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 1671: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 1669: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 1679: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
+				case 1677: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
+				case 1671: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
+				case 1669: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
 
-				case 8183: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 8181: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 8175: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 8173: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 8183: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
+				case 8181: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
+				case 8175: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
+				case 8173: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
 
-				case 1743: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 1741: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 1735: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 1733: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 1743: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
+				case 1741: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
+				case 1735: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
+				case 1733: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
 
-				case 1663: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 1661: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 1655: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 1653: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 1663: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
+				case 1661: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
+				case 1655: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
+				case 1653: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
 
-				case 1695: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 1693: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 1687: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 1685: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 1695: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
+				case 1693: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
+				case 1687: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
+				case 1685: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
 
-				case 1711: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 1709: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 1703: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 1701: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 1711: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
+				case 1709: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
+				case 1703: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
+				case 1701: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
 
-				case 1727: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 1725: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 1719: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 1717: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 1727: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
+				case 1725: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
+				case 1719: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
+				case 1717: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
 
-				case 1775: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 1773: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 1767: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 1765: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 1775: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
+				case 1773: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
+				case 1767: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
+				case 1765: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
 
-				case 0x6DF: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 0x6DD: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 0x6D7: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 0x6D5: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 0x6DF: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
+				case 0x6DD: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
+				case 0x6D7: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
+				case 0x6D5: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
 
 				//Ladders & Trapdoors
-				case 25667: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				case 25668: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				case 705: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				case 708: { new LawnGate(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 25667: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 25668: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 705: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
+				case 708: { new RemodelingDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
 				//Other
-				case 5952: { new LawnItem(5946, m_From, "Fountain", loc, m_Price, m_Title, m_House); break; }
-				case 6610: { new LawnItem(6604, m_From, "Fountain", loc, m_Price, m_Title, m_House); break; }
-				case 15223: { new LawnItem(15223, m_From, "Fountain", loc, m_Price, m_Title, m_House); break; }
-				case 3807: { new LawnItem(m_SelectedID, m_From, "Grave", loc, m_Price, m_Title, m_House); break; }
-				case 13335: { new LawnItem(m_SelectedID, m_From, "Grave", loc, m_Price, m_Title, m_House); break; }
-				case 3808: { new LawnItem(m_SelectedID, m_From, "Grave", loc, m_Price, m_Title, m_House); break; }
-				case 4595: { new LawnItem(m_SelectedID, m_From, "Hammock", loc, m_Price, m_Title, m_House); break; }
-				case 4592: { new LawnItem(m_SelectedID, m_From, "Hammock", loc, m_Price, m_Title, m_House); break; }
+				case 5952: { new RemodelingItem(5946, m_From, "Fountain", loc, m_Price, m_Title, m_House); break; }
+				case 6610: { new RemodelingItem(6604, m_From, "Fountain", loc, m_Price, m_Title, m_House); break; }
+				case 15223: { new RemodelingItem(15223, m_From, "Fountain", loc, m_Price, m_Title, m_House); break; }
+				case 3807: { new RemodelingItem(m_SelectedID, m_From, "Grave", loc, m_Price, m_Title, m_House); break; }
+				case 13335: { new RemodelingItem(m_SelectedID, m_From, "Grave", loc, m_Price, m_Title, m_House); break; }
+				case 3808: { new RemodelingItem(m_SelectedID, m_From, "Grave", loc, m_Price, m_Title, m_House); break; }
+				case 4595: { new RemodelingItem(m_SelectedID, m_From, "Hammock", loc, m_Price, m_Title, m_House); break; }
+				case 4592: { new RemodelingItem(m_SelectedID, m_From, "Hammock", loc, m_Price, m_Title, m_House); break; }
 
 				default:
 				{
-					if (LawnRegistry.LawnStairIDGroups.ContainsKey(m_SelectedID))
+					if (RemodelingRegistry.GetStairIDs(m_SelectedID) != null)
 					{
-						new LawnStair(m_From, m_SelectedID, loc, m_Price, m_Title, m_House);
+						new RemodelingStair(m_From, m_SelectedID, loc, m_Price, m_Title, m_House);
 					}
 					else
 					{
-						new LawnItem(m_SelectedID, m_From, "Lawn", loc, m_Price, m_Title, m_House);
-					}
-					break;
-				}
-			}
-		}
-
-		public static void EndPlacement( int m_SelectedID, Mobile m_From, int m_Price, string m_Title, BaseHouse m_House, Point3D loc )
-		{
-			switch (m_SelectedID)
-			{
-				//Tall Iron
-				case 2084: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				case 2086: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 2088: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCCW); break; }
-				case 2090: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 2092: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 2094: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCCW); break; }
-				case 2096: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCCW); break; }
-				case 2098: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCW); break; }
-				//Short Iron
-				case 2124: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				case 2126: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 2128: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCCW); break; }
-				case 2130: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 2132: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 2134: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCCW); break; }
-				case 2136: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCCW); break; }
-				case 2138: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCW); break; }
-				//Light Wood
-				case 2105: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				case 2107: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 2109: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCCW); break; }
-				case 2111: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 2113: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 2115: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCCW); break; }
-				case 2117: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCCW); break; }
-				case 2119: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCW); break; }
-				//Dark Wood
-				case 2150: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				case 2152: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 2154: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCCW); break; }
-				case 2156: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 2158: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 2160: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCCW); break; }
-				case 2162: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCCW); break; }
-				case 2164: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.NorthCW); break; }
-
-				//Doors
-
-				case 1679: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 1677: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 1671: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 1669: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-
-				case 8183: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 8181: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 8175: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 8173: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-
-				case 1743: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 1741: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 1735: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 1733: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-
-				case 1663: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 1661: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 1655: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 1653: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-
-				case 1695: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 1693: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 1687: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 1685: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-
-				case 1711: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 1709: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 1703: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 1701: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-
-				case 1727: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 1725: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 1719: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 1717: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-
-				case 1775: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 1773: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 1767: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 1765: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-
-				case 0x6DF: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCW); break; }
-				case 0x6DD: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.EastCCW); break; }
-				case 0x6D7: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.SouthCW); break; }
-				case 0x6D5: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-
-				//Ladders & Trapdoors
-				case 25667: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				case 25668: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				case 705: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				case 708: { new ShantyDoor(m_SelectedID, m_From, m_Price, m_Title, m_House, loc, DoorFacing.WestCW); break; }
-				//Other
-				case 5952: { new ShantyItem(5946, m_From, "Fountain", loc, m_Price, m_Title, m_House); break; }
-				case 6610: { new ShantyItem(6604, m_From, "Fountain", loc, m_Price, m_Title, m_House); break; }
-				case 15223: { new ShantyItem(15223, m_From, "Fountain", loc, m_Price, m_Title, m_House); break; }
-				case 3807: { new ShantyItem(m_SelectedID, m_From, "Grave", loc, m_Price, m_Title, m_House); break; }
-				case 13335: { new ShantyItem(m_SelectedID, m_From, "Grave", loc, m_Price, m_Title, m_House); break; }
-				case 3808: { new ShantyItem(m_SelectedID, m_From, "Grave", loc, m_Price, m_Title, m_House); break; }
-				case 4595: { new ShantyItem(m_SelectedID, m_From, "Hammock", loc, m_Price, m_Title, m_House); break; }
-				case 4592: { new ShantyItem(m_SelectedID, m_From, "Hammock", loc, m_Price, m_Title, m_House); break; }
-
-				default:
-				{
-					if (ShantyRegistry.ShantyStairIDGroups.ContainsKey(m_SelectedID))
-					{
-						new ShantyStair(m_From, m_SelectedID, loc, m_Price, m_Title, m_House);
-					}
-					else
-					{
-						new ShantyItem(m_SelectedID, m_From, "Shanty", loc, m_Price, m_Title, m_House);
+						new RemodelingItem(m_SelectedID, m_From, "Decoration", loc, m_Price, m_Title, m_House);
 					}
 					break;
 				}

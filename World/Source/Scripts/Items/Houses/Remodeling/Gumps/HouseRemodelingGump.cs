@@ -579,8 +579,7 @@ namespace Server.Remodeling
 					var house = FindOwnedHouse(from);
 					if (house != null)
 					{
-						LawnSystem.RemoveLawns(house, from);
-						ShantySystem.RemoveShantys(house, from);
+						RemodelingSystem.RemoveAll(house, from);
 					}
 
 					Open(from);

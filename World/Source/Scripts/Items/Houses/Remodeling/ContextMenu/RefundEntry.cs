@@ -28,27 +28,15 @@ namespace Server.Remodeling
             BaseHouse house;
             Action refund;
 
-            if ( m_Item is LawnItem )
+            if ( m_Item is RemodelingItem )
             {
-                LawnItem item = (LawnItem)m_Item;
+                RemodelingItem item = (RemodelingItem)m_Item;
                 title = item.Title; price = item.Price; house = item.House;
                 refund = () => item.Refund( m_From );
             }
-            else if ( m_Item is ShantyItem )
+            else if ( m_Item is RemodelingDoor )
             {
-                ShantyItem item = (ShantyItem)m_Item;
-                title = item.Title; price = item.Price; house = item.House;
-                refund = () => item.Refund( m_From );
-            }
-            else if ( m_Item is LawnGate )
-            {
-                LawnGate gate = (LawnGate)m_Item;
-                title = gate.Title; price = gate.Price; house = gate.House;
-                refund = () => gate.Refund( m_From );
-            }
-            else if ( m_Item is ShantyDoor )
-            {
-                ShantyDoor door = (ShantyDoor)m_Item;
+                RemodelingDoor door = (RemodelingDoor)m_Item;
                 title = door.Title; price = door.Price; house = door.House;
                 refund = () => door.Refund( m_From );
             }

@@ -4,10 +4,10 @@ namespace Server.Remodeling
 {
     class LawnRegistry
     {
-        public static Dictionary<int, List<LawnMultiInfo>> LawnMultiIDs;
+        public static Dictionary<int, List<RemodelingMultiInfo>> LawnMultiIDs;
 
         /* This dictionary keeps track of the directions for each primary stair ID
-         * When a LawnStair is double clicked, it changes the ItemID to the next in the list
+         * When a RemodelingStair is double clicked, it changes the ItemID to the next in the list
          * which changes the direction of the stair.
          */
         public static Dictionary<int, int[]> LawnStairIDGroups;
@@ -291,7 +291,7 @@ namespace Server.Remodeling
 			RegisterEntry("Floor", 1222, "Wooden Planks EW", "planks", 50);
 			RegisterEntry("Floor", 1236, "Wooden Planks NS", "planks", 50);
 
-			//For adding new gates/doors, please see LawnGate.cs in the Items folder for examples.
+			//For adding new gates/doors, please see Remodeling.Place and RemodelingDoor.cs for examples.
 
 			RegisterEntry("Gates", 2124, "Iron Short Gate SDW", "iron gate", 150, notes: RemodelingNotes.Opens);
 			RegisterEntry("Gates", 2126, "Iron Short Gate SDE", "iron gate", 150, notes: RemodelingNotes.Opens);
@@ -917,130 +917,130 @@ namespace Server.Remodeling
 
         public static void RegisterMultis()
         {
-            LawnMultiIDs = new Dictionary<int, List<LawnMultiInfo>>();
+            LawnMultiIDs = new Dictionary<int, List<RemodelingMultiInfo>>();
             int locationID;
-            List<LawnMultiInfo> infos;
+            List<RemodelingMultiInfo> infos;
 
 
 
             #region Tables
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 2938;
-			infos.Add(new LawnMultiInfo(2912, new Point3D(-1, -1, 0)));
-			infos.Add(new LawnMultiInfo(2913, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(2911, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(2934, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(2933, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(2912, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(2913, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(2911, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(2912, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(2913, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(2911, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(2934, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(2933, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(2912, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(2913, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(2911, new Point3D(1, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 2957;
-			infos.Add(new LawnMultiInfo(2918, new Point3D(-1, -1, 0)));
-			infos.Add(new LawnMultiInfo(2953, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(2918, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(2919, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(2919, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(2917, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(2952, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(2917, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(2918, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(2953, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(2918, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(2919, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(2919, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(2917, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(2952, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(2917, new Point3D(1, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
             #endregion
 
 
 
             #region Lighthouse
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 9541;
-			infos.Add(new LawnMultiInfo(6843, new Point3D(-3, -3, 28)));
-			infos.Add(new LawnMultiInfo(6844, new Point3D(-3, -2, 28)));
-			infos.Add(new LawnMultiInfo(6845, new Point3D(-3, -1, 28)));
-			infos.Add(new LawnMultiInfo(6842, new Point3D(-2, -3, 28)));
-			infos.Add(new LawnMultiInfo(6862, new Point3D(-2, -2, 28)));
-			infos.Add(new LawnMultiInfo(6861, new Point3D(-2, -1, 28)));
-			infos.Add(new LawnMultiInfo(6846, new Point3D(-2, 0, 28)));
-			infos.Add(new LawnMultiInfo(6849, new Point3D(-2, 1, 28)));
-			infos.Add(new LawnMultiInfo(6841, new Point3D(-1, -3, 28)));
-			infos.Add(new LawnMultiInfo(6863, new Point3D(-1, -2, 28)));
-			infos.Add(new LawnMultiInfo(6859, new Point3D(-1, -1, 28)));
-			infos.Add(new LawnMultiInfo(6858, new Point3D(-1, 0, 28)));
-			infos.Add(new LawnMultiInfo(9535, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(1932, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(1932, new Point3D(-1, 1, 5)));
-			infos.Add(new LawnMultiInfo(6855, new Point3D(-1, 1, 28)));
-			infos.Add(new LawnMultiInfo(9543, new Point3D(-1, 2, 0)));
-			infos.Add(new LawnMultiInfo(1939, new Point3D(-1, 2, 0)));
-			infos.Add(new LawnMultiInfo(1939, new Point3D(-1, 2, 5)));
-			infos.Add(new LawnMultiInfo(6852, new Point3D(-1, 2, 28)));
-			infos.Add(new LawnMultiInfo(9546, new Point3D(-1, 3, 0)));
-			infos.Add(new LawnMultiInfo(6820, new Point3D(-1, 3, 28)));
-			infos.Add(new LawnMultiInfo(6838, new Point3D(0, -2, 28)));
-			infos.Add(new LawnMultiInfo(6860, new Point3D(0, -1, 28)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(0, 0, 0)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(0, 0, 5)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(0, 1, 5)));
-			infos.Add(new LawnMultiInfo(1941, new Point3D(0, 1, 22)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(0, 2, 0)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(0, 2, 5)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(0, 2, 22)));
-			infos.Add(new LawnMultiInfo(1944, new Point3D(0, 3, 22)));
-			infos.Add(new LawnMultiInfo(6821, new Point3D(0, 3, 28)));
-			infos.Add(new LawnMultiInfo(6835, new Point3D(1, -2, 28)));
-			infos.Add(new LawnMultiInfo(9537, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(1931, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(1931, new Point3D(1, -1, 5)));
-			infos.Add(new LawnMultiInfo(6832, new Point3D(1, -1, 28)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(1, 0, 5)));
-			infos.Add(new LawnMultiInfo(1941, new Point3D(1, 0, 22)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(1, 1, 0)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(1, 1, 5)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(1, 1, 22)));
-			infos.Add(new LawnMultiInfo(1938, new Point3D(1, 2, 0)));
-			infos.Add(new LawnMultiInfo(1938, new Point3D(1, 2, 5)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(1, 2, 22)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(1, 3, 22)));
-			infos.Add(new LawnMultiInfo(6822, new Point3D(1, 3, 28)));
-			infos.Add(new LawnMultiInfo(9550, new Point3D(2, -1, 0)));
-			infos.Add(new LawnMultiInfo(1940, new Point3D(2, -1, 0)));
-			infos.Add(new LawnMultiInfo(1940, new Point3D(2, -1, 5)));
-			infos.Add(new LawnMultiInfo(6829, new Point3D(2, -1, 28)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(2, 0, 0)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(2, 0, 5)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(2, 0, 22)));
-			infos.Add(new LawnMultiInfo(1938, new Point3D(2, 1, 0)));
-			infos.Add(new LawnMultiInfo(1938, new Point3D(2, 1, 5)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(2, 1, 22)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(2, 2, 22)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(2, 3, 22)));
-			infos.Add(new LawnMultiInfo(6823, new Point3D(2, 3, 28)));
-			infos.Add(new LawnMultiInfo(9551, new Point3D(3, -1, 0)));
-			infos.Add(new LawnMultiInfo(6828, new Point3D(3, -1, 28)));
-			infos.Add(new LawnMultiInfo(1943, new Point3D(3, 0, 22)));
-			infos.Add(new LawnMultiInfo(6827, new Point3D(3, 0, 28)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(3, 1, 22)));
-			infos.Add(new LawnMultiInfo(6826, new Point3D(3, 1, 28)));
-			infos.Add(new LawnMultiInfo(1928, new Point3D(3, 2, 22)));
-			infos.Add(new LawnMultiInfo(6825, new Point3D(3, 2, 28)));
-			infos.Add(new LawnMultiInfo(9541, new Point3D(3, 3, 0)));
-			infos.Add(new LawnMultiInfo(1938, new Point3D(3, 3, 22)));
-			infos.Add(new LawnMultiInfo(6824, new Point3D(3, 3, 28)));
-			infos.Add(new LawnMultiInfo(9553, new Point3D(4, 0, 0)));
-			infos.Add(new LawnMultiInfo(1940, new Point3D(4, 0, 22)));
-			infos.Add(new LawnMultiInfo(9543, new Point3D(4, 1, 0)));
-			infos.Add(new LawnMultiInfo(1930, new Point3D(4, 1, 22)));
-			infos.Add(new LawnMultiInfo(9539, new Point3D(4, 2, 0)));
-			infos.Add(new LawnMultiInfo(1938, new Point3D(4, 2, 22)));
-			infos.Add(new LawnMultiInfo(9548, new Point3D(0, 4, 0)));
-			infos.Add(new LawnMultiInfo(1939, new Point3D(0, 4, 22)));
-			infos.Add(new LawnMultiInfo(9550, new Point3D(1, 4, 0)));
-			infos.Add(new LawnMultiInfo(1929, new Point3D(1, 4, 22)));
-			infos.Add(new LawnMultiInfo(9544, new Point3D(2, 4, 0)));
-			infos.Add(new LawnMultiInfo(1938, new Point3D(2, 4, 22)));
-			infos.Add(new LawnMultiInfo(6864, new Point3D(2, 2, 28)));
+			infos.Add(new RemodelingMultiInfo(6843, new Point3D(-3, -3, 28)));
+			infos.Add(new RemodelingMultiInfo(6844, new Point3D(-3, -2, 28)));
+			infos.Add(new RemodelingMultiInfo(6845, new Point3D(-3, -1, 28)));
+			infos.Add(new RemodelingMultiInfo(6842, new Point3D(-2, -3, 28)));
+			infos.Add(new RemodelingMultiInfo(6862, new Point3D(-2, -2, 28)));
+			infos.Add(new RemodelingMultiInfo(6861, new Point3D(-2, -1, 28)));
+			infos.Add(new RemodelingMultiInfo(6846, new Point3D(-2, 0, 28)));
+			infos.Add(new RemodelingMultiInfo(6849, new Point3D(-2, 1, 28)));
+			infos.Add(new RemodelingMultiInfo(6841, new Point3D(-1, -3, 28)));
+			infos.Add(new RemodelingMultiInfo(6863, new Point3D(-1, -2, 28)));
+			infos.Add(new RemodelingMultiInfo(6859, new Point3D(-1, -1, 28)));
+			infos.Add(new RemodelingMultiInfo(6858, new Point3D(-1, 0, 28)));
+			infos.Add(new RemodelingMultiInfo(9535, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1932, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1932, new Point3D(-1, 1, 5)));
+			infos.Add(new RemodelingMultiInfo(6855, new Point3D(-1, 1, 28)));
+			infos.Add(new RemodelingMultiInfo(9543, new Point3D(-1, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(1939, new Point3D(-1, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(1939, new Point3D(-1, 2, 5)));
+			infos.Add(new RemodelingMultiInfo(6852, new Point3D(-1, 2, 28)));
+			infos.Add(new RemodelingMultiInfo(9546, new Point3D(-1, 3, 0)));
+			infos.Add(new RemodelingMultiInfo(6820, new Point3D(-1, 3, 28)));
+			infos.Add(new RemodelingMultiInfo(6838, new Point3D(0, -2, 28)));
+			infos.Add(new RemodelingMultiInfo(6860, new Point3D(0, -1, 28)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(0, 0, 5)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(0, 1, 5)));
+			infos.Add(new RemodelingMultiInfo(1941, new Point3D(0, 1, 22)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(0, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(0, 2, 5)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(0, 2, 22)));
+			infos.Add(new RemodelingMultiInfo(1944, new Point3D(0, 3, 22)));
+			infos.Add(new RemodelingMultiInfo(6821, new Point3D(0, 3, 28)));
+			infos.Add(new RemodelingMultiInfo(6835, new Point3D(1, -2, 28)));
+			infos.Add(new RemodelingMultiInfo(9537, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1931, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1931, new Point3D(1, -1, 5)));
+			infos.Add(new RemodelingMultiInfo(6832, new Point3D(1, -1, 28)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(1, 0, 5)));
+			infos.Add(new RemodelingMultiInfo(1941, new Point3D(1, 0, 22)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(1, 1, 5)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(1, 1, 22)));
+			infos.Add(new RemodelingMultiInfo(1938, new Point3D(1, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(1938, new Point3D(1, 2, 5)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(1, 2, 22)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(1, 3, 22)));
+			infos.Add(new RemodelingMultiInfo(6822, new Point3D(1, 3, 28)));
+			infos.Add(new RemodelingMultiInfo(9550, new Point3D(2, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1940, new Point3D(2, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1940, new Point3D(2, -1, 5)));
+			infos.Add(new RemodelingMultiInfo(6829, new Point3D(2, -1, 28)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(2, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(2, 0, 5)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(2, 0, 22)));
+			infos.Add(new RemodelingMultiInfo(1938, new Point3D(2, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1938, new Point3D(2, 1, 5)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(2, 1, 22)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(2, 2, 22)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(2, 3, 22)));
+			infos.Add(new RemodelingMultiInfo(6823, new Point3D(2, 3, 28)));
+			infos.Add(new RemodelingMultiInfo(9551, new Point3D(3, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(6828, new Point3D(3, -1, 28)));
+			infos.Add(new RemodelingMultiInfo(1943, new Point3D(3, 0, 22)));
+			infos.Add(new RemodelingMultiInfo(6827, new Point3D(3, 0, 28)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(3, 1, 22)));
+			infos.Add(new RemodelingMultiInfo(6826, new Point3D(3, 1, 28)));
+			infos.Add(new RemodelingMultiInfo(1928, new Point3D(3, 2, 22)));
+			infos.Add(new RemodelingMultiInfo(6825, new Point3D(3, 2, 28)));
+			infos.Add(new RemodelingMultiInfo(9541, new Point3D(3, 3, 0)));
+			infos.Add(new RemodelingMultiInfo(1938, new Point3D(3, 3, 22)));
+			infos.Add(new RemodelingMultiInfo(6824, new Point3D(3, 3, 28)));
+			infos.Add(new RemodelingMultiInfo(9553, new Point3D(4, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(1940, new Point3D(4, 0, 22)));
+			infos.Add(new RemodelingMultiInfo(9543, new Point3D(4, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1930, new Point3D(4, 1, 22)));
+			infos.Add(new RemodelingMultiInfo(9539, new Point3D(4, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(1938, new Point3D(4, 2, 22)));
+			infos.Add(new RemodelingMultiInfo(9548, new Point3D(0, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(1939, new Point3D(0, 4, 22)));
+			infos.Add(new RemodelingMultiInfo(9550, new Point3D(1, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(1929, new Point3D(1, 4, 22)));
+			infos.Add(new RemodelingMultiInfo(9544, new Point3D(2, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(1938, new Point3D(2, 4, 22)));
+			infos.Add(new RemodelingMultiInfo(6864, new Point3D(2, 2, 28)));
             LawnMultiIDs.Add(locationID, infos);
             #endregion
 
@@ -1048,70 +1048,70 @@ namespace Server.Remodeling
 
             #region Pentagrams
             //Altar
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 4630;
-			infos.Add(new LawnMultiInfo(4622, new Point3D(-1, -1, 0)));
-			infos.Add(new LawnMultiInfo(4629, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(4628, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(4623, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(4627, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(4624, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(4625, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(4626, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4622, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4629, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4628, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4623, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4627, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4624, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4625, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4626, new Point3D(1, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
             //Red Pentagram
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 4074;
-			infos.Add(new LawnMultiInfo(4071, new Point3D(-1, -1, 0)));
-			infos.Add(new LawnMultiInfo(4070, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(4073, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(4072, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(4076, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(4075, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(4078, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(4077, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4071, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4070, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4073, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4072, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4076, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4075, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4078, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4077, new Point3D(1, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
             //Dark Pentagram
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 1607;
-			infos.Add(new LawnMultiInfo(1599, new Point3D(-1, -1, 0)));
-			infos.Add(new LawnMultiInfo(1606, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(1605, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(1600, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(1604, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(1601, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(1602, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(1603, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1599, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1606, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(1605, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1600, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1604, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1601, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1602, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(1603, new Point3D(1, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
             //Red Pentagram Summoning
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 8602;
-			infos.Add(new LawnMultiInfo(4071, new Point3D(-1, -1, 0)));
-			infos.Add(new LawnMultiInfo(4070, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(4073, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(4072, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(4076, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(4075, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(4078, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(4077, new Point3D(1, 1, 0)));
-			infos.Add(new LawnMultiInfo(4074, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4071, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4070, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4073, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4072, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4076, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4075, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(4078, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4077, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4074, new Point3D(0, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
             //Dark Pentagram Summoning
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 8603;
-			infos.Add(new LawnMultiInfo(1599, new Point3D(-1, -1, 0)));
-			infos.Add(new LawnMultiInfo(1606, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(1605, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(1600, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(1604, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(1601, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(1602, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(1603, new Point3D(1, 1, 0)));
-			infos.Add(new LawnMultiInfo(1607, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(1599, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1606, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(1605, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1600, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1604, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1601, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(1602, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(1603, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(1607, new Point3D(0, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 			#endregion
 
@@ -1119,501 +1119,501 @@ namespace Server.Remodeling
 
             #region Fountains
             //Sand
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 5946;
-            infos.Add(new LawnMultiInfo(locationID - 9, new Point3D(-2, 1, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 8, new Point3D(-1, 1, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 7, new Point3D(-0, 1, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 6, new Point3D(+1, 1, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 5, new Point3D(+1, +0, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 4, new Point3D(+1, -1, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 3, new Point3D(+1, -2, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 2, new Point3D(+0, -2, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 1, new Point3D(+0, -1, 0)));
-            infos.Add(new LawnMultiInfo(locationID + 1, new Point3D(-1, +0, 0)));
-            infos.Add(new LawnMultiInfo(locationID + 2, new Point3D(-2, +0, 0)));
-            infos.Add(new LawnMultiInfo(locationID + 3, new Point3D(-2, -1, 0)));
-            infos.Add(new LawnMultiInfo(locationID + 4, new Point3D(-1, -1, 0)));
-            infos.Add(new LawnMultiInfo(locationID + 5, new Point3D(-1, -2, 0)));
-            infos.Add(new LawnMultiInfo(5953, new Point3D(-2, -2, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 9, new Point3D(-2, 1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 8, new Point3D(-1, 1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 7, new Point3D(-0, 1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 6, new Point3D(+1, 1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 5, new Point3D(+1, +0, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 4, new Point3D(+1, -1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 3, new Point3D(+1, -2, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 2, new Point3D(+0, -2, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 1, new Point3D(+0, -1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID + 1, new Point3D(-1, +0, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID + 2, new Point3D(-2, +0, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID + 3, new Point3D(-2, -1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID + 4, new Point3D(-1, -1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID + 5, new Point3D(-1, -2, 0)));
+            infos.Add(new RemodelingMultiInfo(5953, new Point3D(-2, -2, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
             //Stone
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 6604;
-            infos.Add(new LawnMultiInfo(locationID - 9, new Point3D(-2, 1, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 8, new Point3D(-1, 1, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 7, new Point3D(-0, 1, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 6, new Point3D(+1, 1, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 5, new Point3D(+1, +0, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 4, new Point3D(+1, -1, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 3, new Point3D(+1, -2, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 2, new Point3D(+0, -2, 0)));
-            infos.Add(new LawnMultiInfo(locationID - 1, new Point3D(+0, -1, 0)));
-            infos.Add(new LawnMultiInfo(locationID + 1, new Point3D(-1, +0, 0)));
-            infos.Add(new LawnMultiInfo(locationID + 2, new Point3D(-2, +0, 0)));
-            infos.Add(new LawnMultiInfo(locationID + 3, new Point3D(-2, -1, 0)));
-            infos.Add(new LawnMultiInfo(locationID + 4, new Point3D(-1, -1, 0)));
-            infos.Add(new LawnMultiInfo(locationID + 5, new Point3D(-1, -2, 0)));
-            infos.Add(new LawnMultiInfo(6611, new Point3D(-2, -2, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 9, new Point3D(-2, 1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 8, new Point3D(-1, 1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 7, new Point3D(-0, 1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 6, new Point3D(+1, 1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 5, new Point3D(+1, +0, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 4, new Point3D(+1, -1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 3, new Point3D(+1, -2, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 2, new Point3D(+0, -2, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID - 1, new Point3D(+0, -1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID + 1, new Point3D(-1, +0, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID + 2, new Point3D(-2, +0, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID + 3, new Point3D(-2, -1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID + 4, new Point3D(-1, -1, 0)));
+            infos.Add(new RemodelingMultiInfo(locationID + 5, new Point3D(-1, -2, 0)));
+            infos.Add(new RemodelingMultiInfo(6611, new Point3D(-2, -2, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
 			//Blood
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 15213;
-			infos.Add(new LawnMultiInfo(15223, new Point3D(-1, -1, 0)));
-			infos.Add(new LawnMultiInfo(15208, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(15221, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(15220, new Point3D(2, -1, 0)));
-			infos.Add(new LawnMultiInfo(15205, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(15212, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(15214, new Point3D(-1, 2, 0)));
-			infos.Add(new LawnMultiInfo(15199, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(15215, new Point3D(0, 2, 0)));
-			infos.Add(new LawnMultiInfo(15202, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(15222, new Point3D(1, 1, 0)));
-			infos.Add(new LawnMultiInfo(15216, new Point3D(1, 2, 0)));
-			infos.Add(new LawnMultiInfo(15219, new Point3D(2, 0, 0)));
-			infos.Add(new LawnMultiInfo(15218, new Point3D(2, 1, 0)));
-			infos.Add(new LawnMultiInfo(15217, new Point3D(2, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(15223, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(15208, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(15221, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(15220, new Point3D(2, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(15205, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(15212, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(15214, new Point3D(-1, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(15199, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(15215, new Point3D(0, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(15202, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(15222, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(15216, new Point3D(1, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(15219, new Point3D(2, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(15218, new Point3D(2, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(15217, new Point3D(2, 2, 0)));
 			LawnMultiIDs.Add(locationID, infos);
             #endregion
 
 
 
 			#region Telescope
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 1;
-			infos.Add(new LawnMultiInfo(0x1494, new Point3D(0, 5, 0)));
-			infos.Add(new LawnMultiInfo(0x145B, new Point3D(0, 6, 0)));
-			infos.Add(new LawnMultiInfo(0x145A, new Point3D(0, 7, 0)));
-			infos.Add(new LawnMultiInfo(0x1495, new Point3D(1, 4, 0)));
-			infos.Add(new LawnMultiInfo(0x145C, new Point3D(1, 7, 0)));
-			infos.Add(new LawnMultiInfo(0x145D, new Point3D(1, 8, 0)));
-			infos.Add(new LawnMultiInfo(0x1496, new Point3D(2, 3, 0)));
-			infos.Add(new LawnMultiInfo(0x1499, new Point3D(2, 4, 0)));
-			infos.Add(new LawnMultiInfo(0x148E, new Point3D(2, 6, 0)));
-			infos.Add(new LawnMultiInfo(0x1493, new Point3D(2, 7, 0)));
-			infos.Add(new LawnMultiInfo(0x1492, new Point3D(2, 8, 0)));
-			infos.Add(new LawnMultiInfo(0x145E, new Point3D(2, 9, 0)));
-			infos.Add(new LawnMultiInfo(0x1459, new Point3D(2,10, 0)));
-			infos.Add(new LawnMultiInfo(0x1497, new Point3D(3, 2, 0)));
-			infos.Add(new LawnMultiInfo(0x145F, new Point3D(3, 9, 0)));
-			infos.Add(new LawnMultiInfo(0x1461, new Point3D(3,10, 0)));
-			infos.Add(new LawnMultiInfo(0x149A, new Point3D(4, 1, 0)));
-			infos.Add(new LawnMultiInfo(0x1498, new Point3D(4, 2, 0)));
-			infos.Add(new LawnMultiInfo(0x148F, new Point3D(4, 4, 0)));
-			infos.Add(new LawnMultiInfo(0x148D, new Point3D(4, 6, 0)));
-			infos.Add(new LawnMultiInfo(0x1488, new Point3D(4, 8, 0)));
-			infos.Add(new LawnMultiInfo(0x1460, new Point3D(4, 9, 0)));
-			infos.Add(new LawnMultiInfo(0x1462, new Point3D(4,10, 0)));
-			infos.Add(new LawnMultiInfo(0x147D, new Point3D(5, 0, 0)));
-			infos.Add(new LawnMultiInfo(0x1490, new Point3D(5, 4, 0)));
-			infos.Add(new LawnMultiInfo(0x148B, new Point3D(5, 5, 0)));
-			infos.Add(new LawnMultiInfo(0x148A, new Point3D(5, 6, 0)));
-			infos.Add(new LawnMultiInfo(0x1486, new Point3D(5, 7, 0)));
-			infos.Add(new LawnMultiInfo(0x1485, new Point3D(5, 8, 0)));
-			infos.Add(new LawnMultiInfo(0x147C, new Point3D(6, 0, 0)));
-			infos.Add(new LawnMultiInfo(0x1491, new Point3D(6, 4, 0)));
-			infos.Add(new LawnMultiInfo(0x148C, new Point3D(6, 5, 0)));
-			infos.Add(new LawnMultiInfo(0x1489, new Point3D(6, 6, 0)));
-			infos.Add(new LawnMultiInfo(0x1487, new Point3D(6, 7, 0)));
-			infos.Add(new LawnMultiInfo(0x1484, new Point3D(6, 8, 0)));
-			infos.Add(new LawnMultiInfo(0x1463, new Point3D(6,10, 0)));
-			infos.Add(new LawnMultiInfo(0x147B, new Point3D(7, 0, 0)));
-			infos.Add(new LawnMultiInfo(0x147F, new Point3D(7, 3, 0)));
-			infos.Add(new LawnMultiInfo(0x1480, new Point3D(7, 4, 0)));
-			infos.Add(new LawnMultiInfo(0x1482, new Point3D(7, 5, 0)));
-			infos.Add(new LawnMultiInfo(0x1469, new Point3D(7, 6, 0)));
-			infos.Add(new LawnMultiInfo(0x1468, new Point3D(7, 7, 0)));
-			infos.Add(new LawnMultiInfo(0x1465, new Point3D(7, 8, 0)));
-			infos.Add(new LawnMultiInfo(0x1464, new Point3D(7, 9, 0)));
-			infos.Add(new LawnMultiInfo(0x147A, new Point3D(8, 0, 0)));
-			infos.Add(new LawnMultiInfo(0x1479, new Point3D(8, 1, 0)));
-			infos.Add(new LawnMultiInfo(0x1477, new Point3D(8, 2, 0)));
-			infos.Add(new LawnMultiInfo(0x147E, new Point3D(8, 3, 0)));
-			infos.Add(new LawnMultiInfo(0x1481, new Point3D(8, 4, 0)));
-			infos.Add(new LawnMultiInfo(0x1483, new Point3D(8, 5, 0)));
-			infos.Add(new LawnMultiInfo(0x146A, new Point3D(8, 6, 0)));
-			infos.Add(new LawnMultiInfo(0x1467, new Point3D(8, 7, 0)));
-			infos.Add(new LawnMultiInfo(0x1466, new Point3D(8, 8, 0)));
-			infos.Add(new LawnMultiInfo(0x1478, new Point3D(9, 1, 0)));
-			infos.Add(new LawnMultiInfo(0x1475, new Point3D(9, 2, 0)));
-			infos.Add(new LawnMultiInfo(0x1474, new Point3D(9, 3, 0)));
-			infos.Add(new LawnMultiInfo(0x146F, new Point3D(9, 4, 0)));
-			infos.Add(new LawnMultiInfo(0x146E, new Point3D(9, 5, 0)));
-			infos.Add(new LawnMultiInfo(0x146D, new Point3D(9, 6, 0)));
-			infos.Add(new LawnMultiInfo(0x146B, new Point3D(9, 7, 0)));
-			infos.Add(new LawnMultiInfo(0x1476, new Point3D(10, 2, 0)));
-			infos.Add(new LawnMultiInfo(0x1473, new Point3D(10, 3, 0)));
-			infos.Add(new LawnMultiInfo(0x1470, new Point3D(10, 4, 0)));
-			infos.Add(new LawnMultiInfo(0x1471, new Point3D(10, 5, 0)));
-			infos.Add(new LawnMultiInfo(0x1472, new Point3D(10, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1494, new Point3D(0, 5, 0)));
+			infos.Add(new RemodelingMultiInfo(0x145B, new Point3D(0, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x145A, new Point3D(0, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1495, new Point3D(1, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x145C, new Point3D(1, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x145D, new Point3D(1, 8, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1496, new Point3D(2, 3, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1499, new Point3D(2, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x148E, new Point3D(2, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1493, new Point3D(2, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1492, new Point3D(2, 8, 0)));
+			infos.Add(new RemodelingMultiInfo(0x145E, new Point3D(2, 9, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1459, new Point3D(2,10, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1497, new Point3D(3, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(0x145F, new Point3D(3, 9, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1461, new Point3D(3,10, 0)));
+			infos.Add(new RemodelingMultiInfo(0x149A, new Point3D(4, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1498, new Point3D(4, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(0x148F, new Point3D(4, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x148D, new Point3D(4, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1488, new Point3D(4, 8, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1460, new Point3D(4, 9, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1462, new Point3D(4,10, 0)));
+			infos.Add(new RemodelingMultiInfo(0x147D, new Point3D(5, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1490, new Point3D(5, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x148B, new Point3D(5, 5, 0)));
+			infos.Add(new RemodelingMultiInfo(0x148A, new Point3D(5, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1486, new Point3D(5, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1485, new Point3D(5, 8, 0)));
+			infos.Add(new RemodelingMultiInfo(0x147C, new Point3D(6, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1491, new Point3D(6, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x148C, new Point3D(6, 5, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1489, new Point3D(6, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1487, new Point3D(6, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1484, new Point3D(6, 8, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1463, new Point3D(6,10, 0)));
+			infos.Add(new RemodelingMultiInfo(0x147B, new Point3D(7, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(0x147F, new Point3D(7, 3, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1480, new Point3D(7, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1482, new Point3D(7, 5, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1469, new Point3D(7, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1468, new Point3D(7, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1465, new Point3D(7, 8, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1464, new Point3D(7, 9, 0)));
+			infos.Add(new RemodelingMultiInfo(0x147A, new Point3D(8, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1479, new Point3D(8, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1477, new Point3D(8, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(0x147E, new Point3D(8, 3, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1481, new Point3D(8, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1483, new Point3D(8, 5, 0)));
+			infos.Add(new RemodelingMultiInfo(0x146A, new Point3D(8, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1467, new Point3D(8, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1466, new Point3D(8, 8, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1478, new Point3D(9, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1475, new Point3D(9, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1474, new Point3D(9, 3, 0)));
+			infos.Add(new RemodelingMultiInfo(0x146F, new Point3D(9, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x146E, new Point3D(9, 5, 0)));
+			infos.Add(new RemodelingMultiInfo(0x146D, new Point3D(9, 6, 0)));
+			infos.Add(new RemodelingMultiInfo(0x146B, new Point3D(9, 7, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1476, new Point3D(10, 2, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1473, new Point3D(10, 3, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1470, new Point3D(10, 4, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1471, new Point3D(10, 5, 0)));
+			infos.Add(new RemodelingMultiInfo(0x1472, new Point3D(10, 6, 0)));
             LawnMultiIDs.Add(locationID, infos);
             #endregion
 
 
 
 			#region Skull Pile
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 6875;
-			infos.Add(new LawnMultiInfo(6877, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(6878, new Point3D(2, -1, 0)));
-			infos.Add(new LawnMultiInfo(6874, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(6873, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(6876, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(6872, new Point3D(1, 1, 0)));
-			infos.Add(new LawnMultiInfo(6879, new Point3D(2, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(6877, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(6878, new Point3D(2, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(6874, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(6873, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(6876, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(6872, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(6879, new Point3D(2, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
             #endregion
 
 
 
 			#region Tombs
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7206;
-			infos.Add(new LawnMultiInfo(7205, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(7204, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(7203, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(7207, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(7202, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7205, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7204, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7203, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7207, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7202, new Point3D(1, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7219;
-			infos.Add(new LawnMultiInfo(7218, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(7220, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(7217, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(7216, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(7215, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7218, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7220, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7217, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7216, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7215, new Point3D(1, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7251;
-			infos.Add(new LawnMultiInfo(7250, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(7252, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7250, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7252, new Point3D(0, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7240;
-			infos.Add(new LawnMultiInfo(7239, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(7241, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7239, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7241, new Point3D(1, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7237;
-			infos.Add(new LawnMultiInfo(7236, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(7238, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7236, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7238, new Point3D(1, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7254;
-			infos.Add(new LawnMultiInfo(7255, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(7253, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7255, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7253, new Point3D(0, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7339;
-			infos.Add(new LawnMultiInfo(7338, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(7340, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(7337, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(7336, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(7335, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7338, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7340, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7337, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7336, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7335, new Point3D(1, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7316;
-			infos.Add(new LawnMultiInfo(7315, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(7314, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(7313, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(7317, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(7312, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7315, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7314, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7313, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7317, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7312, new Point3D(1, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7325;
-			infos.Add(new LawnMultiInfo(7324, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(7326, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(7323, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(7322, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(7321, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7324, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7326, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7323, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(7322, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7321, new Point3D(1, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7291;
-			infos.Add(new LawnMultiInfo(7290, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(7289, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(7288, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(7292, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(7287, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7290, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7289, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7288, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7292, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7287, new Point3D(1, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7268;
-			infos.Add(new LawnMultiInfo(7267, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(7266, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(7265, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(7269, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(7264, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7267, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7266, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7265, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7269, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7264, new Point3D(1, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 7277;
-			infos.Add(new LawnMultiInfo(7276, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(7275, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(7274, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(7278, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(7273, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7276, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7275, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7274, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(7278, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(7273, new Point3D(1, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 12990;
-			infos.Add(new LawnMultiInfo(12988, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(12988, new Point3D(0, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 12994;
-			infos.Add(new LawnMultiInfo(13003, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(13003, new Point3D(1, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 12992;
-			infos.Add(new LawnMultiInfo(12990, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(12988, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(12990, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(12988, new Point3D(0, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 13005;
-			infos.Add(new LawnMultiInfo(13003, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(12994, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(13003, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(12994, new Point3D(-1, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 8605;
-			infos.Add(new LawnMultiInfo(12991, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(12990, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(12991, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(12990, new Point3D(0, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 8604;
-			infos.Add(new LawnMultiInfo(13006, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(12994, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(13006, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(12994, new Point3D(0, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 12993;
-			infos.Add(new LawnMultiInfo(12988, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(12988, new Point3D(0, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 13004;
-			infos.Add(new LawnMultiInfo(13003, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(13003, new Point3D(1, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 8600;
-			infos.Add(new LawnMultiInfo(12993, new Point3D(0, 0, 0)));
-			infos.Add(new LawnMultiInfo(12991, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(12993, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(12991, new Point3D(0, 1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 8601;
-			infos.Add(new LawnMultiInfo(13004, new Point3D(0, 0, 0)));
-			infos.Add(new LawnMultiInfo(13006, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(13004, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(13006, new Point3D(1, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 			#endregion
 
 
 
 			#region SpookyTrees
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 3959;
-            infos.Add(new LawnMultiInfo(2073, new Point3D(0, 0, 0)));
+            infos.Add(new RemodelingMultiInfo(2073, new Point3D(0, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 3986;
-            infos.Add(new LawnMultiInfo(2073, new Point3D(0, 0, 0)));
+            infos.Add(new RemodelingMultiInfo(2073, new Point3D(0, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 3987;
-            infos.Add(new LawnMultiInfo(2073, new Point3D(0, 0, 0)));
+            infos.Add(new RemodelingMultiInfo(2073, new Point3D(0, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 3988;
-            infos.Add(new LawnMultiInfo(2073, new Point3D(0, 0, 0)));
+            infos.Add(new RemodelingMultiInfo(2073, new Point3D(0, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 			#endregion
 
 
 
 			#region Wells
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 9358;
-			infos.Add(new LawnMultiInfo(9156, new Point3D(2, 1, 15)));
-			infos.Add(new LawnMultiInfo(3348, new Point3D(0, 1, 3)));
-			infos.Add(new LawnMultiInfo(9364, new Point3D(0, 0, 5)));
-			infos.Add(new LawnMultiInfo(6008, new Point3D(2, -1, 0)));
-			infos.Add(new LawnMultiInfo(3244, new Point3D(2, -1, 0)));
-			infos.Add(new LawnMultiInfo(9364, new Point3D(0, -1, 5)));
-			infos.Add(new LawnMultiInfo(9158, new Point3D(1, 1, 15)));
-			infos.Add(new LawnMultiInfo(3248, new Point3D(1, 1, 0)));
-			infos.Add(new LawnMultiInfo(9357, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(9364, new Point3D(1, 0, 5)));
-			infos.Add(new LawnMultiInfo(6039, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(9158, new Point3D(1, 0, 15)));
-			infos.Add(new LawnMultiInfo(9156, new Point3D(2, 0, 15)));
-			infos.Add(new LawnMultiInfo(6007, new Point3D(2, 0, 0)));
-			infos.Add(new LawnMultiInfo(4090, new Point3D(2, 0, 9)));
-			infos.Add(new LawnMultiInfo(7840, new Point3D(2, 0, 4)));
-			infos.Add(new LawnMultiInfo(3244, new Point3D(2, 0, 0)));
-			infos.Add(new LawnMultiInfo(3347, new Point3D(2, 0, 3)));
-			infos.Add(new LawnMultiInfo(7070, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(9359, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(9364, new Point3D(1, -1, 5)));
+			infos.Add(new RemodelingMultiInfo(9156, new Point3D(2, 1, 15)));
+			infos.Add(new RemodelingMultiInfo(3348, new Point3D(0, 1, 3)));
+			infos.Add(new RemodelingMultiInfo(9364, new Point3D(0, 0, 5)));
+			infos.Add(new RemodelingMultiInfo(6008, new Point3D(2, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(3244, new Point3D(2, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(9364, new Point3D(0, -1, 5)));
+			infos.Add(new RemodelingMultiInfo(9158, new Point3D(1, 1, 15)));
+			infos.Add(new RemodelingMultiInfo(3248, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(9357, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(9364, new Point3D(1, 0, 5)));
+			infos.Add(new RemodelingMultiInfo(6039, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(9158, new Point3D(1, 0, 15)));
+			infos.Add(new RemodelingMultiInfo(9156, new Point3D(2, 0, 15)));
+			infos.Add(new RemodelingMultiInfo(6007, new Point3D(2, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4090, new Point3D(2, 0, 9)));
+			infos.Add(new RemodelingMultiInfo(7840, new Point3D(2, 0, 4)));
+			infos.Add(new RemodelingMultiInfo(3244, new Point3D(2, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(3347, new Point3D(2, 0, 3)));
+			infos.Add(new RemodelingMultiInfo(7070, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(9359, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(9364, new Point3D(1, -1, 5)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 9343;
-			infos.Add(new LawnMultiInfo(10489, new Point3D(1, 1, 15)));
-			infos.Add(new LawnMultiInfo(4973, new Point3D(1, 1, 4)));
-			infos.Add(new LawnMultiInfo(3212, new Point3D(2, 0, 3)));
-			infos.Add(new LawnMultiInfo(10491, new Point3D(0, 1, 15)));
-			infos.Add(new LawnMultiInfo(4090, new Point3D(0, 1, 9)));
-			infos.Add(new LawnMultiInfo(7840, new Point3D(0, 1, 4)));
-			infos.Add(new LawnMultiInfo(3248, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(3250, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(9353, new Point3D(0, 0, 5)));
-			infos.Add(new LawnMultiInfo(6039, new Point3D(0, 0, 0)));
-			infos.Add(new LawnMultiInfo(10491, new Point3D(0, 0, 15)));
-			infos.Add(new LawnMultiInfo(9344, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(9353, new Point3D(-1, 0, 5)));
-			infos.Add(new LawnMultiInfo(3234, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(9353, new Point3D(-1, -1, 5)));
-			infos.Add(new LawnMultiInfo(9352, new Point3D(-1, -1, 0)));
-			infos.Add(new LawnMultiInfo(9345, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(9353, new Point3D(0, -1, 5)));
-			infos.Add(new LawnMultiInfo(3248, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(9327, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(10489, new Point3D(1, 0, 15)));
-			infos.Add(new LawnMultiInfo(4969, new Point3D(1, 0, 2)));
-			infos.Add(new LawnMultiInfo(4968, new Point3D(1, 0, 4)));
-			infos.Add(new LawnMultiInfo(3244, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(3251, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(10489, new Point3D(1, 1, 15)));
+			infos.Add(new RemodelingMultiInfo(4973, new Point3D(1, 1, 4)));
+			infos.Add(new RemodelingMultiInfo(3212, new Point3D(2, 0, 3)));
+			infos.Add(new RemodelingMultiInfo(10491, new Point3D(0, 1, 15)));
+			infos.Add(new RemodelingMultiInfo(4090, new Point3D(0, 1, 9)));
+			infos.Add(new RemodelingMultiInfo(7840, new Point3D(0, 1, 4)));
+			infos.Add(new RemodelingMultiInfo(3248, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(3250, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(9353, new Point3D(0, 0, 5)));
+			infos.Add(new RemodelingMultiInfo(6039, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(10491, new Point3D(0, 0, 15)));
+			infos.Add(new RemodelingMultiInfo(9344, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(9353, new Point3D(-1, 0, 5)));
+			infos.Add(new RemodelingMultiInfo(3234, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(9353, new Point3D(-1, -1, 5)));
+			infos.Add(new RemodelingMultiInfo(9352, new Point3D(-1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(9345, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(9353, new Point3D(0, -1, 5)));
+			infos.Add(new RemodelingMultiInfo(3248, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(9327, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(10489, new Point3D(1, 0, 15)));
+			infos.Add(new RemodelingMultiInfo(4969, new Point3D(1, 0, 2)));
+			infos.Add(new RemodelingMultiInfo(4968, new Point3D(1, 0, 4)));
+			infos.Add(new RemodelingMultiInfo(3244, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(3251, new Point3D(1, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 8636;
-			infos.Add(new LawnMultiInfo(6012, new Point3D(-1, 1, 1)));
-			infos.Add(new LawnMultiInfo(3248, new Point3D(-1, 1, 1)));
-			infos.Add(new LawnMultiInfo(272, new Point3D(-1, 0, 1)));
-			infos.Add(new LawnMultiInfo(269, new Point3D(-1, 0, 4)));
-			infos.Add(new LawnMultiInfo(3208, new Point3D(-1, 0, 1)));
-			infos.Add(new LawnMultiInfo(269, new Point3D(-1, -1, 4)));
-			infos.Add(new LawnMultiInfo(271, new Point3D(0, -1, 1)));
-			infos.Add(new LawnMultiInfo(269, new Point3D(0, -1, 4)));
-			infos.Add(new LawnMultiInfo(4090, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(3250, new Point3D(1, -1, 1)));
-			infos.Add(new LawnMultiInfo(3241, new Point3D(1, -1, 1)));
-			infos.Add(new LawnMultiInfo(10420, new Point3D(0, 1, 16)));
-			infos.Add(new LawnMultiInfo(3245, new Point3D(0, 1, 1)));
-			infos.Add(new LawnMultiInfo(10419, new Point3D(1, 1, 16)));
-			infos.Add(new LawnMultiInfo(4972, new Point3D(1, 1, 1)));
-			infos.Add(new LawnMultiInfo(3246, new Point3D(1, 1, 1)));
-			infos.Add(new LawnMultiInfo(10419, new Point3D(1, 0, 16)));
-			infos.Add(new LawnMultiInfo(4963, new Point3D(1, 0, 1)));
-			infos.Add(new LawnMultiInfo(4090, new Point3D(1, 0, 8)));
-			infos.Add(new LawnMultiInfo(7840, new Point3D(1, 0, 3)));
-			infos.Add(new LawnMultiInfo(6814, new Point3D(1, 0, 1)));
-			infos.Add(new LawnMultiInfo(270, new Point3D(0, 0, 1)));
-			infos.Add(new LawnMultiInfo(269, new Point3D(0, 0, 4)));
-			infos.Add(new LawnMultiInfo(6039, new Point3D(0, 0, 1)));
-			infos.Add(new LawnMultiInfo(10420, new Point3D(0, 0, 16)));
-			infos.Add(new LawnMultiInfo(3247, new Point3D(2, 0, 1)));
+			infos.Add(new RemodelingMultiInfo(6012, new Point3D(-1, 1, 1)));
+			infos.Add(new RemodelingMultiInfo(3248, new Point3D(-1, 1, 1)));
+			infos.Add(new RemodelingMultiInfo(272, new Point3D(-1, 0, 1)));
+			infos.Add(new RemodelingMultiInfo(269, new Point3D(-1, 0, 4)));
+			infos.Add(new RemodelingMultiInfo(3208, new Point3D(-1, 0, 1)));
+			infos.Add(new RemodelingMultiInfo(269, new Point3D(-1, -1, 4)));
+			infos.Add(new RemodelingMultiInfo(271, new Point3D(0, -1, 1)));
+			infos.Add(new RemodelingMultiInfo(269, new Point3D(0, -1, 4)));
+			infos.Add(new RemodelingMultiInfo(4090, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(3250, new Point3D(1, -1, 1)));
+			infos.Add(new RemodelingMultiInfo(3241, new Point3D(1, -1, 1)));
+			infos.Add(new RemodelingMultiInfo(10420, new Point3D(0, 1, 16)));
+			infos.Add(new RemodelingMultiInfo(3245, new Point3D(0, 1, 1)));
+			infos.Add(new RemodelingMultiInfo(10419, new Point3D(1, 1, 16)));
+			infos.Add(new RemodelingMultiInfo(4972, new Point3D(1, 1, 1)));
+			infos.Add(new RemodelingMultiInfo(3246, new Point3D(1, 1, 1)));
+			infos.Add(new RemodelingMultiInfo(10419, new Point3D(1, 0, 16)));
+			infos.Add(new RemodelingMultiInfo(4963, new Point3D(1, 0, 1)));
+			infos.Add(new RemodelingMultiInfo(4090, new Point3D(1, 0, 8)));
+			infos.Add(new RemodelingMultiInfo(7840, new Point3D(1, 0, 3)));
+			infos.Add(new RemodelingMultiInfo(6814, new Point3D(1, 0, 1)));
+			infos.Add(new RemodelingMultiInfo(270, new Point3D(0, 0, 1)));
+			infos.Add(new RemodelingMultiInfo(269, new Point3D(0, 0, 4)));
+			infos.Add(new RemodelingMultiInfo(6039, new Point3D(0, 0, 1)));
+			infos.Add(new RemodelingMultiInfo(10420, new Point3D(0, 0, 16)));
+			infos.Add(new RemodelingMultiInfo(3247, new Point3D(2, 0, 1)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 10555;
-			infos.Add(new LawnMultiInfo(10562, new Point3D(-1, -1, 5)));
-			infos.Add(new LawnMultiInfo(10558, new Point3D(0, -1, 0)));
-			infos.Add(new LawnMultiInfo(10562, new Point3D(0, -1, 5)));
-			infos.Add(new LawnMultiInfo(3232, new Point3D(-1, 1, 0)));
-			infos.Add(new LawnMultiInfo(10555, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(10562, new Point3D(-1, 0, 5)));
-			infos.Add(new LawnMultiInfo(3247, new Point3D(-1, 0, 0)));
-			infos.Add(new LawnMultiInfo(9181, new Point3D(1, 1, 15)));
-			infos.Add(new LawnMultiInfo(3245, new Point3D(1, 1, 0)));
-			infos.Add(new LawnMultiInfo(9181, new Point3D(1, 0, 15)));
-			infos.Add(new LawnMultiInfo(4973, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(4967, new Point3D(1, 0, 2)));
-			infos.Add(new LawnMultiInfo(6814, new Point3D(1, 0, 0)));
-			infos.Add(new LawnMultiInfo(3262, new Point3D(1, 0, 2)));
-			infos.Add(new LawnMultiInfo(4970, new Point3D(1, -1, 0)));
-			infos.Add(new LawnMultiInfo(10558, new Point3D(0, 0, 0)));
-			infos.Add(new LawnMultiInfo(10562, new Point3D(0, 0, 5)));
-			infos.Add(new LawnMultiInfo(6039, new Point3D(0, 0, 0)));
-			infos.Add(new LawnMultiInfo(9183, new Point3D(0, 0, 15)));
-			infos.Add(new LawnMultiInfo(9183, new Point3D(0, 1, 15)));
-			infos.Add(new LawnMultiInfo(4090, new Point3D(0, 1, 8)));
-			infos.Add(new LawnMultiInfo(7840, new Point3D(0, 1, 3)));
-			infos.Add(new LawnMultiInfo(3245, new Point3D(0, 1, 0)));
-			infos.Add(new LawnMultiInfo(3247, new Point3D(2, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(10562, new Point3D(-1, -1, 5)));
+			infos.Add(new RemodelingMultiInfo(10558, new Point3D(0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(10562, new Point3D(0, -1, 5)));
+			infos.Add(new RemodelingMultiInfo(3232, new Point3D(-1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(10555, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(10562, new Point3D(-1, 0, 5)));
+			infos.Add(new RemodelingMultiInfo(3247, new Point3D(-1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(9181, new Point3D(1, 1, 15)));
+			infos.Add(new RemodelingMultiInfo(3245, new Point3D(1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(9181, new Point3D(1, 0, 15)));
+			infos.Add(new RemodelingMultiInfo(4973, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4967, new Point3D(1, 0, 2)));
+			infos.Add(new RemodelingMultiInfo(6814, new Point3D(1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(3262, new Point3D(1, 0, 2)));
+			infos.Add(new RemodelingMultiInfo(4970, new Point3D(1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(10558, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(10562, new Point3D(0, 0, 5)));
+			infos.Add(new RemodelingMultiInfo(6039, new Point3D(0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(9183, new Point3D(0, 0, 15)));
+			infos.Add(new RemodelingMultiInfo(9183, new Point3D(0, 1, 15)));
+			infos.Add(new RemodelingMultiInfo(4090, new Point3D(0, 1, 8)));
+			infos.Add(new RemodelingMultiInfo(7840, new Point3D(0, 1, 3)));
+			infos.Add(new RemodelingMultiInfo(3245, new Point3D(0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(3247, new Point3D(2, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 65;
-			infos.Add(new LawnMultiInfo(3214, new Point3D( 1, 1, 0)));
-			infos.Add(new LawnMultiInfo(3252, new Point3D( 1, 1, 0)));
-			infos.Add(new LawnMultiInfo(6457, new Point3D( 1, 1, 20)));
-			infos.Add(new LawnMultiInfo(3245, new Point3D( 0, 1, 0)));
-			infos.Add(new LawnMultiInfo(4970, new Point3D( 0, 1, 0)));
-			infos.Add(new LawnMultiInfo(6459, new Point3D( 0, 1, 20)));
-			infos.Add(new LawnMultiInfo(3272, new Point3D( 1, -1, 0)));
-			infos.Add(new LawnMultiInfo(64, new Point3D( 0, -1, 5)));
-			infos.Add(new LawnMultiInfo(66, new Point3D( 0, -1, 0)));
-			infos.Add(new LawnMultiInfo(64, new Point3D( -1, -1, 6)));
-			infos.Add(new LawnMultiInfo(7840, new Point3D( 1, 0, 6)));
-			infos.Add(new LawnMultiInfo(4090, new Point3D( 1, 0, 10)));
-			infos.Add(new LawnMultiInfo(3247, new Point3D( 1, 0, 0)));
-			infos.Add(new LawnMultiInfo(4967, new Point3D( 1, 0, 0)));
-			infos.Add(new LawnMultiInfo(6457, new Point3D( 1, 0, 20)));
-			infos.Add(new LawnMultiInfo(3204, new Point3D( -1, 1, 0)));
-			infos.Add(new LawnMultiInfo(64, new Point3D( -1, 0, 5)));
-			infos.Add(new LawnMultiInfo(67, new Point3D( -1, 0, 0)));
-			infos.Add(new LawnMultiInfo(64, new Point3D( 0, 0, 5)));
-			infos.Add(new LawnMultiInfo(6459, new Point3D( 0, 0, 20)));
-			infos.Add(new LawnMultiInfo(6039, new Point3D( 0, 0, 1)));
-			infos.Add(new LawnMultiInfo(65, new Point3D( 0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(3214, new Point3D( 1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(3252, new Point3D( 1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(6457, new Point3D( 1, 1, 20)));
+			infos.Add(new RemodelingMultiInfo(3245, new Point3D( 0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(4970, new Point3D( 0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(6459, new Point3D( 0, 1, 20)));
+			infos.Add(new RemodelingMultiInfo(3272, new Point3D( 1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(64, new Point3D( 0, -1, 5)));
+			infos.Add(new RemodelingMultiInfo(66, new Point3D( 0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(64, new Point3D( -1, -1, 6)));
+			infos.Add(new RemodelingMultiInfo(7840, new Point3D( 1, 0, 6)));
+			infos.Add(new RemodelingMultiInfo(4090, new Point3D( 1, 0, 10)));
+			infos.Add(new RemodelingMultiInfo(3247, new Point3D( 1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(4967, new Point3D( 1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(6457, new Point3D( 1, 0, 20)));
+			infos.Add(new RemodelingMultiInfo(3204, new Point3D( -1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(64, new Point3D( -1, 0, 5)));
+			infos.Add(new RemodelingMultiInfo(67, new Point3D( -1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(64, new Point3D( 0, 0, 5)));
+			infos.Add(new RemodelingMultiInfo(6459, new Point3D( 0, 0, 20)));
+			infos.Add(new RemodelingMultiInfo(6039, new Point3D( 0, 0, 1)));
+			infos.Add(new RemodelingMultiInfo(65, new Point3D( 0, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 9;
-			infos.Add(new LawnMultiInfo(8564, new Point3D( 0, 1, 20)));
-			infos.Add(new LawnMultiInfo(7840, new Point3D( 0, 1, 8)));
-			infos.Add(new LawnMultiInfo(4090, new Point3D( 0, 1, 13)));
-			infos.Add(new LawnMultiInfo(3264, new Point3D( 0, 1, 0)));
-			infos.Add(new LawnMultiInfo(9, new Point3D( -1, -1, 0)));
-			infos.Add(new LawnMultiInfo(3264, new Point3D( 1, 1, 0)));
-			infos.Add(new LawnMultiInfo(3244, new Point3D( 1, 1, 0)));
-			infos.Add(new LawnMultiInfo(8561, new Point3D( 1, 1, 20)));
-			infos.Add(new LawnMultiInfo(9, new Point3D( 0, -1, 0)));
-			infos.Add(new LawnMultiInfo(22, new Point3D( 0, -1, 0)));
-			infos.Add(new LawnMultiInfo(3207, new Point3D( -1, 1, 0)));
-			infos.Add(new LawnMultiInfo(3223, new Point3D( -1, 1, 0)));
-			infos.Add(new LawnMultiInfo(3248, new Point3D( 1, 0, 8)));
-			infos.Add(new LawnMultiInfo(3246, new Point3D( 1, 0, 3)));
-			infos.Add(new LawnMultiInfo(4973, new Point3D( 1, 0, 6)));
-			infos.Add(new LawnMultiInfo(4963, new Point3D( 1, 0, 0)));
-			infos.Add(new LawnMultiInfo(8561, new Point3D( 1, 0, 20)));
-			infos.Add(new LawnMultiInfo(8564, new Point3D( 0, 0, 20)));
-			infos.Add(new LawnMultiInfo(6039, new Point3D( 0, 0, 1)));
-			infos.Add(new LawnMultiInfo(20, new Point3D( 0, 0, 0)));
-			infos.Add(new LawnMultiInfo(9, new Point3D( -1, 0, 0)));
-			infos.Add(new LawnMultiInfo(21, new Point3D( -1, 0, 0)));
-			infos.Add(new LawnMultiInfo(3203, new Point3D( -1, 0, 0)));
-			infos.Add(new LawnMultiInfo(3223, new Point3D( 1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(8564, new Point3D( 0, 1, 20)));
+			infos.Add(new RemodelingMultiInfo(7840, new Point3D( 0, 1, 8)));
+			infos.Add(new RemodelingMultiInfo(4090, new Point3D( 0, 1, 13)));
+			infos.Add(new RemodelingMultiInfo(3264, new Point3D( 0, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(9, new Point3D( -1, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(3264, new Point3D( 1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(3244, new Point3D( 1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(8561, new Point3D( 1, 1, 20)));
+			infos.Add(new RemodelingMultiInfo(9, new Point3D( 0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(22, new Point3D( 0, -1, 0)));
+			infos.Add(new RemodelingMultiInfo(3207, new Point3D( -1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(3223, new Point3D( -1, 1, 0)));
+			infos.Add(new RemodelingMultiInfo(3248, new Point3D( 1, 0, 8)));
+			infos.Add(new RemodelingMultiInfo(3246, new Point3D( 1, 0, 3)));
+			infos.Add(new RemodelingMultiInfo(4973, new Point3D( 1, 0, 6)));
+			infos.Add(new RemodelingMultiInfo(4963, new Point3D( 1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(8561, new Point3D( 1, 0, 20)));
+			infos.Add(new RemodelingMultiInfo(8564, new Point3D( 0, 0, 20)));
+			infos.Add(new RemodelingMultiInfo(6039, new Point3D( 0, 0, 1)));
+			infos.Add(new RemodelingMultiInfo(20, new Point3D( 0, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(9, new Point3D( -1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(21, new Point3D( -1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(3203, new Point3D( -1, 0, 0)));
+			infos.Add(new RemodelingMultiInfo(3223, new Point3D( 1, -1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 			#endregion
 
@@ -1621,21 +1621,21 @@ namespace Server.Remodeling
 
             #region Graves
             //Restless
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 13335;
-            infos.Add(new LawnMultiInfo(3809, new Point3D(0, -1, 0)));
+            infos.Add(new RemodelingMultiInfo(3809, new Point3D(0, -1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
             //NS
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 3807;
-            infos.Add(new LawnMultiInfo(3809, new Point3D(0, -1, 0)));
+            infos.Add(new RemodelingMultiInfo(3809, new Point3D(0, -1, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
             //EW
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 3808;
-            infos.Add(new LawnMultiInfo(3810, new Point3D(-1, 0, 0)));
+            infos.Add(new RemodelingMultiInfo(3810, new Point3D(-1, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
             #endregion
 
@@ -1643,54 +1643,54 @@ namespace Server.Remodeling
 
             #region Hammock
             //NS
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 4592;
-            infos.Add(new LawnMultiInfo(4593, new Point3D(2, 0, 0)));
+            infos.Add(new RemodelingMultiInfo(4593, new Point3D(2, 0, 0)));
             LawnMultiIDs.Add(locationID, infos);
 
             //EW
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 4595;
-            infos.Add(new LawnMultiInfo(4594, new Point3D(0, 2, 0)));
+            infos.Add(new RemodelingMultiInfo(4594, new Point3D(0, 2, 0)));
             LawnMultiIDs.Add(locationID, infos);
             #endregion
 
 
 
             #region Sparkles
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 0x373A;
-            infos.Add(new LawnMultiInfo(0x17F3, new Point3D(0, 0, 5)));
+            infos.Add(new RemodelingMultiInfo(0x17F3, new Point3D(0, 0, 5)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 0x3039;
-            infos.Add(new LawnMultiInfo(0x17F3, new Point3D(0, 0, 5)));
+            infos.Add(new RemodelingMultiInfo(0x17F3, new Point3D(0, 0, 5)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 0x374A;
-            infos.Add(new LawnMultiInfo(0x17F3, new Point3D(0, 0, 5)));
+            infos.Add(new RemodelingMultiInfo(0x17F3, new Point3D(0, 0, 5)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 0x375A;
-            infos.Add(new LawnMultiInfo(0x17F3, new Point3D(0, 0, 5)));
+            infos.Add(new RemodelingMultiInfo(0x17F3, new Point3D(0, 0, 5)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 0x376A;
-            infos.Add(new LawnMultiInfo(0x17F3, new Point3D(0, 0, 5)));
+            infos.Add(new RemodelingMultiInfo(0x17F3, new Point3D(0, 0, 5)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 0x5469;
-            infos.Add(new LawnMultiInfo(0x17F3, new Point3D(0, 0, 5)));
+            infos.Add(new RemodelingMultiInfo(0x17F3, new Point3D(0, 0, 5)));
             LawnMultiIDs.Add(locationID, infos);
 
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             locationID = 0x54E1;
-            infos.Add(new LawnMultiInfo(0x17F3, new Point3D(0, 0, 5)));
+            infos.Add(new RemodelingMultiInfo(0x17F3, new Point3D(0, 0, 5)));
             LawnMultiIDs.Add(locationID, infos);
             #endregion
 
@@ -1753,17 +1753,17 @@ namespace Server.Remodeling
             #endregion
         }
 
-        public static void AddTreeInfo(int locationID, int lowRange, int highRange, out List<LawnMultiInfo> infos)
+        public static void AddTreeInfo(int locationID, int lowRange, int highRange, out List<RemodelingMultiInfo> infos)
         {//Used while registering any trees that contain multiple itemIDs
-            infos = new List<LawnMultiInfo>();
+            infos = new List<RemodelingMultiInfo>();
             while (lowRange > 0)
             {
-                infos.Add(new LawnMultiInfo(locationID - lowRange, new Point3D(-lowRange, +lowRange, 0)));
+                infos.Add(new RemodelingMultiInfo(locationID - lowRange, new Point3D(-lowRange, +lowRange, 0)));
                 lowRange--;
             }
             while (highRange > 0)
             {
-                infos.Add(new LawnMultiInfo(locationID + highRange, new Point3D(+highRange, -highRange, 0)));
+                infos.Add(new RemodelingMultiInfo(locationID + highRange, new Point3D(+highRange, -highRange, 0)));
                 highRange--;
             }
         }

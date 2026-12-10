@@ -883,11 +883,9 @@ namespace Server
 
 						price = GetSellPrice( val, v_Guild );
 
-						if ( !MySettings.S_LawnsAllowed && itemType == typeof( LawnTools ) )
+						if ( !RemodelingTools.IsEnabled() && itemType == typeof( RemodelingTools ) )
 							qty = 0;
 						else if ( qty < 0 )
-							qty = 0;
-						else if ( !MySettings.S_ShantysAllowed && itemType == typeof( ShantyTools ) )
 							qty = 0;
 						else if ( !MySettings.S_Basements && itemType == typeof( BasementDoor ) )
 							qty = 0;
@@ -2826,7 +2824,7 @@ namespace Server
 			new ItemSalesInfo( typeof(	AniLargeVioletFlask	),	100	,	0	,	0	,	false	,	false	,	World.None	,	Category.None	,	Material.None	,	Market.Alchemy	),
 			new ItemSalesInfo( typeof(	apiLargeWaxPot	),	400	,	15	,	0	,	false	,	false	,	World.None	,	Category.None	,	Material.None	,	Market.Wax	),
 			new ItemSalesInfo( typeof(	BronzeShield	),	66	,	15	,	0	,	false	,	false	,	World.None	,	Category.Shield	,	Material.Metal	,	Market.Smith	),
-			new ItemSalesInfo( typeof(	LawnTools	),	500	,	5	,	0	,	false	,	false	,	World.None	,	Category.None	,	Material.None	,	Market.Home	),
+			new ItemSalesInfo( typeof(	RemodelingTools	),	500	,	5	,	0	,	false	,	false	,	World.None	,	Category.None	,	Material.None	,	Market.Home	),
 			new ItemSalesInfo( typeof(	Leafblade	),	21	,	15	,	0	,	false	,	false	,	World.None	,	Category.Weapon	,	Material.Metal	,	Market.Smith	),
 			new ItemSalesInfo( typeof(	LearnGraniteBook	),	5	,	15	,	0	,	false	,	false	,	World.None	,	Category.Book	,	Material.None	,	Market.Sage	),
 			new ItemSalesInfo( typeof(	LearnLeatherBook	),	5	,	15	,	0	,	false	,	false	,	World.None	,	Category.Book	,	Material.None	,	Market.Sage	),
@@ -3546,7 +3544,6 @@ namespace Server
 			new ItemSalesInfo( typeof(	MagicSextant	),	1000	,	5	,	0	,	false	,	false	,	World.Underworld	,	Category.None	,	Material.None	,	Market.Sailor	),
 			new ItemSalesInfo( typeof(	SextantParts	),	5	,	15	,	0	,	false	,	false	,	World.None	,	Category.None	,	Material.None	,	Market.Tinker	),
 			new ItemSalesInfo( typeof(	Shaft	),	3	,	60	,	0	,	false	,	false	,	World.None	,	Category.None	,	Material.None	,	Market.Bow	),
-			new ItemSalesInfo( typeof(	ShantyTools	),	400	,	5	,	0	,	false	,	false	,	World.None	,	Category.None	,	Material.None	,	Market.Home	),
 			new ItemSalesInfo( typeof(	SheafOfHay	),	2	,	15	,	0	,	false	,	false	,	World.None	,	Category.Resource	,	Material.None	,	Market.Mill	),
 			new ItemSalesInfo( typeof(	ShepherdsCrook	),	20	,	15	,	0	,	false	,	false	,	World.None	,	Category.Weapon	,	Material.Wood	,	Market.Stable	),
 			new ItemSalesInfo( typeof(	ShinobiCowl	),	10	,	15	,	0	,	false	,	false	,	World.Orient	,	Category.Armor	,	Material.Leather	,	Market.Monk	),

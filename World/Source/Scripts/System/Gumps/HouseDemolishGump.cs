@@ -122,8 +122,7 @@ namespace Server.Gumps
 								m_Mobile.SendMessage( "The deed has been returned to your bank box." );
 
 							m_House.RemoveKeys( m_Mobile );
-							LawnSystem.RemoveLawns( m_House, m_Mobile );
-							ShantySystem.RemoveShantys( m_House, m_Mobile );
+							RemodelingSystem.RemoveAll( m_House, m_Mobile );
 							m_House.Delete();
 						}
 						else

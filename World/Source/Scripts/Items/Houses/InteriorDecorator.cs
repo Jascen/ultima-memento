@@ -2173,42 +2173,32 @@ namespace Server.Items
 					from.SendMessage("You cannot move it west any further.");
 			}
 
+			/// <summary>
+			/// Whether the item is a remodeling decoration on the lawn of the house the player stands in.
+			/// </summary>
 			private static bool isLawn( Item item, Mobile from )
 			{
-				BaseHouse house = BaseHouse.FindHouseAt( from );
-
-				if ( item is LawnStair && ((LawnStair)item).House == house )
-					return true;
-
-				if ( item is LawnItem && ((LawnItem)item).House == house )
-					return true;
-
-				if ( item is LawnGate && ((LawnGate)item).House == house )
-					return true;
-
-                if ( item is LawnPiece && ((LawnPiece)item).ParentLawnItem != null && ((LawnItem)(((LawnPiece)item).ParentLawnItem)).House == house )
-					return true;
-
-				return false;
+				return isRemodeling( item, from ) && !Server.Remodeling.Remodeling.IsIndoors( item );
 			}
 
+			/// <summary>
+			/// Whether the item is a remodeling decoration inside the house the player stands in.
+			/// </summary>
 			private static bool isShanty( Item item, Mobile from )
+			{
+				return isRemodeling( item, from ) && Server.Remodeling.Remodeling.IsIndoors( item );
+			}
+
+			private static bool isRemodeling( Item item, Mobile from )
 			{
 				BaseHouse house = BaseHouse.FindHouseAt( from );
 
-				if ( item is ShantyStair && ((ShantyStair)item).House == house )
-					return true;
+				RemodelingPiece piece = item as RemodelingPiece;
+				if ( piece != null )
+					return piece.ParentItem != null && piece.ParentItem.House == house;
 
-				if ( item is ShantyItem && ((ShantyItem)item).House == house )
-					return true;
-
-				if ( item is ShantyDoor && ((ShantyDoor)item).House == house )
-					return true;
-
-                if ( item is ShantyPiece && ((ShantyPiece)item).ParentShantyItem != null && ((ShantyItem)(((ShantyPiece)item).ParentShantyItem)).House == house )
-					return true;
-
-				return false;
+				RemodelingDoor door = item as RemodelingDoor;
+				return door != null && door.House == house;
 			}
 
 			private static int GetFloorZ( Item item )

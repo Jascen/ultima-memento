@@ -4,11 +4,11 @@ using Server.Network;
 
 namespace Server.Remodeling
 {
-    public class ShantySecurityGump : Gump
+    public class RemodelingSecurityGump : Gump
     {
         BaseDoor m_Door;
         Mobile m_From;
-        public ShantySecurityGump(Mobile from, BaseDoor door): base(50, 50)
+        public RemodelingSecurityGump(Mobile from, BaseDoor door): base(50, 50)
         {
 			string color = "#7ebfe1";
             m_Door = door;

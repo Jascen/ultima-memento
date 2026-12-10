@@ -239,22 +239,17 @@ namespace Server.Items
 			return count;
 		}
 
-		public static bool isLawnVisitor( Mobile m )
+		/// <summary>
+		/// Whether the mobile is a visitor gathered round a remodeling fire or pentagram.
+		/// </summary>
+		public static bool isRemodelingVisitor( Mobile m )
 		{
+			if ( m.Karma == 1 )
+				return false;
+
 			foreach ( Item i in m.GetItemsInRange( 2 ) )
 			{
-				if ( i is LawnItem && m.Karma != 1 && ( i.Name == "huge fire" || i.Name == "burning pit" || i.Name == "summoning pentagram" ) )
-					return true;
-			}
-
-			return false;
-		}
-
-		public static bool isShantyVisitor( Mobile m )
-		{
-			foreach ( Item i in m.GetItemsInRange( 2 ) )
-			{
-				if ( i is ShantyItem && m.Karma != 1 && ( i.Name == "huge fire" || i.Name == "burning pit" || i.Name == "summoning pentagram" ) )
+				if ( RemodelingSystem.IsGatheringPlace( i ) )
 					return true;
 			}
 

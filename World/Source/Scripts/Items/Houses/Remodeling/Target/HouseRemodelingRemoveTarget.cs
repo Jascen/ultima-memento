@@ -18,18 +18,19 @@ namespace Server.Remodeling
 
 		protected override void OnTarget( Mobile from, object targeted )
 		{
-			LawnItem lawn = targeted as LawnItem;
-			ShantyItem shanty = targeted as ShantyItem;
-			BaseHouse house = lawn != null ? lawn.House : shanty != null ? shanty.House : null;
+			var piece = targeted as RemodelingPiece;
+			var item = piece != null ? piece.ParentItem : null;
+			var door = targeted as RemodelingDoor;
+			var house = item != null ? item.House : door != null ? door.House : null;
 
-			if ( lawn == null && shanty == null )
+			if ( item == null && door == null )
 				from.SendMessage( "You cannot refund that item." );
 			else if ( house != m_House )
 				from.SendMessage( "That item does not belong to this house." );
-			else if ( lawn != null )
-				lawn.Refund( from );
+			else if ( item != null )
+				item.Refund( from );
 			else
-				shanty.Refund( from );
+				door.Refund( from );
 
 			from.SendMessage( "Please target the item to remove." );
 			from.Target = new HouseRemodelingRemoveTarget( m_House );

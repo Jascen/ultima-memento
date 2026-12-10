@@ -2439,7 +2439,7 @@ namespace Server.Engines.Help
 					returnPage = PageActionType.Show_Preferences;
 					scrollbar = false;
 					title = "Remodeling Settings";
-					info = "Configure the Lawn Tools and Remodeling Tools: whether the item grid collapses after you select an item, whether the grid shows item names instead of images, and whether double clicking a lawn or remodeling decoration that belongs to a house you own or co-own immediately removes it and refunds its gold to your bank box. These settings can also be opened from the Settings button in the tools.";
+					info = "Configure the Remodeling Tools: whether the item grid collapses after you select an item, whether the grid shows item names instead of images, and whether double clicking a lawn or remodeling decoration that belongs to a house you own or co-own immediately removes it and refunds its gold to your bank box. These settings can also be opened from the Settings button in the tools.";
 					break;
 				}
 
