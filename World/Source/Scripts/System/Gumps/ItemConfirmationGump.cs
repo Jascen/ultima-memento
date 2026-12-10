@@ -29,14 +29,14 @@ namespace Server.Gumps
 		}
 
 		public ItemConfirmationGump(PlayerMobile player, Item item, bool showProperties, string title, string message, Action onConfirmed = null, Action onDeclined = null)
-			: this(player, item, showProperties, title, message, onConfirmed, onDeclined,
+			: this(player, item, item.ItemID, showProperties, title, message, onConfirmed, onDeclined,
 				DEFAULT_GUMP_WIDTH,
 				ShowsItemImage(player, showProperties) ? ITEM_SLOT_HEIGHT_IMAGE : ITEM_SLOT_HEIGHT_PROPERTIES,
 				DEFAULT_MESSAGE_HEIGHT)
 		{
 		}
 
-		private ItemConfirmationGump(PlayerMobile player, Item item, bool showProperties, string title, string message, Action onConfirmed, Action onDeclined, int gumpWidth, int itemSlotHeight, int messageHeight) : base(25, 25)
+		private ItemConfirmationGump(PlayerMobile player, Item item, int displayID, bool showProperties, string title, string message, Action onConfirmed, Action onDeclined, int gumpWidth, int itemSlotHeight, int messageHeight) : base(25, 25)
 		{
 			player.CloseGump(typeof(ItemConfirmationGump));
 
@@ -65,8 +65,8 @@ namespace Server.Gumps
 
 			if (ShowsItemImage(player, showProperties))
 			{
-				GumpUtilities.AddItemBackground(this, item.ItemID, PADDING, itemY, bodyWidth, itemSlotHeight, 2620, ITEM_BACKGROUND_PADDING);
-				GumpUtilities.AddCenteredItemToGump(this, item.ItemID, PADDING, itemY, bodyWidth, itemSlotHeight, item.Hue);
+				GumpUtilities.AddItemBackground(this, displayID, PADDING, itemY, bodyWidth, itemSlotHeight, 2620, ITEM_BACKGROUND_PADDING);
+				GumpUtilities.AddCenteredItemToGump(this, displayID, PADDING, itemY, bodyWidth, itemSlotHeight, item.Hue);
 
 				if (showProperties)
 				{
@@ -96,6 +96,15 @@ namespace Server.Gumps
 		/// </summary>
 		public static ItemConfirmationGump Create(PlayerMobile player, Item item, bool showProperties, string title, string message, Action onConfirmed = null, Action onDeclined = null)
 		{
+			return Create(player, item, item.ItemID, showProperties, title, message, onConfirmed, onDeclined);
+		}
+
+		/// <summary>
+		/// As Create, but showing displayID instead of the item's own graphic, e.g. a later frame of an animated item
+		/// whose first frame is empty.
+		/// </summary>
+		public static ItemConfirmationGump Create(PlayerMobile player, Item item, int displayID, bool showProperties, string title, string message, Action onConfirmed = null, Action onDeclined = null)
+		{
 			int gumpWidth = DEFAULT_GUMP_WIDTH;
 			int itemSlotHeight = ITEM_SLOT_HEIGHT_PROPERTIES;
 
@@ -103,9 +112,9 @@ namespace Server.Gumps
 			{
 				itemSlotHeight = ITEM_SLOT_HEIGHT_IMAGE;
 
-				if (item.ItemID < ItemBounds.Table.Length)
+				if (0 <= displayID && displayID < ItemBounds.Table.Length)
 				{
-					Rectangle2D bounds = ItemBounds.Table[item.ItemID];
+					Rectangle2D bounds = ItemBounds.Table[displayID];
 					itemSlotHeight = Math.Max(itemSlotHeight, bounds.Height + (ITEM_BACKGROUND_PADDING * 2));
 					gumpWidth = Math.Max(gumpWidth, bounds.Width + (ITEM_BACKGROUND_PADDING * 2) + (PADDING * 2));
 				}
@@ -113,7 +122,7 @@ namespace Server.Gumps
 
 			int messageHeight = EstimateMessageHeight(message, gumpWidth - (PADDING * 2));
 
-			return new ItemConfirmationGump(player, item, showProperties, title, message, onConfirmed, onDeclined, gumpWidth, itemSlotHeight, messageHeight);
+			return new ItemConfirmationGump(player, item, displayID, showProperties, title, message, onConfirmed, onDeclined, gumpWidth, itemSlotHeight, messageHeight);
 		}
 
 		private static bool ShowsItemImage(PlayerMobile player, bool showProperties)
