@@ -793,14 +793,14 @@ namespace Server
 				if (creator is PlayerMobile)
 				{
 					var player = (PlayerMobile)creator;
-					var tasting = (int)player.Skills[SkillName.Tasting].Value;
-					if (30 <= tasting && Utility.RandomMinMax(0, 125) < tasting)
+					var cooking = (int)player.Skills[SkillName.Cooking].Value;
+					if (30 <= cooking && Utility.RandomMinMax(0, 125) < cooking)
 					{
 						// Chance to increase potion tier
 						if ( type == typeof( LesserHealPotion ) )
-							type = Utility.RandomMinMax(0, 60) < tasting ? typeof( HealPotion ) : type;
+							type = Utility.RandomMinMax(0, 60) < cooking ? typeof( HealPotion ) : type;
 						else if ( type == typeof( HealPotion ) )
-							type = Utility.RandomMinMax(60, 125) < tasting ? typeof( GreaterHealPotion ) : type;
+							type = Utility.RandomMinMax(60, 125) < cooking ? typeof( GreaterHealPotion ) : type;
 					}
 				}
 

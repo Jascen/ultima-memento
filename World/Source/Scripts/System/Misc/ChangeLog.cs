@@ -1396,6 +1396,7 @@ namespace Server.Misc
 					builder.Append("- Misc - Disguise kits now correctly refresh on re-use<br>");
 					builder.Append("- Misc - Players can no longer place remodeling items in another player's house<br>");
 					builder.Append("- Npc - Assassin guildmaster can now be Hired by non-guildmembers<br>");
+					builder.Append("- Skill - Cooking (was Tasting) now increases the chance of higher tier potion drops<br>");
 					builder.Append("- Spell - Fix excessive item iteration with Enchant after player logouts<br>");
 					builder.Append("- Spell - Protection and Elemental Protection no longer stack<br>");
 					builder.Append("- Spell - Elemental Protection now reduces Faster Casting cap<br>");
