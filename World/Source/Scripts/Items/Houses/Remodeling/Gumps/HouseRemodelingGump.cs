@@ -259,16 +259,9 @@ namespace Server.Remodeling
 			var textOffset = (MASTER_CARD_HEIGHT - 18) / 2;
 			var radio = selected ? RADIO_ON : RADIO_OFF;
 
-			if (selected)
-			{
-				AddBackground(x, y, width, MASTER_CARD_HEIGHT, CARD_BACKGROUND);
-				AddImage(x + 6, y + textOffset + 3, radio);
-			}
-			else
-			{
-				GumpUtilities.AddClickableCard(this, x, y, width, MASTER_CARD_HEIGHT, CARD_BACKGROUND, button);
-				AddButton(x + 6, y + textOffset + 3, radio, radio, button, GumpButtonType.Reply, 0);
-			}
+			GumpUtilities.AddClickableCard(this, x, y, width, MASTER_CARD_HEIGHT, CARD_BACKGROUND, button, selected);
+			if (selected) AddImage(x + 6, y + textOffset + 3, radio);
+			else AddButton(x + 6, y + textOffset + 3, radio, radio, button, GumpButtonType.Reply, 0);
 
 			AddText(x + 22, y + textOffset, width - 24, name, selected ? SELECTED_COLOR : TEXT_COLOR);
 		}

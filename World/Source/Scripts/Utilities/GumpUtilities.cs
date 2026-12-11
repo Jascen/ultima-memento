@@ -9,6 +9,9 @@ namespace Server.Utilities
 		/// Tiles buttons over an area so clicking anywhere in it replies with buttonId. Add the card's
 		/// background after this so it hides them.
 		/// </summary>
+		/// <remarks>
+		/// This function is now deprecated.
+		/// </remarks
 		public static void AddCardHitArea(Gump gump, int x, int y, int width, int height, int buttonId)
 		{
 			const int TILE_GRAPHIC = 2151;
@@ -29,10 +32,11 @@ namespace Server.Utilities
 		/// <summary>
 		/// A background that replies with buttonId when clicked anywhere on it.
 		/// </summary>
-		public static void AddClickableCard(Gump gump, int x, int y, int width, int height, int background, int buttonId)
+		public static void AddClickableCard(Gump gump, int x, int y, int width, int height, int background, int buttonId, bool skipClickHandler = false)
 		{
-			AddCardHitArea(gump, x, y, width, height, buttonId);
 			gump.AddBackground(x, y, width, height, background);
+			if (!skipClickHandler)
+				gump.AddOnClick(buttonId, GumpButtonType.Reply, 0);
 		}
 
 		public static void AddItemBackground(Gump gump, int itemId, int x, int y, int slotWidth, int slotHeight, int background, int padding = 20)
