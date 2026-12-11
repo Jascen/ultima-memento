@@ -218,7 +218,7 @@ namespace Server.Items
 
 						int previewItemID = tempItem.ItemID;
 
-						var gump = new ItemConfirmationGump((PlayerMobile)from, tempItem,
+						var gump = new ItemConfirmationGump((PlayerMobile)from, tempItem, true,
 						"Is this the item you would like to choose?",
 						() => {
 							if ( m_Book.Deleted || !m_Book.IsChildOf( from.Backpack ) || !( m_Book.m_AnyoneCanUse || m_Book.m_Owner == from ) )
