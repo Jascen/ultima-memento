@@ -1052,8 +1052,8 @@ namespace Server.Mobiles
 			m.AddToBackpack( chest );
 			m.SendMessage( "A relic chest has been placed in your pack. Open it to choose your reward." );
 			m.PlaySound( 0x3D );
-			m.CloseGump( typeof( ManualOfItems.RelicBoxGump ) );
-			m.SendGump( new ManualOfItems.RelicBoxGump( m, chest, 999999 ) );
+			m.CloseGump( typeof( RelicBoxGump ) );
+			m.SendGump( new RelicBoxGump( m, chest ) );
 		}
 
 		private ManualOfItems CreateRewardChest( Mobile owner )

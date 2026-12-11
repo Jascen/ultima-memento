@@ -1330,6 +1330,7 @@ namespace Server.Misc
 					builder.Append("- Gump - Shinobi spellbars are now accessible via [toolbars<br>");
 					builder.Append("- Gump - Jester spellbars are now accessible via [toolbars<br>");
 					builder.Append("- Gump - Add ability to preview items from magic relic chest<br>");
+					builder.Append("- Gump - Relic selection gump has been reimagined<br>");
 					builder.Append("- Housekeeping - Refactor all custom spell systems<br>");
 					builder.Append("- Housekeeping - Refactor magic relic chests<br>");
 					builder.Append("- Item - Research bag now warns before destroying spellbooks<br>");
