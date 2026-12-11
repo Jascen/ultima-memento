@@ -1363,6 +1363,7 @@ namespace Server.Misc
 					builder.Append("- Npc - Guildmasters now confirm before accepting player resignation<br>");
 					builder.Append("- Pets - Reanimations now lose health over time<br>");
 					builder.Append("- Pets - Friends may now access pack animal backpacks<br>");
+					builder.Append("- Quest - Tribute quest givers award magic relic containers instead of gumps<br>");
 					builder.Append("- Skill - Opening chests and doors now requires Stealth instead of Hiding<br>");
 					builder.Append("- Skill - Lockpicking changes<br>");
 					builder.Append("        - Lockpicks can now award additional gold<br>");
