@@ -302,6 +302,33 @@ namespace Server.Items
 			return AOS.Scale( v, 100 + EnhancePotions( m ) );
 		}
 
+		private const int FieldSurfaceSearchRange = 10;
+
+		/// <summary>
+		/// Finds the surface a field tile should sit on at (x, y), searching from above
+		/// the centre's Z downward so slopes in either direction are handled.
+		/// </summary>
+		public static bool TryGetFieldLocation( Map map, int x, int y, int centerZ, int height, out Point3D location )
+		{
+			location = Point3D.Zero;
+
+			if ( map == null )
+				return false;
+
+			for ( int z = centerZ + FieldSurfaceSearchRange; z >= centerZ - FieldSurfaceSearchRange; z-- )
+			{
+				Point3D p = new Point3D( x, y, z );
+
+				if ( map.CanFit( p, height, true, false ) )
+				{
+					location = p;
+					return true;
+				}
+			}
+
+			return false;
+		}
+
 		public override bool StackWith( Mobile from, Item dropped, bool playSound )
 		{
 			if( dropped is BasePotion && ((BasePotion)dropped).m_PotionEffect == m_PotionEffect )

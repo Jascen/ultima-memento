@@ -87,6 +87,11 @@ namespace Server.Items
 
 		public virtual void Explode( Mobile from, Point3D loc, Map map, bool consume )
 		{
+			Explode( from, loc, map, consume, 1 );
+		}
+
+		public void Explode( Mobile from, Point3D loc, Map map, bool consume, int radius )
+		{
 			if ( Deleted || map == null )
 				return;
 
@@ -105,13 +110,13 @@ namespace Server.Items
 			// Effects
 			Effects.PlaySound( loc, map, 0x20C );
 
-			for ( int i = -2; i <= 2; i ++ )
+			for ( int i = -radius; i <= radius; i ++ )
 			{
-				for ( int j = -2; j <= 2; j ++ )
+				for ( int j = -radius; j <= radius; j ++ )
 				{
-					Point3D p = new Point3D( loc.X + i, loc.Y + j, loc.Z );
+					Point3D p;
 
-					if ( map.CanFit( p, 12, true, false ) && ( !consume || from == null || from.InLOS( p ) ) )
+					if ( TryGetFieldLocation( map, loc.X + i, loc.Y + j, loc.Z, 12, out p ) )
 						new InternalItem( from, p, map, MinDamage, MaxDamage );
 				}
 			}

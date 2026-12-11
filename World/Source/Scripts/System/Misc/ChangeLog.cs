@@ -1342,6 +1342,10 @@ namespace Server.Misc
 					builder.Append("- Item - Shield relics now always provide a Parry bonus<br>");
 					builder.Append("- Item - Some relics no longer get default Alchemy bonus<br>");
 					builder.Append("- Item - Iolo's relic weapons now grant Marksmanship<br>");
+					builder.Append("- Item - Conflag/Frostbite potion changes<br>");
+					builder.Append("       - Radius reduced to 3x3, down from 5x5<br>");
+					builder.Append("       - Works on uneven terrain<br>");
+					builder.Append("       - Only requires line of sight for target tile<br>");
 					builder.Append("- Misc - Added discord announcement for stolen items<br>");
 					builder.Append("- Misc - Lawn Tools and Remodeling Tools can now deduct from Checks<br>");
 					builder.Append("- Misc - Lawn Tools and Remodeling Tools now confirm before removing all decorations<br>");
