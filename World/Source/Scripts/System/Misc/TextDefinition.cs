@@ -124,7 +124,7 @@ namespace Server
 
 		public static string GetColorizedText(string text, int color)
 		{
-			return string.Format("<BASEFONT COLOR=#{0:X6}>{1}</BASEFONT>", color, text);
+			return Server.Utilities.GumpUtilities.GetColorizedText(text, color);
 		}
 
 		public static void SendMessageTo( Mobile m, TextDefinition def )
