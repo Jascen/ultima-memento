@@ -1388,6 +1388,7 @@ namespace Server.Misc
 					builder.Append("- Item - Amber is now considered a gemstone<br>");
 					builder.Append("- Item - Runics are no longer moddable<br>");
 					builder.Append("- Item - Fountain of Life no longer wastes charges on already-enhanced bandages<br>");
+					builder.Append("- Item - Leather and studded bustiers are no longer labeled 'Arms'<br>");
 					builder.Append("- Misc - Fix issue where rare mobs could be teleported to Lodoria instead of a dungeon<br>");
 					builder.Append("- Misc - Fix crash from Lawn Tools and Remodeling Tools placement<br>");
 					builder.Append("- Misc - Lawn Tools and Remodeling Tools no longer require line of sight to remove decorations<br>");

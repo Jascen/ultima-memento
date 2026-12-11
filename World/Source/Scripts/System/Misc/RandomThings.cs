@@ -768,7 +768,7 @@ namespace Server.Misc
 				case 25: item = "Heavy Plate Jingasa"; break;
 				case 26: item = "Helmet"; break;
 				case 27: item = "Leather Arms"; break;
-				case 28: item = "Leather Bustier Arms"; break;
+				case 28: item = "Leather Bustier"; break;
 				case 29: item = "Leather Cap"; break;
 				case 30: item = "Leather Chest"; break;
 				case 31: item = "Leather Do"; break;
@@ -823,7 +823,7 @@ namespace Server.Misc
 				case 80: item = "Standard Plate Kabuto"; break;
 				case 81: item = "Steel Shield"; break;
 				case 82: item = "Studded Arms"; break;
-				case 83: item = "Studded Bustier Arms"; break;
+				case 83: item = "Studded Bustier"; break;
 				case 84: item = "Studded Chest"; break;
 				case 85: item = "Studded Do"; break;
 				case 86: item = "Studded Gloves"; break;

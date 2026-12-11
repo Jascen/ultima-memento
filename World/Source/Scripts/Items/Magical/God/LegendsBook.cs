@@ -241,7 +241,7 @@ namespace Server.Items
 			if ( artifact == arty) { name = typeof(LevelJeweledShield).Name; item="Jeweled Shield"; } arty++;
 			if ( artifact == arty) { name = typeof(LevelBronzeShield).Name; item="Large Shield"; } arty++;
 			if ( artifact == arty) { name = typeof(LevelLeatherArms).Name; item="Leather Arms"; } arty++;
-			if ( artifact == arty) { name = typeof(LevelLeatherBustierArms).Name; item="Leather Bustier Arms"; } arty++;
+			if ( artifact == arty) { name = typeof(LevelLeatherBustierArms).Name; item="Leather Bustier"; } arty++;
 			if ( artifact == arty) { name = typeof(LevelLeatherCap).Name; item="Leather Cap"; } arty++;
 			if ( artifact == arty) { name = typeof(LevelLeatherChest).Name; item="Leather Chest"; } arty++;
 			if ( artifact == arty) { name = typeof(LevelLeatherCloak).Name; item="Leather Cloak"; } arty++;
@@ -309,7 +309,7 @@ namespace Server.Items
 			if ( artifact == arty) { name = typeof(LevelSmallPlateJingasa).Name; item="Small Plate Jingasa"; } arty++;
 			if ( artifact == arty) { name = typeof(LevelStandardPlateKabuto).Name; item="Standard Plate Kabuto"; } arty++;
 			if ( artifact == arty) { name = typeof(LevelStuddedArms).Name; item="Studded Arms"; } arty++;
-			if ( artifact == arty) { name = typeof(LevelStuddedBustierArms).Name; item="Studded Bustier Arms"; } arty++;
+			if ( artifact == arty) { name = typeof(LevelStuddedBustierArms).Name; item="Studded Bustier"; } arty++;
 			if ( artifact == arty) { name = typeof(LevelStuddedChest).Name; item="Studded Chest"; } arty++;
 			if ( artifact == arty) { name = typeof(LevelStuddedDo).Name; item="Studded Do"; } arty++;
 			if ( artifact == arty) { name = typeof(LevelStuddedGloves).Name; item="Studded Gloves"; } arty++;
