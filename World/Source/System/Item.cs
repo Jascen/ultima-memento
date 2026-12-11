@@ -754,6 +754,15 @@ namespace Server
 		[CommandProperty(AccessLevel.Owner)]
 		public Catalogs Catalog { get { return m_Catalog; } set { m_Catalog = value; InvalidateProperties(); } }
 
+		public int m_OriginalItemID;
+		/// <summary>
+		/// The graphic the item had before a transmogrification kit changed it, or 0 when it has not been changed.
+		/// </summary>
+		[CommandProperty(AccessLevel.GameMaster)]
+		public int OriginalItemID { get { return m_OriginalItemID; } set { m_OriginalItemID = value; InvalidateProperties(); } }
+
+		public bool IsTransmogrified { get { return m_OriginalItemID > 0; } }
+
 		public int m_GraphicID;
 		[CommandProperty(AccessLevel.Owner)]
 		public int GraphicID { get { return m_GraphicID; } set { m_GraphicID = value; InvalidateProperties(); } }
@@ -1548,6 +1557,9 @@ namespace Server
 					list.Add( "<BASEFONT COLOR=#C6D11C>Decorative Artefact</BASEFONT>" );
 					break;
 			}
+
+			if ( IsTransmogrified )
+				list.Add( "<BASEFONT COLOR=#C6D11C>Transmogrified</BASEFONT>" );
 
 			if ( m_Enchanted != MagicSpell.None )
 			{
@@ -2665,8 +2677,9 @@ namespace Server
 
 		public virtual void Serialize( GenericWriter writer )
 		{
-			writer.Write( 14 ); // version
+			writer.Write( 15 ); // version
 
+			writer.Write( OriginalItemID );
 			writer.Write( Purchased );
 			writer.Write( EnchantMod );
 			writer.Write( ColorHue1 );
@@ -3035,6 +3048,11 @@ namespace Server
 
 			switch ( version )
 			{
+				case 15:
+					{
+						m_OriginalItemID = reader.ReadInt();
+						goto case 14;
+					}
 				case 14:
 					{
 						m_Purchased = reader.ReadBool();
