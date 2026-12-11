@@ -499,6 +499,16 @@ namespace Server
 	#endregion
 
 	/// <summary>
+	/// How much of a mobile's hair its clothing hides (see Mobile.GetHairCover).
+	/// </summary>
+	public enum HairCover
+	{
+		None,
+		Hair,
+		HairAndBeard
+	}
+
+	/// <summary>
 	/// Base class representing players, npcs, and creatures.
 	/// </summary>
 	public class Mobile : IEntity, IHued, IComparable<Mobile>, ISerializable, ISpawnable
@@ -6350,6 +6360,11 @@ namespace Server
 			if ( item != null && Item.isModded(item) ){ Item.undoMod( item ); }
 		}
 
+		/// <summary>
+		/// Added to a hair or beard graphic to hide it while keeping it, e.g. under a hat (see HideHair and ShowHair).
+		/// </summary>
+		public const int HIDDEN_HAIR_OFFSET = 80000;
+
 		public void HideHair( bool beardToo )
 		{
 			RecordsHair( false );
@@ -6372,22 +6387,22 @@ namespace Server
 		public void ShowHair()
 		{
 			RecordsHair( false );
-			if ( HairItemID >= 80000 ){ HairItemID = RecordHair - 80000; }
-			if ( FacialHairItemID >= 80000 ){ FacialHairItemID = RecordBeard - 80000; }
+			if ( HairItemID >= HIDDEN_HAIR_OFFSET ){ HairItemID = RecordHair - HIDDEN_HAIR_OFFSET; }
+			if ( FacialHairItemID >= HIDDEN_HAIR_OFFSET ){ FacialHairItemID = RecordBeard - HIDDEN_HAIR_OFFSET; }
 		}
 
 		public void RecordsHair( bool again )
 		{
 			if ( again )
 			{
-				if ( HairItemID < 80000 ){ RecordHair = HairItemID + 80000; }
-				if ( FacialHairItemID < 80000 ){ RecordBeard = FacialHairItemID + 80000; }
+				if ( HairItemID < HIDDEN_HAIR_OFFSET ){ RecordHair = HairItemID + HIDDEN_HAIR_OFFSET; }
+				if ( FacialHairItemID < HIDDEN_HAIR_OFFSET ){ RecordBeard = FacialHairItemID + HIDDEN_HAIR_OFFSET; }
 				ProcessHair();
 			}
 			else
 			{
-				if ( HairItemID > 0 && HairItemID < 80000 && RecordHair < 80000 ){ RecordHair = HairItemID + 80000; }
-				if ( FacialHairItemID > 0 && FacialHairItemID < 80000 && RecordBeard < 80000 ){ RecordBeard = FacialHairItemID + 80000; }
+				if ( HairItemID > 0 && HairItemID < HIDDEN_HAIR_OFFSET && RecordHair < HIDDEN_HAIR_OFFSET ){ RecordHair = HairItemID + HIDDEN_HAIR_OFFSET; }
+				if ( FacialHairItemID > 0 && FacialHairItemID < HIDDEN_HAIR_OFFSET && RecordBeard < HIDDEN_HAIR_OFFSET ){ RecordBeard = FacialHairItemID + HIDDEN_HAIR_OFFSET; }
 			}
 		}
 
@@ -6515,30 +6530,59 @@ namespace Server
 		{
 			ShowHair();
 
-			if ( Utility.ClothingMod() )
-			{
-				if ( FindItemOnLayer( Layer.Special ) != null && Item.isRaceCostume(FindItemOnLayer( Layer.Special )) )
-				{
-					HideHair( true );
-				}
-				else if ( FindItemOnLayer( Layer.Helm ) != null && Item.isPartialHat(FindItemOnLayer( Layer.Helm )) )
-				{
-					HideHair( false );
-				}
-				else if ( FindItemOnLayer( Layer.Helm ) != null && Item.isFullHat(FindItemOnLayer( Layer.Helm )) )
-				{
-					HideHair( true );
-				}
+			HairCover cover = GetHairCover( GetItemIDOnLayer( Layer.Helm ), GetItemIDOnLayer( Layer.OuterTorso ), GetItemIDOnLayer( Layer.Special ) );
+			if ( cover != HairCover.None )
+				HideHair( cover == HairCover.HairAndBeard );
+		}
 
-				if ( FindItemOnLayer( Layer.OuterTorso ) != null && Item.isHoodedRobe(FindItemOnLayer( Layer.OuterTorso )) )
-				{
-					HideHair( false );
-				}
-				else if ( FindItemOnLayer( Layer.OuterTorso ) != null && Item.isShroud(FindItemOnLayer( Layer.OuterTorso )) )
-				{
-					HideHair( true );
-				}
-			}
+		private int GetItemIDOnLayer( Layer layer )
+		{
+			Item item = FindItemOnLayer( layer );
+			return item != null ? item.ItemID : 0;
+		}
+
+		/// <summary>
+		/// How much hair the graphics worn on the helm, outer torso and special layers cover (0 for nothing worn).
+		/// A race costume, full hat or shroud covers hair and beard; a partial hat or hooded robe covers hair.
+		/// Nothing is covered when the clothing mod is off.
+		/// </summary>
+		public static HairCover GetHairCover( int helmId, int outerTorsoId, int specialId )
+		{
+			if ( !Utility.ClothingMod() )
+				return HairCover.None;
+
+			bool hair = false;
+			bool beard = false;
+
+			if ( specialId > 0 && Item.isRaceCostume( specialId ) )
+				hair = beard = true;
+			else if ( helmId > 0 && Item.isPartialHat( helmId ) )
+				hair = true;
+			else if ( helmId > 0 && Item.isFullHat( helmId ) )
+				hair = beard = true;
+
+			if ( outerTorsoId > 0 && Item.isHoodedRobe( outerTorsoId ) )
+				hair = true;
+			else if ( outerTorsoId > 0 && Item.isShroud( outerTorsoId ) )
+				hair = beard = true;
+
+			return beard ? HairCover.HairAndBeard : hair ? HairCover.Hair : HairCover.None;
+		}
+
+		/// <summary>
+		/// The hair graphic, even while hidden by a hat or robe (see HideHair, which adds HIDDEN_HAIR_OFFSET to hide it).
+		/// </summary>
+		public int RealHairItemID
+		{
+			get { return HairItemID >= HIDDEN_HAIR_OFFSET ? HairItemID - HIDDEN_HAIR_OFFSET : HairItemID; }
+		}
+
+		/// <summary>
+		/// The beard graphic, even while hidden by a hat or robe (see HideHair).
+		/// </summary>
+		public int RealFacialHairItemID
+		{
+			get { return FacialHairItemID >= HIDDEN_HAIR_OFFSET ? FacialHairItemID - HIDDEN_HAIR_OFFSET : FacialHairItemID; }
 		}
 
 		public static int AnimateMod( int action, int body, int raceID )

@@ -4861,17 +4861,22 @@ namespace Server
 
 		public static bool isShroud( Item item )
 		{
+			return isShroud( item.ItemID );
+		}
+
+		public static bool isShroud( int itemId )
+		{
 			if ( 
-			item.ItemID == 0x2683 || 
-			item.ItemID == 0x2684 || 
-			item.ItemID == 0x2685 || 
-			item.ItemID == 0x2686 || 
-			item.ItemID == 0x2687 || 
-			item.ItemID == 0x204E || 
-			item.ItemID == 0x25EE || 
-			item.ItemID == 0x25EF || 
-			item.ItemID == 0x25F0 || 
-			item.ItemID == 0x25F1 )
+			itemId == 0x2683 || 
+			itemId == 0x2684 || 
+			itemId == 0x2685 || 
+			itemId == 0x2686 || 
+			itemId == 0x2687 || 
+			itemId == 0x204E || 
+			itemId == 0x25EE || 
+			itemId == 0x25EF || 
+			itemId == 0x25F0 || 
+			itemId == 0x25F1 )
 				return true;
 
 			return false;
@@ -4913,145 +4918,150 @@ namespace Server
 
 		public static bool isRaceCostume( Item item )
 		{
+			return isRaceCostume( item.ItemID );
+		}
+
+		public static bool isRaceCostume( int itemId )
+		{
 			if ( 
-			item.ItemID == 0x4047 || 
-			item.ItemID == 0x4048 || 
-			item.ItemID == 0x4049 || 
-			item.ItemID == 0x404A || 
-			item.ItemID == 0x404B || 
-			item.ItemID == 0x404C || 
-			item.ItemID == 0x404D || 
-			item.ItemID == 0x404E || 
-			item.ItemID == 0x404F || 
-			item.ItemID == 0x4050 || 
-			item.ItemID == 0x4051 || 
-			item.ItemID == 0x4052 || 
-			item.ItemID == 0x4053 || 
-			item.ItemID == 0x4054 || 
-			item.ItemID == 0x4055 || 
-			item.ItemID == 0x4056 || 
-			item.ItemID == 0x4057 || 
-			item.ItemID == 0x4058 || 
-			item.ItemID == 0x4059 || 
-			item.ItemID == 0x405A || 
-			item.ItemID == 0x405B || 
-			item.ItemID == 0x405C || 
-			item.ItemID == 0x405D || 
-			item.ItemID == 0x405E || 
-			item.ItemID == 0x405F || 
-			item.ItemID == 0x4060 || 
-			item.ItemID == 0x4061 || 
-			item.ItemID == 0x4062 || 
-			item.ItemID == 0x4063 || 
-			item.ItemID == 0x4064 || 
-			item.ItemID == 0x4065 || 
-			item.ItemID == 0x4066 || 
-			item.ItemID == 0x4067 || 
-			item.ItemID == 0x4068 || 
-			item.ItemID == 0x4069 || 
-			item.ItemID == 0x406A || 
-			item.ItemID == 0x2080 || 
-			item.ItemID == 0x2081 || 
-			item.ItemID == 0x2082 || 
-			item.ItemID == 0x2083 || 
-			item.ItemID == 0x2084 || 
-			item.ItemID == 0x2085 || 
-			item.ItemID == 0x2086 || 
-			item.ItemID == 0x2087 || 
-			item.ItemID == 0x2088 || 
-			item.ItemID == 0x2089 || 
-			item.ItemID == 0x208A || 
-			item.ItemID == 0x208B || 
-			item.ItemID == 0x208C || 
-			item.ItemID == 0x208D || 
-			item.ItemID == 0x208E || 
-			item.ItemID == 0x208F || 
-			item.ItemID == 0x2090 || 
-			item.ItemID == 0x2091 || 
-			item.ItemID == 0x2092 || 
-			item.ItemID == 0x2093 || 
-			item.ItemID == 0x2094 || 
-			item.ItemID == 0x2095 || 
-			item.ItemID == 0x2096 || 
-			item.ItemID == 0x2097 || 
-			item.ItemID == 0x2098 || 
-			item.ItemID == 0x2099 || 
-			item.ItemID == 0x209A || 
-			item.ItemID == 0x209B || 
-			item.ItemID == 0x209C || 
-			item.ItemID == 0x209D || 
-			item.ItemID == 0x209E || 
-			item.ItemID == 0x209F || 
-			item.ItemID == 0x20A0 || 
-			item.ItemID == 0x20A1 || 
-			item.ItemID == 0x20A2 || 
-			item.ItemID == 0x20A3 || 
-			item.ItemID == 0x20A4 || 
-			item.ItemID == 0x20A5 || 
-			item.ItemID == 0x20A6 || 
-			item.ItemID == 0x20A7 || 
-			item.ItemID == 0x20A8 || 
-			item.ItemID == 0x20A9 || 
-			item.ItemID == 0x20AA || 
-			item.ItemID == 0x20AB || 
-			item.ItemID == 0x20AC || 
-			item.ItemID == 0x20AD || 
-			item.ItemID == 0x20AE || 
-			item.ItemID == 0x20AF || 
-			item.ItemID == 0x20B0 || 
-			item.ItemID == 0x20B1 || 
-			item.ItemID == 0x20B2 || 
-			item.ItemID == 0x20B3 || 
-			item.ItemID == 0x20B4 || 
-			item.ItemID == 0x20B5 || 
-			item.ItemID == 0x20B6 || 
-			item.ItemID == 0x20B7 || 
-			item.ItemID == 0x20B8 || 
-			item.ItemID == 0x20B9 || 
-			item.ItemID == 0x20BA || 
-			item.ItemID == 0x20BB || 
-			item.ItemID == 0x20BC || 
-			item.ItemID == 0x20BD || 
-			item.ItemID == 0x20BE || 
-			item.ItemID == 0x20BF || 
-			item.ItemID == 0x20C0 || 
-			item.ItemID == 0x20C1 || 
-			item.ItemID == 0x20C2 || 
-			item.ItemID == 0x20C3 || 
-			item.ItemID == 0x20C4 || 
-			item.ItemID == 0x20C5 || 
-			item.ItemID == 0x20C6 || 
-			item.ItemID == 0x20C7 || 
-			item.ItemID == 0x649A || 
-			item.ItemID == 0x649B || 
-			item.ItemID == 0x649C || 
-			item.ItemID == 0x649D || 
-			item.ItemID == 0x649E || 
-			item.ItemID == 0x649F || 
-			item.ItemID == 0x64A0 || 
-			item.ItemID == 0x64A1 || 
-			item.ItemID == 0x64A2 || 
-			item.ItemID == 0x64A3 || 
-			item.ItemID == 0x64A4 || 
-			item.ItemID == 0x64A5 || 
-			item.ItemID == 0x64A6 || 
-			item.ItemID == 0x64A7 || 
-			item.ItemID == 0x64A8 || 
-			item.ItemID == 0x64A9 || 
-			item.ItemID == 0x64AA || 
-			item.ItemID == 0x64AB || 
-			item.ItemID == 0x64AC || 
-			item.ItemID == 0x64AD || 
-			item.ItemID == 0x64AE || 
-			item.ItemID == 0x64AF || 
-			item.ItemID == 0x64B0 || 
-			item.ItemID == 0x64B1 || 
-			item.ItemID == 0x64B2 || 
-			item.ItemID == 0x64B3 || 
-			item.ItemID == 0x64B4 || 
-			item.ItemID == 0x64B5 || 
-			item.ItemID == 0x64B6 || 
-			item.ItemID == 0x64B7 )
+			itemId == 0x4047 || 
+			itemId == 0x4048 || 
+			itemId == 0x4049 || 
+			itemId == 0x404A || 
+			itemId == 0x404B || 
+			itemId == 0x404C || 
+			itemId == 0x404D || 
+			itemId == 0x404E || 
+			itemId == 0x404F || 
+			itemId == 0x4050 || 
+			itemId == 0x4051 || 
+			itemId == 0x4052 || 
+			itemId == 0x4053 || 
+			itemId == 0x4054 || 
+			itemId == 0x4055 || 
+			itemId == 0x4056 || 
+			itemId == 0x4057 || 
+			itemId == 0x4058 || 
+			itemId == 0x4059 || 
+			itemId == 0x405A || 
+			itemId == 0x405B || 
+			itemId == 0x405C || 
+			itemId == 0x405D || 
+			itemId == 0x405E || 
+			itemId == 0x405F || 
+			itemId == 0x4060 || 
+			itemId == 0x4061 || 
+			itemId == 0x4062 || 
+			itemId == 0x4063 || 
+			itemId == 0x4064 || 
+			itemId == 0x4065 || 
+			itemId == 0x4066 || 
+			itemId == 0x4067 || 
+			itemId == 0x4068 || 
+			itemId == 0x4069 || 
+			itemId == 0x406A || 
+			itemId == 0x2080 || 
+			itemId == 0x2081 || 
+			itemId == 0x2082 || 
+			itemId == 0x2083 || 
+			itemId == 0x2084 || 
+			itemId == 0x2085 || 
+			itemId == 0x2086 || 
+			itemId == 0x2087 || 
+			itemId == 0x2088 || 
+			itemId == 0x2089 || 
+			itemId == 0x208A || 
+			itemId == 0x208B || 
+			itemId == 0x208C || 
+			itemId == 0x208D || 
+			itemId == 0x208E || 
+			itemId == 0x208F || 
+			itemId == 0x2090 || 
+			itemId == 0x2091 || 
+			itemId == 0x2092 || 
+			itemId == 0x2093 || 
+			itemId == 0x2094 || 
+			itemId == 0x2095 || 
+			itemId == 0x2096 || 
+			itemId == 0x2097 || 
+			itemId == 0x2098 || 
+			itemId == 0x2099 || 
+			itemId == 0x209A || 
+			itemId == 0x209B || 
+			itemId == 0x209C || 
+			itemId == 0x209D || 
+			itemId == 0x209E || 
+			itemId == 0x209F || 
+			itemId == 0x20A0 || 
+			itemId == 0x20A1 || 
+			itemId == 0x20A2 || 
+			itemId == 0x20A3 || 
+			itemId == 0x20A4 || 
+			itemId == 0x20A5 || 
+			itemId == 0x20A6 || 
+			itemId == 0x20A7 || 
+			itemId == 0x20A8 || 
+			itemId == 0x20A9 || 
+			itemId == 0x20AA || 
+			itemId == 0x20AB || 
+			itemId == 0x20AC || 
+			itemId == 0x20AD || 
+			itemId == 0x20AE || 
+			itemId == 0x20AF || 
+			itemId == 0x20B0 || 
+			itemId == 0x20B1 || 
+			itemId == 0x20B2 || 
+			itemId == 0x20B3 || 
+			itemId == 0x20B4 || 
+			itemId == 0x20B5 || 
+			itemId == 0x20B6 || 
+			itemId == 0x20B7 || 
+			itemId == 0x20B8 || 
+			itemId == 0x20B9 || 
+			itemId == 0x20BA || 
+			itemId == 0x20BB || 
+			itemId == 0x20BC || 
+			itemId == 0x20BD || 
+			itemId == 0x20BE || 
+			itemId == 0x20BF || 
+			itemId == 0x20C0 || 
+			itemId == 0x20C1 || 
+			itemId == 0x20C2 || 
+			itemId == 0x20C3 || 
+			itemId == 0x20C4 || 
+			itemId == 0x20C5 || 
+			itemId == 0x20C6 || 
+			itemId == 0x20C7 || 
+			itemId == 0x649A || 
+			itemId == 0x649B || 
+			itemId == 0x649C || 
+			itemId == 0x649D || 
+			itemId == 0x649E || 
+			itemId == 0x649F || 
+			itemId == 0x64A0 || 
+			itemId == 0x64A1 || 
+			itemId == 0x64A2 || 
+			itemId == 0x64A3 || 
+			itemId == 0x64A4 || 
+			itemId == 0x64A5 || 
+			itemId == 0x64A6 || 
+			itemId == 0x64A7 || 
+			itemId == 0x64A8 || 
+			itemId == 0x64A9 || 
+			itemId == 0x64AA || 
+			itemId == 0x64AB || 
+			itemId == 0x64AC || 
+			itemId == 0x64AD || 
+			itemId == 0x64AE || 
+			itemId == 0x64AF || 
+			itemId == 0x64B0 || 
+			itemId == 0x64B1 || 
+			itemId == 0x64B2 || 
+			itemId == 0x64B3 || 
+			itemId == 0x64B4 || 
+			itemId == 0x64B5 || 
+			itemId == 0x64B6 || 
+			itemId == 0x64B7 )
 				return true;
 
 			return false;
@@ -5059,10 +5069,15 @@ namespace Server
 
 		public static bool isHoodedRobe( Item item )
 		{
+			return isHoodedRobe( item.ItemID );
+		}
+
+		public static bool isHoodedRobe( int itemId )
+		{
 			if ( 
-			item.ItemID == 0x20F4 || 
-			item.ItemID == 0x2FB9 || 
-			item.ItemID == 0x3173 )
+			itemId == 0x20F4 || 
+			itemId == 0x2FB9 || 
+			itemId == 0x3173 )
 				return true;
 
 			return false;
@@ -5070,29 +5085,34 @@ namespace Server
 
 		public static bool isPartialHat( Item item )
 		{
+			return isPartialHat( item.ItemID );
+		}
+
+		public static bool isPartialHat( int itemId )
+		{
 			if ( 
-			item.ItemID == 0x1DB9 || 
-			item.ItemID == 0x1DBA || 
-			item.ItemID == 0x140E || 
-			item.ItemID == 0x140F || 
-			item.ItemID == 0x140A || 
-			item.ItemID == 0x140B || 
-			item.ItemID == 0x13C0 || 
-			item.ItemID == 0x2653 || 
-			item.ItemID == 0x13BB || 
-			item.ItemID == 0x6612 || 
-			item.ItemID == 0x13C0 || 
-			item.ItemID == 0x2653 || 
-			item.ItemID == 0x0310 || 
-			item.ItemID == 0x4D03 || 
-			item.ItemID == 0x5C11 || 
-			item.ItemID == 0x5C14 || 
-			item.ItemID == 0x2B71 || 
-			item.ItemID == 0x3168 || 
-			item.ItemID == 0x4D03 || 
-			item.ItemID == 0x4D09 || 
-			item.ItemID == 0x5C11 || 
-			item.ItemID == 0x5C14 )
+			itemId == 0x1DB9 || 
+			itemId == 0x1DBA || 
+			itemId == 0x140E || 
+			itemId == 0x140F || 
+			itemId == 0x140A || 
+			itemId == 0x140B || 
+			itemId == 0x13C0 || 
+			itemId == 0x2653 || 
+			itemId == 0x13BB || 
+			itemId == 0x6612 || 
+			itemId == 0x13C0 || 
+			itemId == 0x2653 || 
+			itemId == 0x0310 || 
+			itemId == 0x4D03 || 
+			itemId == 0x5C11 || 
+			itemId == 0x5C14 || 
+			itemId == 0x2B71 || 
+			itemId == 0x3168 || 
+			itemId == 0x4D03 || 
+			itemId == 0x4D09 || 
+			itemId == 0x5C11 || 
+			itemId == 0x5C14 )
 				return true;
 
 			return false;
@@ -5100,50 +5120,55 @@ namespace Server
 
 		public static bool isFullHat( Item item )
 		{
+			return isFullHat( item.ItemID );
+		}
+
+		public static bool isFullHat( int itemId )
+		{
 			if ( 
-			item.ItemID == 0x140C || 
-			item.ItemID == 0x140D || 
-			item.ItemID == 0x1408 || 
-			item.ItemID == 0x1409 || 
-			item.ItemID == 0x6610 || 
-			item.ItemID == 0x1412 || 
-			item.ItemID == 0x1419 || 
-			item.ItemID == 0x2649 || 
-			item.ItemID == 0x267F || 
-			item.ItemID == 0x2FBB || 
-			item.ItemID == 0x64BB || 
-			item.ItemID == 0x49C1 || 
-			item.ItemID == 0x1451 || 
-			item.ItemID == 0x1456 || 
-			item.ItemID == 0x1F0B || 
-			item.ItemID == 0x6618 || 
-			item.ItemID == 0x1F0C || 
-			item.ItemID == 0x4D01 || 
-			item.ItemID == 0x4D02 || 
-			item.ItemID == 0x4D04 || 
-			item.ItemID == 0x5C12 || 
-			item.ItemID == 0x5C13 || 
-			item.ItemID == 0x278E || 
-			item.ItemID == 0x278F || 
-			item.ItemID == 0x27D9 || 
-			item.ItemID == 0x27DA || 
-			item.ItemID == 0x2B72 || 
-			item.ItemID == 0x2FBE || 
-			item.ItemID == 0x3169 || 
-			item.ItemID == 0x3176 || 
-			item.ItemID == 0x3177 || 
-			item.ItemID == 0x4CDA || 
-			item.ItemID == 0x4CDB || 
-			item.ItemID == 0x4CDC || 
-			item.ItemID == 0x4CDD || 
-			item.ItemID == 0x4D01 || 
-			item.ItemID == 0x4D02 || 
-			item.ItemID == 0x4D04 || 
-			item.ItemID == 0x5C12 || 
-			item.ItemID == 0x5C13 || 
-			item.ItemID == 0x0405 || 
-			item.ItemID == 0x141B || 
-			item.ItemID == 0x141C )
+			itemId == 0x140C || 
+			itemId == 0x140D || 
+			itemId == 0x1408 || 
+			itemId == 0x1409 || 
+			itemId == 0x6610 || 
+			itemId == 0x1412 || 
+			itemId == 0x1419 || 
+			itemId == 0x2649 || 
+			itemId == 0x267F || 
+			itemId == 0x2FBB || 
+			itemId == 0x64BB || 
+			itemId == 0x49C1 || 
+			itemId == 0x1451 || 
+			itemId == 0x1456 || 
+			itemId == 0x1F0B || 
+			itemId == 0x6618 || 
+			itemId == 0x1F0C || 
+			itemId == 0x4D01 || 
+			itemId == 0x4D02 || 
+			itemId == 0x4D04 || 
+			itemId == 0x5C12 || 
+			itemId == 0x5C13 || 
+			itemId == 0x278E || 
+			itemId == 0x278F || 
+			itemId == 0x27D9 || 
+			itemId == 0x27DA || 
+			itemId == 0x2B72 || 
+			itemId == 0x2FBE || 
+			itemId == 0x3169 || 
+			itemId == 0x3176 || 
+			itemId == 0x3177 || 
+			itemId == 0x4CDA || 
+			itemId == 0x4CDB || 
+			itemId == 0x4CDC || 
+			itemId == 0x4CDD || 
+			itemId == 0x4D01 || 
+			itemId == 0x4D02 || 
+			itemId == 0x4D04 || 
+			itemId == 0x5C12 || 
+			itemId == 0x5C13 || 
+			itemId == 0x0405 || 
+			itemId == 0x141B || 
+			itemId == 0x141C )
 				return true;
 
 			return false;
