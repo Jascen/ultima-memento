@@ -180,7 +180,7 @@ namespace Server.Gumps
 		private Mobile m_Caster;
 		private Item m_Scroll;
 
-		public NewPolymorphGump( Mobile caster, Item scroll ) : base( 0, 0 )
+		public NewPolymorphGump( Mobile caster, Item scroll ) : base( 1, 1 )
 		{
 			m_Caster = caster;
 			m_Scroll = scroll;

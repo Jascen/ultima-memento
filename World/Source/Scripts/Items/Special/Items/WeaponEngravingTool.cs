@@ -205,7 +205,7 @@ namespace Server.Items
 				Text
 			}
 		
-			public InternalGump( WeaponEngravingTool tool, BaseWeapon target ) : base( 0, 0 )
+			public InternalGump( WeaponEngravingTool tool, BaseWeapon target ) : base( 1, 1 )
 			{
 				m_Tool = tool;
 				m_Target = target;

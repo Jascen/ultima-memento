@@ -10,7 +10,7 @@ namespace Server.Gumps
 		private BaseBoat m_Boat;
 		private bool ToggleOneStep;
 		
-        public TillerManGump ( Mobile from, BaseBoat boat, bool onestep ) : base ( 0, 0 )
+        public TillerManGump ( Mobile from, BaseBoat boat, bool onestep ) : base ( 1, 1 )
         {
 			m_From = from;
 			m_Boat = boat;

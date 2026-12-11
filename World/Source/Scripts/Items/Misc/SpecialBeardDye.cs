@@ -102,7 +102,7 @@ namespace Server.Items
 				new SpecialBeardDyeEntry( "*****", 1153, 2 )
 		};
 
-		public SpecialBeardDyeGump( SpecialBeardDye dye ) : base( 0, 0 )
+		public SpecialBeardDyeGump( SpecialBeardDye dye ) : base( 1, 1 )
 		{
 			m_SpecialBeardDye = dye;
 

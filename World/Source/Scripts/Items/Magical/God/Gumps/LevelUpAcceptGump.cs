@@ -13,7 +13,7 @@ namespace Server.Gumps
         private LevelUpScroll m_Scroll;
 		private Mobile m_From;
 
-		public LevelUpAcceptGump( LevelUpScroll scroll, Mobile from ) : base( 0, 0 )
+		public LevelUpAcceptGump( LevelUpScroll scroll, Mobile from ) : base( 1, 1 )
 		{
 			m_Scroll = scroll;
 			m_From = from;

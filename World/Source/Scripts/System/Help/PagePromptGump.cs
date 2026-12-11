@@ -10,7 +10,7 @@ namespace Server.Engines.Help
 		private Mobile m_From;
 		private PageType m_Type;
 
-		public PagePromptGump( Mobile from, PageType type ) : base( 0, 0 )
+		public PagePromptGump( Mobile from, PageType type ) : base( 1, 1 )
 		{
 			m_From = from;
 			m_Type = type;

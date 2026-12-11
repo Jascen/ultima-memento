@@ -33,7 +33,7 @@ namespace Server.Gumps
 		private int FourthState = 9781;
 		private int FifthState = 9781;
 		
-		public SpecialAttackGump(BaseWeapon weapon, Mobile from,int abilities): base( 0, 0 )
+		public SpecialAttackGump(BaseWeapon weapon, Mobile from,int abilities): base( 1, 1 )
 		{
 			m_weapon = weapon;
 			Abilities = abilities;
@@ -41,7 +41,7 @@ namespace Server.Gumps
 		}
 
 		public SpecialAttackGump(BaseWeapon weapon, Mobile from, int abilities, int primary, int secondary): this( weapon, from, abilities, primary, secondary, 9781, 9781, 9781) {}
-		public SpecialAttackGump(BaseWeapon weapon, Mobile from, int abilities, int primary, int secondary, int third, int fourth, int fifth): base( 0, 0 )
+		public SpecialAttackGump(BaseWeapon weapon, Mobile from, int abilities, int primary, int secondary, int third, int fourth, int fifth): base( 1, 1 )
 		{
 			m_weapon = weapon;
 			Abilities = abilities;

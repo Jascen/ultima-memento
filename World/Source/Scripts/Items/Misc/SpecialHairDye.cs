@@ -106,7 +106,7 @@ namespace Server.Items
 				new SpecialHairDyeEntry( "*****", 1153, 2 )
 		};
 
-		public SpecialHairDyeGump( SpecialHairDye dye ) : base( 0, 0 )
+		public SpecialHairDyeGump( SpecialHairDye dye ) : base( 1, 1 )
 		{
 			m_SpecialHairDye = dye;
 

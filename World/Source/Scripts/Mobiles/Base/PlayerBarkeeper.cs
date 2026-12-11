@@ -688,7 +688,7 @@ namespace Server.Mobiles
 			AddHtml( 290, 440, 35, 40, "Back", false, false );
 		}
 
-		public BarkeeperTitleGump( Mobile from, PlayerBarkeeper barkeeper ) : base( 0, 0 )
+		public BarkeeperTitleGump( Mobile from, PlayerBarkeeper barkeeper ) : base( 1, 1 )
 		{
 			m_From = from;
 			m_Barkeeper = barkeeper;
@@ -896,7 +896,7 @@ namespace Server.Mobiles
 			AddHtml( 290, 440, 35, 40, "Back", false, false );
 		}
 
-		public BarkeeperGump( Mobile from, PlayerBarkeeper barkeeper ) : base( 0, 0 )
+		public BarkeeperGump( Mobile from, PlayerBarkeeper barkeeper ) : base( 1, 1 )
 		{
 			m_From = from;
 			m_Barkeeper = barkeeper;

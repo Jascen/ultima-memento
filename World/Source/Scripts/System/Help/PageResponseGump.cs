@@ -10,7 +10,7 @@ namespace Server.Engines.Help
 		private Mobile m_From;
 		private string m_Name, m_Text;
 
-		public PageResponseGump( Mobile from, string name, string text ) : base( 0, 0 )
+		public PageResponseGump( Mobile from, string name, string text ) : base( 1, 1 )
 		{
 			m_From = from;
 			m_Name = name;
