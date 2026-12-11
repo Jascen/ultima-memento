@@ -66,6 +66,20 @@ namespace Server.Items
 			Relics.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
 		}
 
+		/// <summary>
+		/// True when the item passes this category's check and every parent's.
+		/// </summary>
+		public bool Accepts(Item item)
+		{
+			for (RelicCategory category = this; category != null; category = category.Parent)
+			{
+				if (category.Validator != null && !category.Validator(item))
+					return false;
+			}
+
+			return true;
+		}
+
 		private bool IsValid(RelicEntry relic)
 		{
 			Item item = null;
