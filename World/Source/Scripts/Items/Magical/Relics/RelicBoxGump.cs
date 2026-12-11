@@ -139,7 +139,9 @@ namespace Server.Items
 			int button = BUTTON_CATEGORY_BASE + category.Id;
 			bool selected = category == m_Selected;
 
-			GumpUtilities.AddClickableCard(this, x, y, width, cardHeight, MASTER_CARD_BACKGROUND, button, selected);
+			GumpUtilities.AddClickableCard(this, x, y, width, cardHeight, MASTER_CARD_BACKGROUND, button, true);
+			if (!selected) AddOnClick(button, GumpButtonType.Reply, 0);
+
 			if (selected) AddImage(x + 6, y + textOffset + 3, RADIO_ON);
 			else AddButton(x + 6, y + textOffset + 3, RADIO_OFF, RADIO_OFF, button, GumpButtonType.Reply, 0);
 

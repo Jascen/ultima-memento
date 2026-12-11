@@ -36,7 +36,7 @@ namespace Server.Utilities
 		{
 			gump.AddBackground(x, y, width, height, background);
 			if (!skipClickHandler)
-				gump.AddOnClick(buttonId, GumpButtonType.Reply, 0);
+				gump.AddHitbox(x, y, width, height, buttonId, GumpButtonType.Reply, 0);
 		}
 
 		public static void AddItemBackground(Gump gump, int itemId, int x, int y, int slotWidth, int slotHeight, int background, int padding = 20)
