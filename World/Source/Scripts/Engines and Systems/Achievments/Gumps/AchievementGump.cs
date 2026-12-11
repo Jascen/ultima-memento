@@ -191,8 +191,10 @@ namespace Scripts.Mythik.Systems.Achievements.Gumps
 			const int bgID = 3600;
 			const int CARD_HEIGHT = 50;
 
+            var buttonId = CATEGORY_BUTTON_OFFSET + categoryID;
+
 			if (categoryID != selectedCategoryId)
-				GumpUtilities.AddClickableCard(this, x, y, width, CARD_HEIGHT, bgID, CATEGORY_BUTTON_OFFSET + categoryID);
+				GumpUtilities.AddClickableCard(this, x, y, width, CARD_HEIGHT, bgID, buttonId);
 			else
 				AddBackground(x, y, width, CARD_HEIGHT, bgID);
 
@@ -202,7 +204,7 @@ namespace Scripts.Mythik.Systems.Achievements.Gumps
 			}
 			else
 			{
-				AddImage(x + 17, y + 18, 1210);
+				AddButton(x + 17, y + 18, 1210, 1210, buttonId, GumpButtonType.Reply, 0);
 			}
 		}
 
