@@ -1404,6 +1404,7 @@ namespace Server.Misc
 					builder.Append("- Misc - Players can no longer place remodeling items in another player's house<br>");
 					builder.Append("- Npc - Assassin guildmaster can now be Hired by non-guildmembers<br>");
 					builder.Append("- Pets - Pack Mules carrying items are no longer auto-stabled on logout<br>");
+					builder.Append("- Quest - Fix issue with Tribute quest givers during concurrent player usage<br>");
 					builder.Append("- Skill - Cooking (was Tasting) now increases the chance of higher tier potion drops<br>");
 					builder.Append("- Spell - Fix excessive item iteration with Enchant after player logouts<br>");
 					builder.Append("- Spell - Protection and Elemental Protection no longer stack<br>");

@@ -16,8 +16,6 @@ namespace Server.Mobiles
 	public class EpicCharacter : BasePerson
 	{
 		public override bool InitialInnocent{ get{ return true; } }
-		public static Mobile m_Mobile;
-		public static Mobile m_Giver;
 
 		public string MyAlignment;
 		public string MyItemText;
@@ -209,33 +207,29 @@ namespace Server.Mobiles
 
 		public class SpeechGumpEntry : ContextMenuEntry
 		{
-			public SpeechGumpEntry( Mobile from, Mobile giver ) : base( 6146, 3 )
+			private readonly Mobile m_From;
+			private readonly EpicCharacter m_Epic;
+
+			public SpeechGumpEntry( Mobile from, EpicCharacter giver ) : base( 6146, 3 )
 			{
-				m_Mobile = from;
-				m_Giver = giver;
+				m_From = from;
+				m_Epic = giver;
 			}
 
 			public override void OnClick()
 			{
-			    if( !( m_Mobile is PlayerMobile ) )
-				return;
-				
-				bool PassTest = false;
+				PlayerMobile player = m_From as PlayerMobile;
+				if ( player == null )
+					return;
 
-				SetSpecialItemRequirement( m_Mobile );
+				SetSpecialItemRequirement( player );
 
-				if ( ((EpicCharacter)m_Giver).MyAlignment == "good" ){ if ( m_Mobile.Fame >= 4000 && m_Mobile.Karma >= 4000 ){ PassTest = true; } }
-				else if ( ((EpicCharacter)m_Giver).MyAlignment == "evil" ){ if ( m_Mobile.Fame >= 4000 && m_Mobile.Karma <= -4000 ){ PassTest = true; } }
-				else if ( ((EpicCharacter)m_Giver).MyAlignment == "neutral" ){ if ( m_Mobile.Fame >= 7000 ){ PassTest = true; } }
-
-				PlayerMobile mobile = (PlayerMobile) m_Mobile;
-
-				if ( ! mobile.HasGump( typeof( EpicGump ) ) )
+				if ( !player.HasGump( typeof( EpicGump ) ) )
 				{
-					mobile.SendGump( new EpicGump( m_Giver, m_Mobile, PassTest, ((EpicCharacter)m_Giver).MyAlignment ) );
+					player.SendGump( new EpicGump( m_Epic, player, m_Epic.HasTributeDeeds( player ), m_Epic.MyAlignment ) );
 				}
-            }
-        }
+			}
+		}
 
 		public class GiftGumpEntry : ContextMenuEntry
 		{
