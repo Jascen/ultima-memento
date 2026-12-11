@@ -227,6 +227,25 @@ namespace Server.Gumps
 			Add( new GumpGroup( group ) );
 		}
 
+		/// <summary>
+		/// Applies button-like functionality for the supplied rectangle
+		/// </summary>
+		/// <remarks>Only for TazUO (and eventually MobileUO)</remarks>
+		public void AddHitbox( int x, int y, int width, int height, int buttonID, GumpButtonType type, int param )
+		{
+			Add( new GumpHitbox( x, y, width, height, buttonID, type, param ) );
+		}
+
+
+		/// <summary>
+		/// Applies button-like functionality to the previous element
+		/// </summary>
+		/// <remarks>Only for TazUO (and eventually MobileUO)</remarks>
+		public void AddOnClick( int buttonID, GumpButtonType type, int param )
+		{
+			Add( new GumpOnClick( buttonID, type, param ) );
+		}
+
 		public void AddTooltip( int number )
 		{
 			Add( new GumpTooltip( number ) );
