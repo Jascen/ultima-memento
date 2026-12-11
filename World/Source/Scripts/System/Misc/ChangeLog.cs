@@ -1356,7 +1356,7 @@ namespace Server.Misc
 					builder.Append("- Misc - Strange Portals are now deleted after server restarts<br>");
 					builder.Append("- Misc - Custom house plots now require 70 to 110 Carpentry<br>");
 					builder.Append("- Misc - Lawn and Remodeling tool gumps have been rewritten<br>");
-					builder.Append("- Item - Lawn tools and remodeling tools are now a single set of remodeling tools that can decorate inside and outside your home<br>");
+					builder.Append("       - Lawn tools and remodeling tools are now a single set of remodeling tools that can decorate inside and outside your home<br>");
 					builder.Append("- Misc - Ghost behaviors have changed<br>");
 					builder.Append("       - Players can now always see ghosts<br>");
 					builder.Append("       - Players can now always understand ghosts<br>");
