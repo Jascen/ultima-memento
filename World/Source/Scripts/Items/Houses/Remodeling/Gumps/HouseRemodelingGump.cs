@@ -541,7 +541,7 @@ namespace Server.Remodeling
 		}
 
 		/// <summary>
-		/// Shows a category, or search results when searchText is set. The selection and its cursor go.
+		/// Shows a category, or search results when searchText is set, with the grid expanded. The selection and its cursor go.
 		/// </summary>
 		private static void ChangeCategory(Mobile from, string category, string searchText)
 		{
@@ -552,6 +552,7 @@ namespace Server.Remodeling
 			state.SearchText = searchText;
 			state.Page = 0;
 			state.Selected = null;
+			state.GridHidden = false;
 
 			Open(from);
 		}
