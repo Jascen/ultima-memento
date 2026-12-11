@@ -106,6 +106,16 @@ namespace Server.Utilities
 		}
 
 		/// <summary>
+		/// The hue to give AddImage for an item or mobile hue. Those count from 1, but gump art hues count from 0,
+		/// so the same colour is one lower. Drops the partial-hue bit, which gump art does not use.
+		/// </summary>
+		public static int ToGumpHue(int hue)
+		{
+			hue &= 0x7FFF;
+			return 0 < hue ? hue - 1 : 0;
+		}
+
+		/// <summary>
 		/// Wraps text in a BASEFONT tag so gump HTML draws it in color (<see cref="HtmlColors"/>).
 		/// </summary>
 		/// <param name="color">RGB888, e.g. 0xcfc990.</param>
