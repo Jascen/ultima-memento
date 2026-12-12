@@ -10,8 +10,15 @@ namespace Server.Collectibles
 		{
 			var flowers = new List<CollectionEntry>
 			{
-				new CollectionEntry( name: "Wild Flower", itemID: 0x18D9, aliases: new[] { 0x18DA } ),
-				new CollectionEntry( name: "Rose of Trinsic", itemID: 0x234B, aliases: new[] { 0x234C, 0x234D } ),
+				new CollectionEntry(
+					name: "Wild Flower",
+					itemID: 0x18D9,
+					aliases: new[] { 0x18DA } ),
+
+				new CollectionEntry(
+					name: "Rose of Trinsic",
+					itemID: 0x234B,
+					aliases: new[] { 0x234C, 0x234D } ),
 			};
 			foreach ( PlantType type in Enum.GetValues( typeof( PlantType ) ) )
 			{
@@ -21,12 +28,16 @@ namespace Server.Collectibles
 				var info = PlantTypeInfo.GetInfo( type );
 				if ( type == PlantType.HopsEast )
 				{
-					flowers.Add( new CollectionEntry( name: "Hops", itemID: info.ItemID,
+					flowers.Add( new CollectionEntry(
+						name: "Hops",
+						itemID: info.ItemID,
 						aliases: new[] { PlantTypeInfo.GetInfo( PlantType.HopsSouth ).ItemID } ) );
 					continue;
 				}
 				string name = Utility.AddSpaces( type.ToString() );
-				flowers.Add( new CollectionEntry( name: name, itemID: info.ItemID ) );
+				flowers.Add( new CollectionEntry(
+					name: name,
+					itemID: info.ItemID ) );
 			}
 			return flowers;
 		}
