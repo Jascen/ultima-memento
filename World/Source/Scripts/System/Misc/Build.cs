@@ -4498,7 +4498,7 @@ namespace Server.Commands
 			ArrayList targets = new ArrayList();
 			foreach ( Item it in World.Items.Values )
 			{
-				if ( it.Weight == -2 )
+				if ( it.Weight == -2 && !Server.Engines.Instancing.InstanceManager.IsInstanceMap( it.Map ) )
 				{
 					if ( MySettings.S_PersistentBlackjack && it is CEOBlackJack ){ /* LEAVE BLACKJACK TABLES ALONE */ }
 					else if ( it is TrashChest ){ /* LEAVE BLACKJACK TABLES ALONE */ }
@@ -16488,7 +16488,11 @@ namespace Server.Scripts.Commands
 			if ( MySettings.ConsoleLog ){ Console.WriteLine( "Delete Spawners, Cauldrons, and Pools..." ); }
 			ArrayList targets = new ArrayList();
 			foreach ( Item item in World.Items.Values )
-			if ( item is PremiumSpawner || item is BrewCauldron || item is PotionCauldron || item is MagicPool )
+			if ( Server.Engines.Instancing.InstanceManager.IsInstanceMap( item.Map ) )
+			{
+				// INSTANCE MAPS ARE BUILT BY THEIR INSTANCE TYPE, NOT BY THE WORLD
+			}
+			else if ( item is PremiumSpawner || item is BrewCauldron || item is PotionCauldron || item is MagicPool )
 			{
 				targets.Add( item );
 			}
@@ -16505,7 +16509,7 @@ namespace Server.Scripts.Commands
 			if ( MySettings.ConsoleLog ){ Console.WriteLine( "Delete Creatures and Citizens..." ); }
 			ArrayList beings = new ArrayList();
 			foreach ( Mobile being in World.Mobiles.Values )
-			if ( being is BaseCreature )
+			if ( being is BaseCreature && !Server.Engines.Instancing.InstanceManager.IsInstanceMap( being.Map ) )
 			{
 				BaseCreature bc = (BaseCreature)being;
 
@@ -16566,7 +16570,7 @@ namespace Server.Scripts.Commands
 			if ( MySettings.ConsoleLog ){ Console.WriteLine( "Delete Spawners, Cauldrons, and Pools...Again..." ); }
 			ArrayList specials = new ArrayList();
 			foreach ( Item item in World.Items.Values )
-			if ( item is BrewCauldron || item is PotionCauldron || item is MagicPool )
+			if ( ( item is BrewCauldron || item is PotionCauldron || item is MagicPool ) && !Server.Engines.Instancing.InstanceManager.IsInstanceMap( item.Map ) )
 			{
 				specials.Add( item );
 			}

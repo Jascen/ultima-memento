@@ -149,6 +149,10 @@ namespace Server.Items
 			ArrayList monsters = new ArrayList();
 			foreach ( Mobile vendor in World.Mobiles.Values )
 			{
+				// INSTANCE MAPS LOOK AFTER THEIR OWN
+				if ( Server.Engines.Instancing.InstanceManager.IsInstanceMap( vendor.Map ) )
+					continue;
+
 				if ( vendor is BaseVendor && vendor.WhisperHue != 911 && vendor.WhisperHue != 999 && !(vendor is PlayerVendor) && !(vendor is PlayerBarkeeper) )
 				{
 					vendors.Add( vendor );
@@ -207,7 +211,7 @@ namespace Server.Items
 			foreach ( Item item in World.Items.Values )
 			if ( item is MushroomTrap || item is LandChest || item is Strange_Portal || item is StrangePortal || item is WaterChest || item is RavendarkStorm || item is HiddenTrap || item is DungeonChest || item is HiddenChest || item is AltarGodsEast || item is AltarGodsSouth || item is AltarShrineEast || item is AltarShrineSouth || item is AltarStatue || item is AltarSea || item is AltarDryad || item is AltarEvil || item is AltarDaemon )
 			{
-				if ( item != null )
+				if ( item != null && !Server.Engines.Instancing.InstanceManager.IsInstanceMap( item.Map ) )
 				{
 					targets.Add( item );
 				}
