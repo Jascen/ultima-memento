@@ -105,6 +105,120 @@ namespace Server.Collectibles
 				},
 
 				new CollectionEntry(
+					name: "Bone Table",
+					itemID: 0x2A5C )
+				{
+					InstallationTypes = new[] { typeof( BoneTableDeed ), typeof( BoneTableAddon ) }
+				},
+
+				new CollectionEntry(
+					name: "Bone Couch",
+					itemID: 0x2A5A,
+					aliases: new[] { 0x2A5B, 0x2A7F, 0x2A80 },
+					preview: new[]
+					{
+						Tile( graphic: 0x2A5B ),
+						Tile( graphic: 0x2A5A, x: 19, y: 24 )
+					} )
+				{
+					InstallationTypes = new[] { typeof( BoneCouchDeed ), typeof( BoneCouchAddon ) }
+				},
+
+				new CollectionEntry(
+					name: "Bed of Nails",
+					itemID: 0x2A81,
+					aliases: new[] { 0x2A82, 0x2A89, 0x2A8A },
+					preview: new[]
+					{
+						Tile( graphic: 0x2A82 ),
+						Tile( graphic: 0x2A81, x: -24, y: 39 )
+					} )
+				{
+					InstallationTypes = new[] { typeof( BedOfNailsDeed ), typeof( BedOfNailsAddon ) }
+				},
+
+				new CollectionEntry(
+					name: "Spike Column",
+					itemID: 0x364C )
+				{
+					InstallationTypes = new[] { typeof( ESpikeColumnDeed ), typeof( ESpikeColumnAddon ) }
+				},
+
+				new CollectionEntry(
+					name: "Spike Post",
+					itemID: 0x364D,
+					aliases: new[] { 0x369C } )
+				{
+					InstallationTypes = new[]
+					{
+						typeof( ESpikePostSouthDeed ), typeof( ESpikePostSouthAddon ),
+						typeof( ESpikePostEastDeed ), typeof( ESpikePostEastAddon )
+					}
+				},
+
+				new CollectionEntry(
+					name: "Obsidian Rock",
+					itemID: 0x364E )
+				{
+					InstallationTypes = new[] { typeof( EObsidianRockDeed ), typeof( EObsidianRockAddon ) }
+				},
+
+				new CollectionEntry(
+					name: "Obsidian Pillar",
+					itemID: 0x364F )
+				{
+					InstallationTypes = new[] { typeof( EObsidianPillarDeed ), typeof( EObsidianPillarAddon ) }
+				},
+
+				new CollectionEntry(
+					name: "Shadow Pillar",
+					itemID: 0x3650 )
+				{
+					InstallationTypes = new[] { typeof( EShadowPillarDeed ), typeof( EShadowPillarAddon ) }
+				},
+
+				new CollectionEntry(
+					name: "Shadow Altar",
+					itemID: 0x365A,
+					aliases: new[] { 0x365B, 0x369D, 0x369E },
+					preview: new[]
+					{
+						Tile( graphic: 0x365B ),
+						Tile( graphic: 0x365A, x: 22, y: 2 )
+					} )
+				{
+					InstallationTypes = new[] { typeof( EShadowAltarDeed ), typeof( EShadowAltarAddon ) }
+				},
+
+				new CollectionEntry(
+					name: "Shadow Fire Pit",
+					itemID: 0x3654,
+					aliases: new[] { 0x3655, 0x3656 },
+					preview: new[]
+					{
+						Tile( graphic: 0x3655 ),
+						Tile( graphic: 0x3656, x: 45, y: -1 ),
+						Tile( graphic: 0x3654, x: 16, y: -1 )
+					} )
+				{
+					InstallationTypes = new[] { typeof( EShadowFirePitDeed ), typeof( EShadowFirePitAddon ) }
+				},
+
+				new CollectionEntry(
+					name: "Crossed Shadow Fire Pit",
+					itemID: 0x3651,
+					aliases: new[] { 0x3652, 0x3653 },
+					preview: new[]
+					{
+						Tile( graphic: 0x3652 ),
+						Tile( graphic: 0x3653, x: 45, y: -1 ),
+						Tile( graphic: 0x3651, x: 16, y: -1 )
+					} )
+				{
+					InstallationTypes = new[] { typeof( EShadowFirePitCrossDeed ), typeof( EShadowFirePitCrossAddon ) }
+				},
+
+				new CollectionEntry(
 					name: "Sacrificial Altar",
 					itemID: 0x2A9B,
 					aliases: new[] { 0x2A9A, 0x2A9C, 0x2A9D },

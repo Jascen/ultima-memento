@@ -38,30 +38,6 @@ namespace Server.Collectibles
 					aliases: new[] { 0x1534 } ),
 
 				new CollectionEntry(
-					name: "Boxed Evil Decor (bone table shown)",
-					itemID: 0x3420,
-					aliases: new[] { 0x3425 },
-					preview: new[] { Tile( graphic: 0x2A5C ) } )
-				{
-					InstallationTypes = new[]
-					{
-						typeof( BoneTableDeed ), typeof( BoneTableAddon ),
-						typeof( BoneCouchDeed ), typeof( BoneCouchAddon ),
-						typeof( BedOfNailsDeed ), typeof( BedOfNailsAddon ),
-						typeof( ESpikeColumnDeed ), typeof( ESpikeColumnAddon ),
-						typeof( ESpikePostEastDeed ), typeof( ESpikePostEastAddon ),
-						typeof( ESpikePostSouthDeed ), typeof( ESpikePostSouthAddon ),
-						typeof( EObsidianPillarDeed ), typeof( EObsidianPillarAddon ),
-						typeof( EObsidianRockDeed ), typeof( EObsidianRockAddon ),
-						typeof( EShadowAltarDeed ), typeof( EShadowAltarAddon ),
-						typeof( EShadowBannerDeed ), typeof( EShadowBannerAddon ),
-						typeof( EShadowFirePitDeed ), typeof( EShadowFirePitAddon ),
-						typeof( EShadowFirePitCrossDeed ), typeof( EShadowFirePitCrossAddon ),
-						typeof( EShadowPillarDeed ), typeof( EShadowPillarAddon )
-					}
-				},
-
-				new CollectionEntry(
 					name: "Artifact Large Vase",
 					itemID: 0x0B47 ),
 

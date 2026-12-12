@@ -458,6 +458,19 @@ namespace Server.Collectibles
 					itemID: 0x42C4 ),
 
 				new CollectionEntry(
+					name: "Shadow Banner",
+					itemID: 0x365C,
+					aliases: new[] { 0x365D, 0x365E, 0x365F },
+					preview: new[]
+					{
+						Tile( graphic: 0x365D ),
+						Tile( graphic: 0x365C, x: 22, y: 15 )
+					} )
+				{
+					InstallationTypes = new[] { typeof( EShadowBannerDeed ), typeof( EShadowBannerAddon ) }
+				},
+
+				new CollectionEntry(
 					name: "Odyssey Banner",
 					itemID: 0x42C9,
 					aliases: new[] { 0x42CA } ),
