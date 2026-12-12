@@ -150,96 +150,27 @@ namespace Server.Misc
 
 				string time = GetTimeStamp();
 
-				string rootBackup = FormatDirectory( root, m_Backups[m_Backups.Length - 1], time );
-				string rootOrigin = saves;
-
-				// Create new directories
-				CreateDirectory( rootBackup );
-				CreateDirectory( rootBackup, "Accounts/" );
-				CreateDirectory( rootBackup, "Items/" );
-				CreateDirectory( rootBackup, "Mobiles/" );
-				CreateDirectory( rootBackup, "Guilds/" );
-				CreateDirectory( rootBackup, "Data/" );
-				CreateDirectory( rootBackup, "ChatBeta8/" );
-				CreateDirectory( rootBackup, "Achievements/" );
-				CreateDirectory( rootBackup, "Craft/" );
-				CreateDirectory( rootBackup, "Player/" );
-
-				// Copy files
-				CopyFile( rootOrigin, rootBackup, "Accounts/Accounts.xml" );
-
-				CopyFile( rootOrigin, rootBackup, "Items/Items.bin" );
-				CopyFile( rootOrigin, rootBackup, "Items/Items.idx" );
-				CopyFile( rootOrigin, rootBackup, "Items/Items.tdb" );
-
-				CopyFile( rootOrigin, rootBackup, "Mobiles/Mobiles.bin" );
-				CopyFile( rootOrigin, rootBackup, "Mobiles/Mobiles.idx" );
-				CopyFile( rootOrigin, rootBackup, "Mobiles/Mobiles.tdb" );
-
-				CopyFile( rootOrigin, rootBackup, "Guilds/Guilds.bin" );
-				CopyFile( rootOrigin, rootBackup, "Guilds/Guilds.idx" );
-
-				CopyFile( rootOrigin, rootBackup, "Data/adventures.txt" );
-				CopyFile( rootOrigin, rootBackup, "Data/battles.txt" );
-				CopyFile( rootOrigin, rootBackup, "Data/deaths.txt" );
-				CopyFile( rootOrigin, rootBackup, "Data/journies.txt" );
-				CopyFile( rootOrigin, rootBackup, "Data/murderers.txt" );
-				CopyFile( rootOrigin, rootBackup, "Data/online.txt" );
-				CopyFile( rootOrigin, rootBackup, "Data/quests.txt" );
-				CopyFile( rootOrigin, rootBackup, "Data/server.txt" );
-
-				CopyFile( rootOrigin, rootBackup, "ChatBeta8/Channels.bin" );
-				CopyFile( rootOrigin, rootBackup, "ChatBeta8/Friends.bin" );
-				CopyFile( rootOrigin, rootBackup, "ChatBeta8/GlobalListens.bin" );
-				CopyFile( rootOrigin, rootBackup, "ChatBeta8/GlobalOptions.bin" );
-				CopyFile( rootOrigin, rootBackup, "ChatBeta8/Gumps.bin" );
-				CopyFile( rootOrigin, rootBackup, "ChatBeta8/Ignores.bin" );
-				CopyFile( rootOrigin, rootBackup, "ChatBeta8/PlayerOptions.bin" );
-				CopyFile( rootOrigin, rootBackup, "ChatBeta8/Pms.bin" );
-
-				CopyFile( rootOrigin, rootBackup, "Achievements/Achievements.bin" );
-
-				CopyFile( rootOrigin, rootBackup, "Craft/Shoppes.bin" );
-
-				CopyFile( rootOrigin, rootBackup, "Player/Temptations.bin" );
-				CopyFile( rootOrigin, rootBackup, "Player/Avatar.bin" );
+				// EVERYTHING UNDER SAVES, SO NEW SAVE FILES ARE BACKED UP WITHOUT BEING LISTED HERE
+				CopyDirectory( new DirectoryInfo( saves ), FormatDirectory( root, m_Backups[m_Backups.Length - 1], time ) );
 			}
 
 			Server.Misc.Cleanup.RemoveScripts();
 		}
 
-		private static string Combine( string path1, string path2 )
+		// ONE FILE THAT WILL NOT COPY DOES NOT STOP THE REST OF THE BACKUP
+		private static void CopyDirectory( DirectoryInfo source, string destination )
 		{
-			if ( path1.Length == 0 )
-				return path2;
+			if ( !Directory.Exists( destination ) )
+				Directory.CreateDirectory( destination );
 
-			return Path.Combine( path1, path2 );
-		}
-
-		private static void CreateDirectory( string path )
-		{
-			if ( !Directory.Exists( path ) )
-				Directory.CreateDirectory( path );
-		}
-
-		private static void CreateDirectory( string path1, string path2 )
-		{
-			CreateDirectory( Combine( path1, path2 ) );
-		}
-
-		private static void CopyFile( string rootOrigin, string rootBackup, string path )
-		{
-			string originPath = Combine( rootOrigin, path );
-			string backupPath = Combine( rootBackup, path );
-
-			try
+			foreach ( FileInfo file in source.GetFiles() )
 			{
-				if ( File.Exists( originPath ) )
-					File.Copy( originPath, backupPath );
+				try{ file.CopyTo( Path.Combine( destination, file.Name ), true ); }
+				catch{}
 			}
-			catch
-			{
-			}
+
+			foreach ( DirectoryInfo dir in source.GetDirectories() )
+				CopyDirectory( dir, Path.Combine( destination, dir.Name ) );
 		}
 
 		private static DirectoryInfo Match( string[] paths, string match )
