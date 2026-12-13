@@ -71,6 +71,7 @@ namespace Server.Engines.Instancing
 		}
 
 		private DungeonLobbyPortal m_Portal;
+		private DungeonMasterSigil m_Sigil;
 		private bool m_Spent;
 		private bool m_Opening;
 
@@ -79,6 +80,12 @@ namespace Server.Engines.Instancing
 		public Point3D ReturnPoint;
 
 		public Item Portal { get { return m_Portal; } }
+		public DungeonMasterSigil Sigil { get { return m_Sigil; } set { m_Sigil = value; } }
+
+		private bool HasSigil { get { return m_Sigil != null && !m_Sigil.Deleted; } }
+
+		// HE STANDS BY HIS SIGIL; WITHOUT THIS THE AI KEEPS TURNING HIM AS IT TRIES TO WANDER
+		public override bool DisallowAllMoves { get { return true; } }
 
 		[CommandProperty( AccessLevel.GameMaster )]
 		public bool Spent { get { return m_Spent; } set { m_Spent = value; } }
@@ -99,7 +106,6 @@ namespace Server.Engines.Instancing
 			NameHue = 0x22;
 
 			Blessed = true;
-			CantWalk = true;
 
 			SetStr( 100 );
 			SetDex( 100 );
@@ -142,20 +148,26 @@ namespace Server.Engines.Instancing
 				return;
 
 			e.Handled = true;
-			Interact( e.Mobile );
+			Interact( e.Mobile, false );
 		}
 
 		public override void OnDoubleClick( Mobile from )
 		{
 			if ( from.InRange( this, TalkRange ) && InLOS( from ) )
-				Interact( from );
+				Interact( from, false );
 			else
 				from.SendMessage( "He is too far away to hear you." );
 		}
 
 		private bool PortalIsOpen { get { return m_Portal != null && !m_Portal.Deleted; } }
 
-		private void Interact( Mobile from )
+		// THE ORB BESIDE HIM IS WHERE A TRIAL IS CHOSEN; SPEAKING TO HIM ONLY POINTS THE WAY
+		public void UseSigil( Mobile from )
+		{
+			Interact( from, true );
+		}
+
+		private void Interact( Mobile from, bool atSigil )
 		{
 			Direction = GetDirectionTo( from );
 
@@ -173,18 +185,52 @@ namespace Server.Engines.Instancing
 			{
 				SayTo( from, "Your trial here is done. The gate behind you leads home." );
 			}
+			else if ( !atSigil )
+			{
+				SayTo( from, "Lay your hand upon the sigil at my side and choose your trial." );
+			}
 			else
 			{
+				m_Sigil.SetOrb( true );
+
 				from.CloseGump( typeof( DungeonMasterGump ) );
 				from.SendGump( new DungeonMasterGump( from, this, Difficulty.Normal, 1 ) );
 			}
+		}
+
+		private static readonly string[] Greetings = new string[]
+		{
+			"Ah, a visitor! Touch the sigil at my side and tell me how much danger you can stomach.",
+			"Welcome to my hall. Lay your hand on the sigil beside me when you are ready to be tested.",
+			"Another soul through the rift. Come, the sigil at my side will show you your trials."
+		};
+
+		// A WORD FOR EACH ARRIVAL THROUGH THE RIFT, ONCE THEY HAVE HAD A MOMENT TO SEE THE HALL
+		public void Greet( Mobile from )
+		{
+			Timer.DelayCall( TimeSpan.FromSeconds( 1.0 ), delegate
+			{
+				if ( Deleted || from.Deleted || !Object.ReferenceEquals( from.Map, Map ) )
+					return;
+
+				Direction = GetDirectionTo( from );
+
+				if ( m_Opening )
+					SayTo( from, "You arrive just in time. The way is opening." );
+				else if ( PortalIsOpen )
+					SayTo( from, "Your companions have already chosen. Climb the dais and step through." );
+				else if ( m_Spent )
+					SayTo( from, "Your trial here is done. The gate behind you leads home." );
+				else
+					SayTo( from, Greetings[Utility.Random( Greetings.Length )] );
+			} );
 		}
 
 		// HIS VOICE CARRIES TO EVERYONE IN THE GIVEN MAP, OR TO ONE PLAYER
 		public void Speak( Remark remark, Map map )
 		{
 			string line = RemarkLine( remark );
-			foreach ( Mobile m in InstanceType.PlayersOn( map ) )
+			foreach ( Mobile m in InstanceType.GetAllConnectedPlayers( map ) )
 				m.SendMessage( VoiceHue, line );
 		}
 
@@ -201,7 +247,7 @@ namespace Server.Engines.Instancing
 
 		public bool CanOpenFor( Mobile from )
 		{
-			return !Deleted && !m_Spent && !m_Opening && !PortalIsOpen && Object.ReferenceEquals( from.Map, Map ) && from.InRange( this, 12 );
+			return !Deleted && HasSigil && !m_Spent && !m_Opening && !PortalIsOpen && Object.ReferenceEquals( from.Map, Map ) && from.InRange( this, 12 );
 		}
 
 		public void OpenPortal( Mobile from, Difficulty difficulty, TimeSpan timeLimit )
@@ -217,18 +263,48 @@ namespace Server.Engines.Instancing
 			}
 
 			m_Opening = true;
-			Direction = Direction.North;
 			Say( "So be it! Stand back..." );
-			Animate( 17, 7, 1, true, false, 0 );
-			FixedParticles( 0x376A, 9, 32, 5030, 0x21, 0, EffectLayer.Waist );
-			PlaySound( 0x1F2 );
 
 			Map map = Map;
 			Point3D top = DungeonLobbyInstanceType.DaisTop;
 
-			Timer.DelayCall( TimeSpan.FromSeconds( 1.0 ), delegate { Explode( map, top, 2 ); } );
-			Timer.DelayCall( TimeSpan.FromSeconds( 2.0 ), delegate { Explode( map, top, 1 ); } );
-			Timer.DelayCall( TimeSpan.FromSeconds( 3.0 ), delegate { FinishOpening( map, top, def, difficulty, timeLimit ); } );
+			PlayOpening( map, top, delegate { FinishOpening( map, top, def, difficulty, timeLimit ); } );
+		}
+
+		// THE GRAB, THE THROW AND THE BLASTS ON THE DAIS; FINISH RUNS WHEN THE LAST BLAST HAS SETTLED
+		private void PlayOpening( Map map, Point3D top, TimerCallback finish )
+		{
+			Direction = GetDirectionTo( m_Sigil );
+			Timer.DelayCall( TimeSpan.FromSeconds( 0.5 ), delegate { GrabOrb(); } );
+			Timer.DelayCall( TimeSpan.FromSeconds( 0.75 ), delegate { Direction = GetDirectionTo( top ); } );
+			Timer.DelayCall( TimeSpan.FromSeconds( 1 ), delegate { ThrowOrb( map, top ); } );
+			Timer.DelayCall( TimeSpan.FromSeconds( 1.75 ), delegate { Animate( 17, 7, 4, true, true, 0 ); } );
+			Timer.DelayCall( TimeSpan.FromSeconds( 2 ), delegate { Explode( map, top, 1 ); } );
+			Timer.DelayCall( TimeSpan.FromSeconds( 2.75 ), delegate { Explode( map, top, 2 ); } );
+			Timer.DelayCall( TimeSpan.FromSeconds( 3.5 ), finish );
+		}
+
+		private void GrabOrb()
+		{
+			if ( Deleted || !HasSigil )
+				return;
+
+			Animate( 33, 5, 1, true, false, 0 );
+			m_Sigil.SetOrb( false );
+			Effects.SendLocationParticles( EffectItem.Create( m_Sigil.OrbLocation, m_Sigil.Map, EffectItem.DefaultDuration ), 0x376A, 9, 16, 0x21, 0, 5030, 0 );
+			PlaySound( 0x1F2 );
+		}
+
+		private void ThrowOrb( Map map, Point3D top )
+		{
+			if ( Deleted )
+				return;
+
+			Animate( 11, 7, 1, true, false, 0 );
+			FixedParticles( 0x376A, 9, 32, 5030, 0x21, 0, EffectLayer.Waist );
+
+			Effects.SendMovingEffect( this, EffectItem.Create( top, map, EffectItem.DefaultDuration ), DungeonMasterSigil.OrbItemID, 7, 0, false, true, 0, 0 ); // bursts where it lands
+			PlaySound( 0x15E );
 		}
 
 		private void Explode( Map map, Point3D top, int ring )
@@ -236,13 +312,14 @@ namespace Server.Engines.Instancing
 			if ( Deleted )
 				return;
 
-			Animate( 17, 7, 1, true, false, 0 );
-
 			for ( int i = 0; i < 4; i++ )
 				Effects.SendLocationEffect( new Point3D( top.X + ( i % 2 == 0 ? -ring : ring ), top.Y + ( i < 2 ? -ring : ring ), top.Z ), map, 0x36BD, 20, 10, 0, 0 );
 
-			Effects.SendLocationParticles( EffectItem.Create( top, map, EffectItem.DefaultDuration ), 0x3709, 10, 30, 0x21, 0, 5052, 0 );
 			Effects.PlaySound( top, map, 0x307 );
+		}
+
+		private static void OpeningFlash( Map map, Point3D top )
+		{
 		}
 
 		private void FinishOpening( Map map, Point3D top, DungeonInstanceType.DungeonInstanceDefinition def, Difficulty difficulty, TimeSpan timeLimit )
@@ -254,6 +331,7 @@ namespace Server.Engines.Instancing
 
 			m_Portal = new DungeonLobbyPortal( this, def, difficulty, timeLimit );
 			m_Portal.MoveToWorld( top, map );
+			m_Portal.PlayOpening();
 
 			Effects.SendLocationParticles( EffectItem.Create( top, map, EffectItem.DefaultDuration ), 0x375A, 9, 20, 0x21, 0, 5016, 0 );
 			Effects.SendLocationParticles( EffectItem.Create( top, map, EffectItem.DefaultDuration ), 0x376A, 9, 32, 0, 0, 5030, 0 );
@@ -277,7 +355,9 @@ namespace Server.Engines.Instancing
 		public override void Serialize( GenericWriter writer )
 		{
 			base.Serialize( writer );
-			writer.Write( (int) 1 ); // version
+			writer.Write( (int) 2 ); // version
+
+			writer.Write( (Item) m_Sigil );
 
 			writer.Write( (int) HallKey );
 			writer.Write( (Map) ReturnMap );
@@ -290,6 +370,9 @@ namespace Server.Engines.Instancing
 		{
 			base.Deserialize( reader );
 			int version = reader.ReadInt();
+
+			if ( version >= 2 )
+				m_Sigil = reader.ReadItem() as DungeonMasterSigil;
 
 			if ( version >= 1 )
 			{

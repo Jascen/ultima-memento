@@ -19,6 +19,7 @@ namespace Server.Engines.Instancing
 		private const int DaisOffsetY = -5;
 		private const int DaisHeight = 5;
 		private const int DaisHue = 0x497;
+		private const int SigilOffsetX = 2;
 
 		private const int WallEastWest = 0x241;
 		private const int WallNorthSouth = 0x242;
@@ -92,6 +93,11 @@ namespace Server.Engines.Instancing
 			}
 
 			from.SendMessage( 0x22, "The rift pulls you through into a silent hall of black stone." );
+
+			DungeonMaster master = inst.Data as DungeonMaster;
+			if ( master != null )
+				master.Greet( from );
+
 			return true;
 		}
 
@@ -164,6 +170,11 @@ namespace Server.Engines.Instancing
 			master.Direction = Direction.South;
 			master.MoveToWorld( new Point3D( cx, cy, z ), map );
 			inst.Data = master;
+
+			DungeonMasterSigil sigil = new DungeonMasterSigil();
+			sigil.Master = master;
+			sigil.MoveToWorld( new Point3D( cx + SigilOffsetX, cy, z ), map );
+			master.Sigil = sigil;
 		}
 
 		private static void BuildWalls( Map map, int cx, int cy, int z )

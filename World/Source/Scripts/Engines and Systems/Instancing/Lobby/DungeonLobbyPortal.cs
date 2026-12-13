@@ -28,7 +28,10 @@ namespace Server.Engines.Instancing
 		[CommandProperty( AccessLevel.GameMaster )]
 		public string InstanceStatus { get { return DungeonInstanceType.Instance.GetInstanceStatus( Serial ); } }
 
-		public DungeonLobbyPortal( DungeonMaster master, DungeonInstanceType.DungeonInstanceDefinition def, Difficulty difficulty, TimeSpan timeLimit ) : base( 0xF6C )
+		private const int OpeningItemID = 0x1AF3;
+		private const int OpenItemID = 0xF6C;
+
+		public DungeonLobbyPortal( DungeonMaster master, DungeonInstanceType.DungeonInstanceDefinition def, Difficulty difficulty, TimeSpan timeLimit ) : base( OpeningItemID )
 		{
 			m_Master = master;
 			m_DungeonName = def.DisplayName;
@@ -44,6 +47,12 @@ namespace Server.Engines.Instancing
 
 		public DungeonLobbyPortal( Serial serial ) : base( serial )
 		{
+		}
+
+		// THE GATE TEARS OPEN, THEN SETTLES INTO A STEADY MOONGATE
+		public void PlayOpening()
+		{
+			Timer.DelayCall( TimeSpan.FromSeconds( 2 ), delegate { ItemID = OpenItemID; } );
 		}
 
 		protected override bool Use( Mobile from )
@@ -127,6 +136,9 @@ namespace Server.Engines.Instancing
 			m_Difficulty = (Difficulty)reader.ReadInt();
 			m_TimeLimit = reader.ReadTimeSpan();
 			m_Used = reader.ReadBool();
+
+			// A SAVE TAKEN WHILE THE GATE WAS STILL OPENING WOULD OTHERWISE LEAVE IT OPENING FOREVER
+			ItemID = OpenItemID;
 
 			StartTimer();
 		}
