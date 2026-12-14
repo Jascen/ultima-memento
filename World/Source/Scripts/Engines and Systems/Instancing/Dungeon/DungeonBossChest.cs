@@ -32,7 +32,6 @@ namespace Server.Engines.Instancing
 			ItemID = Utility.RandomList( 0x281F, 0x2820, 0x4FE6, 0x4FE7 );
 			GumpID = 0x975;
 			Resource = CraftResource.Iron;
-			Nullify();
 		}
 
 		public void SetOwner( Mobile boss )
@@ -55,11 +54,7 @@ namespace Server.Engines.Instancing
 
 			m_Filled = true;
 
-			int level = m_Level;
-			if ( GetPlayerInfo.LuckyPlayer( from.Luck ) )
-				level += Utility.RandomMinMax( 1, 2 );
-
-			ContainerFunctions.FillTheContainer( level, this, from );
+			ContainerFunctions.FillTheContainer( m_Level, this, from );
 			InvalidateProperties();
 		}
 

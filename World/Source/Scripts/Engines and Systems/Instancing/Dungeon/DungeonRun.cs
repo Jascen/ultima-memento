@@ -203,7 +203,7 @@ namespace Server.Engines.Instancing
 
 			private static bool IsScalable( BaseCreature bc )
 			{
-				return bc != null && !bc.Deleted && !bc.Controlled && !bc.Summoned && bc.ControlMaster == null && bc.SummonMaster == null;
+				return bc != null && MobileUtilities.TryGetMasterPlayer( bc ) == null;
 			}
 
 			private static bool IsCountedMonster( BaseCreature bc )

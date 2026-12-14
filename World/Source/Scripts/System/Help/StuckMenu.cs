@@ -3,6 +3,7 @@ using Server.Network;
 using Server.Gumps;
 using Server.Regions;
 using Server.Misc;
+using Server.Engines.Instancing;
 
 namespace Server.Menus.Questions
 {
@@ -47,6 +48,7 @@ namespace Server.Menus.Questions
 		private bool m_MarkUse;
 		private int m_Origin;
 		private Map m_Map;
+		private InstanceType m_Instance;
 
 		private Timer m_Timer;
 
@@ -76,6 +78,11 @@ namespace Server.Menus.Questions
 			else if ( land == Land.Savaged ) { entries = m_SavageEntries; m_Map = Map.SavagedEmpire; }
 			else if ( land == Land.Atlantis ) { entries = m_Entries; m_Map = Map.Sosaria; }
 
+			// AN INSTANCE ONLY LOOKS LIKE THE LAND IT WAS COPIED FROM, SO ITS WAY OUT IS THE ONE IT WAS ENTERED BY
+			m_Instance = InstanceManager.Find( m_Mobile.Map );
+			if ( m_Instance != null )
+				entries = m_Entries;
+
             this.Closable=true;
 			this.Disposable=false;
 			this.Dragable=true;
@@ -92,7 +99,8 @@ namespace Server.Menus.Questions
 				StuckMenuEntry entry = entries[i];
 
 				AddButton(14, 104, 4023, 4023, i+1, GumpButtonType.Reply, 0);
-				AddHtml( 51, 104, 245, 104, @"<BODY><BASEFONT Color=" + color + ">Take me to a safe place in " + Server.Lands.LandName( land ) + "</BASEFONT></BODY>", (bool)false, (bool)false);
+				string label = m_Instance != null ? "Take me back to where I came from" : "Take me to a safe place in " + Server.Lands.LandName( land );
+				AddHtml( 51, 104, 245, 104, @"<BODY><BASEFONT Color=" + color + ">" + label + "</BASEFONT></BODY>", (bool)false, (bool)false);
 			}
 
 			AddButton(14, 232, 4020, 4020, 0, GumpButtonType.Reply, 0);
@@ -154,6 +162,9 @@ namespace Server.Menus.Questions
 				else if ( land == Land.Savaged ) { entries = m_SavageEntries; }
 				else if ( land == Land.Underworld ) { entries = m_UnderworldEntries; }
 
+				if ( m_Instance != null )
+					entries = m_Entries;
+
 				if ( index >= 0 && index < entries.Length )
 					Teleport( entries[index] );
 			}
@@ -165,13 +176,13 @@ namespace Server.Menus.Questions
 			{
 				m_Mobile.SendLocalizedMessage( 1010589 ); // You will be teleported within the next two minutes.
 
-				new TeleportTimer( m_Mobile, entry, TimeSpan.FromSeconds( 10.0 + (Utility.RandomDouble() * 110.0) ), m_Map ).Start();
+				new TeleportTimer( m_Mobile, entry, TimeSpan.FromSeconds( 10.0 + (Utility.RandomDouble() * 110.0) ), m_Map, m_Instance ).Start();
 
 				m_Mobile.UsedStuckMenu();
 			}
 			else
 			{
-				new TeleportTimer( m_Mobile, entry, TimeSpan.Zero, m_Map ).Start();
+				new TeleportTimer( m_Mobile, entry, TimeSpan.Zero, m_Map, m_Instance ).Start();
 			}
 		}
 
@@ -208,9 +219,11 @@ namespace Server.Menus.Questions
 			private Mobile m_Mobile;
 			private StuckMenuEntry m_Destination;
 			private DateTime m_End;
+			private InstanceType m_Instance;
 
-			public TeleportTimer( Mobile mobile, StuckMenuEntry destination, TimeSpan delay, Map world ) : base( TimeSpan.Zero, TimeSpan.FromSeconds( 1.0 ) )
+			public TeleportTimer( Mobile mobile, StuckMenuEntry destination, TimeSpan delay, Map world, InstanceType instance ) : base( TimeSpan.Zero, TimeSpan.FromSeconds( 1.0 ) )
 			{
+				m_Instance = instance;
 				Priority = TimerPriority.TwoFiftyMS;
 
 				m_Mobile = mobile;
@@ -229,6 +242,13 @@ namespace Server.Menus.Questions
 				{
 					m_Mobile.Frozen = false;
 					Stop();
+
+					// OUT BY THE INSTANCE'S OWN WAY; ANYONE ALREADY GONE FROM IT STAYS WHERE THEY ARE
+					if ( m_Instance != null )
+					{
+						m_Instance.LeaveInstance( m_Mobile );
+						return;
+					}
 
 					int idx = Utility.Random( m_Destination.Locations.Length );
 					Point3D dest = m_Destination.Locations[idx];

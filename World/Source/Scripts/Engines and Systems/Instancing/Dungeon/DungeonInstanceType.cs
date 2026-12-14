@@ -113,6 +113,8 @@ namespace Server.Engines.Instancing
 			Map map = m.Map;
 			if ( Instance.GetDungeonMaster( map ) == null )
 				return;
+			if ( !IsFallen( m, map ) )
+				return;
 
 			Timer.DelayCall( TimeSpan.Zero, delegate
 			{
@@ -121,9 +123,10 @@ namespace Server.Engines.Instancing
 
 				OfferFate( m, map );
 
-				if ( HasCompanions( m, map ) )
+				if ( HasLivingCompanions( m, map, false ) )
 					return;
 
+				// In the event that all members perish, blast out the offering to everyone in case they closed it
 				foreach ( Mobile other in GetAllConnectedPlayers( map ) )
 				{
 					if ( other != m && IsFallen( other, map ) )
@@ -156,12 +159,12 @@ namespace Server.Engines.Instancing
 
 			if ( DiesForGood( m ) )
 			{
-				CastOut( m, map );
+				// Let the traditional perma-death warning system work
 				return;
 			}
 
 			SoulOrb orb = SoulOrb.FindActive( m );
-			bool companions = HasCompanions( m, map );
+			bool companions = HasLivingCompanions( m, map, true );
 
 			if ( orb == null && !companions )
 			{
@@ -203,12 +206,14 @@ namespace Server.Engines.Instancing
 			return new SpiritChoiceGump( m, "YOU HAVE FALLEN", text, companions, choices.ToArray() );
 		}
 
-		// A STEALTHED COMPANION COUNTS; HIDDEN STAFF DO NOT
-		private static bool HasCompanions( Mobile m, Map map )
+		private static bool HasLivingCompanions( Mobile m, Map map, bool checkSelfResurrection )
 		{
 			foreach ( Mobile other in GetAllConnectedPlayers( map ) )
 			{
-				if ( other != m && other.Alive && ( !other.Hidden || other.AccessLevel == AccessLevel.Player ) )
+				if ( other == m || other.AccessLevel != AccessLevel.Player )
+					continue;
+
+				if ( other.Alive || ( checkSelfResurrection && !DiesForGood( other ) && SoulOrb.FindActive( other ) != null ) )
 					return true;
 			}
 
@@ -227,16 +232,6 @@ namespace Server.Engines.Instancing
 			master.Speak( DungeonMaster.Remark.PlayerDied, m );
 		}
 
-		// NO ANKH RAISES THOSE WHO DIE FOR GOOD: THEY ARE LEFT, BODY AND ALL, WHERE THEY FIRST STEPPED INTO THE HALL
-		private static void CastOut( Mobile m, Map map )
-		{
-			DungeonMaster master = Instance.GetDungeonMaster( map );
-			bool known = master.ReturnMap != null && master.ReturnMap != Map.Internal;
-
-			MoveWithCorpse( m, map, known ? master.ReturnPoint : Instance.ExitPoint, known ? master.ReturnMap : Instance.ExitMap );
-			m.SendMessage( 0x22, "The Dungeon Master has no use for the truly dead. Your spirit and your body are cast out of his hall, back to where you entered." );
-		}
-
 		private static void MoveWithCorpse( Mobile m, Map from, Point3D p, Map to )
 		{
 			Container corpse = m.Corpse;
@@ -253,7 +248,12 @@ namespace Server.Engines.Instancing
 
 		protected override Point3D GetLandingPoint( Instance inst )
 		{
-			return GetRun( inst ).Definition.Landing;
+			// WITHOUT A RUN THERE IS NO LANDING; THE VOID SENDS ANYONE WHO ARRIVES BACK OUT
+			DungeonRun run = GetRun( inst );
+			if ( run == null || run.Definition == null )
+				return base.GetLandingPoint( inst );
+
+			return run.Definition.Landing;
 		}
 
 		public bool SendToConfiguredInstance( Mobile from, Serial instanceKey, DungeonInstanceDefinition definition, Difficulty difficulty, Map returnMap, Point3D returnPoint, TimeSpan timeLimit )
@@ -271,7 +271,7 @@ namespace Server.Engines.Instancing
 			{
 				if ( HasPlayersInside( inst ) )
 				{
-					from.SendMessage( "This gate already has an active {0} instance; sending you there.", GetRun( inst ).Definition.Name );
+					from.SendMessage( "This gate already has an active party in {0}; sending you there!", GetRun( inst ).Definition.Name );
 					return Enter( from, inst );
 				}
 
@@ -419,7 +419,7 @@ namespace Server.Engines.Instancing
 		// MONSTERS LEAVE NO CORPSE OR LOOT HERE; PETS KEEP THEIRS
 		public override void OnCreatureDeath( BaseCreature bc, Container corpse )
 		{
-			if ( bc.Controlled || bc.ControlMaster != null || bc.IsBonded )
+			if ( bc.IsBonded || MobileUtilities.TryGetMasterPlayer( bc ) != null )
 				return;
 
 			RuntimeDungeonState state = GetState( bc.Map );
