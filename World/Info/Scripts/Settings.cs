@@ -454,7 +454,7 @@ namespace Server
 	// the number, the more difficult the monsters will become. So setting the difficult dungeons to 50, will increase
 	// monsters in "difficult" dungeons by 50%. This increase affects their attributes, skills, fame, karma, and statistics.
 	// Any creatures, that can be tamed, will have their taming skill requirements raised as well. Gold is also increased.
-	// The default values here are 0, 30, 60, 90, and 120. Some higher level creatures will scale these values down, in
+	// The default values here are 0, 30, 60, 90, 120, and 150 (epic is only used by Dungeon Master runs). Some higher level creatures will scale these values down, in
 	// order for them to remain defeatable.
 
 		public static int S_Normal = 0;
@@ -462,6 +462,7 @@ namespace Server
 		public static int S_Challenging = 60;
 		public static int S_Hard = 90;
 		public static int S_Deadly = 120;
+		public static int S_Epic = 150;
 
 	// If true, then the land will spawn random powerful daemons/balrons/dragons/wyrms/angels/etc that will spread
 	// throughout the land.

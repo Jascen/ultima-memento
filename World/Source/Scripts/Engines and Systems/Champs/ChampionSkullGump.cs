@@ -50,7 +50,7 @@ namespace Server.Gumps
 			AddSlider(x, y, "Spawn Size", ActionButtonType.SpawnSizeBase, ChampionSpawn.MAX_SPAWN_SIZE_MOD, spawnSize - 1);
 			y += 75;
 
-			AddSlider(x, y, "Monster Difficulty", ActionButtonType.MonsterDifficultyBase, (int)Difficulty.Deadly + 1, (int)monsterDifficulty);
+			AddSlider(x, y, "Monster Difficulty", ActionButtonType.MonsterDifficultyBase, (int)Difficulty.Epic + 1, (int)monsterDifficulty);
 			y += 75;
 
 			// Final button

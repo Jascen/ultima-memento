@@ -38,10 +38,10 @@ namespace Server.Engines.Instancing
 			return timeLimit > TimeSpan.Zero ? Math.Max( 1, 13 - (int)timeLimit.TotalMinutes / 5 ) : 0;
 		}
 
-		// HOW HARD A RUN IS, FROM 0 (EASY, UNTIMED) TO 1 (DEADLY, 15 MINUTES)
+		// HOW HARD A RUN IS, FROM 0 (EASY, UNTIMED) TO 1 (EPIC, 15 MINUTES)
 		private static double Challenge( Difficulty difficulty, TimeSpan timeLimit )
 		{
-			return ( (double)difficulty / (int)Difficulty.Deadly + RewardSize( timeLimit ) / 10.0 ) / 2;
+			return ( (double)difficulty / (int)Difficulty.Epic + RewardSize( timeLimit ) / 10.0 ) / 2;
 		}
 
 		// EACH CHANCE CLIMBS FROM ITS FLOOR: THE POWERFUL ITEM IS CERTAIN HALFWAY UP, THE TREASURE CHEST AT THREE QUARTERS, THE ARTIFACT ONLY AT THE TOP

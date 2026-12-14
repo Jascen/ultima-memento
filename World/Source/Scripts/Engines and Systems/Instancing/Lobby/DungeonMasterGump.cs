@@ -46,7 +46,7 @@ namespace Server.Engines.Instancing
 			AddSlider( x, y, "Time Limit", "How long you have to defeat its master before the dungeon crumbles", Buttons.TimeLimitBase, DungeonMaster.TimeLimits.Length, m_TimeIndex );
 			y += 75;
 
-			AddSlider( x, y, "Monster Difficulty", "Increase the health and damage of every creature", Buttons.DifficultyBase, (int)Difficulty.Deadly + 1, (int)m_Difficulty );
+			AddSlider( x, y, "Monster Difficulty", "Increase the health and damage of every creature", Buttons.DifficultyBase, (int)Difficulty.Epic + 1, (int)m_Difficulty );
 
 			x = 471;
 			y = 350;

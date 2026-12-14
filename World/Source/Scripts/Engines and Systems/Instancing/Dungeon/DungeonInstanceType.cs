@@ -54,7 +54,7 @@ namespace Server.Engines.Instancing
 			if ( difficulty < Difficulty.Easy )
 				return Difficulty.Easy;
 
-			return difficulty > Difficulty.Deadly ? Difficulty.Deadly : difficulty;
+			return difficulty > Difficulty.Epic ? Difficulty.Epic : difficulty;
 		}
 
 		private static DungeonRun GetRun( Instance inst )

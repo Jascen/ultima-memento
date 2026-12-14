@@ -2151,25 +2151,26 @@ namespace Server.Mobiles
 			}
 
 			if (up < (int)Difficulty.Easy) up = (int)Difficulty.Easy;
-			else if ((int)Difficulty.Deadly < up) up = (int)Difficulty.Deadly;
+			else if ((int)Difficulty.Epic < up) up = (int)Difficulty.Epic;
 
 			BeefUp(bc, (Difficulty)up, clampRating);
 		}
 
 		public static void BeefUp( BaseCreature bc, Difficulty difficulty, bool clampRating = true )
 		{
-			if ( Difficulty.Easy <= difficulty && difficulty <= Difficulty.Deadly )
+			if ( Difficulty.Easy <= difficulty && difficulty <= Difficulty.Epic )
 			{
 				double rating;
 				switch( difficulty )
 				{
+					default:
 					case Difficulty.Easy: rating = 0; break;
 					case Difficulty.Normal: rating = MySettings.S_Normal; break;
 					case Difficulty.Difficult: rating = MySettings.S_Difficult; break;
 					case Difficulty.Challenging: rating = MySettings.S_Challenging; break;
 					case Difficulty.Hard: rating = MySettings.S_Hard; break;
-					default:
 					case Difficulty.Deadly: rating = MySettings.S_Deadly; break;
+					case Difficulty.Epic: rating = MySettings.S_Epic; break;
 				}
 
 				// WE DON'T WANT THE VERY POWERFUL CREATURES TO BE IMPOSSIBLE SO WE CAP THEM BASED ON FAME

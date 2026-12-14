@@ -16,7 +16,7 @@ namespace Server.Engines.CannedEvil
 		{
 			const int FLAT_BONUS = 25;
 
-			// 10% per Difficulty -- up to 60%
+			// 10% per Difficulty -- up to 70%
 			var difficultyBonus = 10 * (int)difficulty;
 
 			// 5% per Size -- up to 60%
@@ -28,7 +28,7 @@ namespace Server.Engines.CannedEvil
 
 		public static int GetArtifactDropChance(int spawnSize, Difficulty difficulty)
 		{
-			// 10% per Difficulty -- up to 60%
+			// 10% per Difficulty -- up to 70%
 			var difficultyBonus = 10 * (int)difficulty;
 
 			// 5% per Size -- up to 60%
@@ -39,7 +39,7 @@ namespace Server.Engines.CannedEvil
 
 		public static int GetPowerscrollDropCount(int spawnSize, Difficulty difficulty)
 		{
-			// 1 per Difficulty -- up to 6
+			// 1 per Difficulty -- up to 7
 			var difficultyBonus = 1 + (int)difficulty;
 
 			// 1 per 3 Size -- up to 4
@@ -77,7 +77,7 @@ namespace Server.Engines.CannedEvil
 
 		public static int GetTreasureChestDropChance(int spawnSize, Difficulty difficulty)
 		{
-			// 20% per Difficulty -- up to 60%
+			// 20% per Difficulty -- up to 120%
 			var difficultyBonus = 20 * (int)difficulty;
 
 			// 10% per Size -- up to 120%
