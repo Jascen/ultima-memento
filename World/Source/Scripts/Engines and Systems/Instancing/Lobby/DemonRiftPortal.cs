@@ -31,6 +31,7 @@ namespace Server.Engines.Instancing
 		private DateTime m_ClosesAt;
 		private readonly Dictionary<Serial, Serial> m_Entrants = new Dictionary<Serial, Serial>();
 		private Timer m_Timer;
+		private int m_ShownMinutes;
 
 		[CommandProperty( AccessLevel.GameMaster )]
 		public Mobile Demon { get { return m_Demon; } }
@@ -41,7 +42,7 @@ namespace Server.Engines.Instancing
 		[CommandProperty( AccessLevel.GameMaster )]
 		public TimeSpan TimeUntilClose { get { return m_Open && m_ClosesAt > DateTime.Now ? m_ClosesAt - DateTime.Now : TimeSpan.Zero; } }
 
-		public DemonRiftPortal( Mobile demon ) : base( 0xDDA )
+		public DemonRiftPortal( Mobile demon ) : base( Utility.RandomList( 0x3EED, 0x53F0 ) )
 		{
 			Name = "a sealed demonic rift";
 			Hue = 0x497;
@@ -84,8 +85,27 @@ namespace Server.Engines.Instancing
 			if ( bc.Deleted || !bc.Alive || m_Active.Count >= MaxActive || !IsOverworld( bc.Map, bc.Location ) || HasRiftNear( bc.Map, bc.Location ) )
 				return;
 
-			new DemonRiftPortal( bc ).MoveToWorld( bc.Location, bc.Map );
+			var portal = new DemonRiftPortal( bc );
 
+			string color = bc is Balron ? ((Balron)bc).rMainColor
+				:  bc is Daemon ? ((Daemon)bc).rMainColor
+				: "red";
+			if ( color == "green" ){ portal.Hue = 0xB96; }
+			else if ( color == "sea" ){ portal.Hue = 0xB75; }
+			else if ( color == "black" ){ portal.Hue = 0xB5E; }
+			else if ( color == "white" ){ portal.Hue = 0xBB4; }
+			else if ( color == "ice" ){ portal.Hue = 0xAF3; }
+			else if ( color == "blue" ){ portal.Hue = 0xA14; }
+			else if ( color == "plant" ){ portal.Hue = 0xB97; }
+			else if ( color == "yellow" ){ portal.Hue = 0xB54; }
+			else if ( color == "purple" ){ portal.Hue = 0xAF8; }
+			else if ( color == "vile" ){ portal.Hue = 0xB01; }
+			else if ( color == "void" ){ portal.Hue = 0xA6D; }
+			else if ( color == "bright" ){ portal.Hue = 0xB73; }
+			else if ( color == "rust" ){ portal.Hue = 0xB61; }
+			else { portal.Hue = 0x9A2; }
+
+			portal.MoveToWorld( bc.Location, bc.Map );
 			Effects.SendLocationParticles( EffectItem.Create( bc.Location, bc.Map, EffectItem.DefaultDuration ), 0x3709, 10, 30, 0x497, 0, 5052, 0 );
 			Effects.PlaySound( bc.Location, bc.Map, 0x20E );
 		}
@@ -157,7 +177,19 @@ namespace Server.Engines.Instancing
 				Effects.PlaySound( Location, Map, 0x1FE );
 				Delete();
 			}
+			else if ( m_Open )
+			{
+				int minutes = MinutesUntilClose;
+				if ( minutes == m_ShownMinutes )
+					return;
+
+				// THE TOOLTIP COUNTS DOWN IN WHOLE MINUTES, SO IT IS ONLY RESENT WHEN THAT NUMBER CHANGES
+				m_ShownMinutes = minutes;
+				InvalidateProperties();
+			}
 		}
+
+		private int MinutesUntilClose { get { return Math.Max( 1, (int)Math.Ceiling( TimeUntilClose.TotalMinutes ) ); } }
 
 		public void Open()
 		{
@@ -169,6 +201,7 @@ namespace Server.Engines.Instancing
 			m_ClosesAt = DateTime.Now + OpenDuration;
 			Name = "a demonic rift";
 			Hue = 0;
+			m_ShownMinutes = MinutesUntilClose;
 
 			Effects.SendLocationParticles( EffectItem.Create( Location, Map, EffectItem.DefaultDuration ), 0x376A, 9, 32, 0x21, 0, 5022, 0 );
 			Effects.PlaySound( Location, Map, 0x20F );
@@ -204,7 +237,7 @@ namespace Server.Engines.Instancing
 			base.AddNameProperties( list );
 
 			if ( m_Open )
-				list.Add( 1070722, String.Format( "Closes in {0} minutes", Math.Max( 1, (int)Math.Ceiling( TimeUntilClose.TotalMinutes ) ) ) );
+				list.Add( 1070722, String.Format( "Closes in {0} minutes", MinutesUntilClose ) );
 			else
 				list.Add( 1070722, "Sealed until its demon is slain" );
 		}
