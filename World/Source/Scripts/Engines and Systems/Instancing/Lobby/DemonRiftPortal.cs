@@ -280,7 +280,7 @@ namespace Server.Engines.Instancing
 
 			int count = reader.ReadInt();
 			for ( int i = 0; i < count; i++ )
-				m_Entrants[(Serial)reader.ReadInt()] = version >= 1 ? (Serial)reader.ReadInt() : Serial.MinusOne;
+				m_Entrants[(Serial)reader.ReadInt()] = (Serial)reader.ReadInt();
 
 			m_Active.Add( this );
 			StartTimer();

@@ -117,11 +117,8 @@ namespace Server.Engines.Instancing
 			base.Deserialize( reader );
 			int version = reader.ReadInt();
 
-			if ( version >= 1 )
-			{
-				m_Owned = reader.ReadBool();
-				m_OwnerSerial = (Serial)reader.ReadInt();
-			}
+			m_Owned = reader.ReadBool();
+			m_OwnerSerial = (Serial)reader.ReadInt();
 		}
 	}
 }

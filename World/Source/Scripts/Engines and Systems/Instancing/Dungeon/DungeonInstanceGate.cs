@@ -79,9 +79,6 @@ namespace Server.Engines.Instancing
 			base.Deserialize( reader );
 			int version = reader.ReadInt();
 
-			if ( version < 1 )
-				reader.ReadInt();
-
 			m_DungeonName = reader.ReadString();
 			m_Difficulty = DungeonInstanceType.ClampDifficulty( (Difficulty)reader.ReadInt() );
 		}

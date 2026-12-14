@@ -379,15 +379,10 @@ namespace Server.Engines.Instancing
 			base.Deserialize( reader );
 			int version = reader.ReadInt();
 
-			if ( version >= 2 )
-				m_Sigil = reader.ReadItem() as DungeonMasterSigil;
-
-			if ( version >= 1 )
-			{
-				HallKey = (Serial)reader.ReadInt();
-				ReturnMap = reader.ReadMap();
-				ReturnPoint = reader.ReadPoint3D();
-			}
+			m_Sigil = reader.ReadItem() as DungeonMasterSigil;
+			HallKey = (Serial)reader.ReadInt();
+			ReturnMap = reader.ReadMap();
+			ReturnPoint = reader.ReadPoint3D();
 
 			m_Portal = reader.ReadItem() as DungeonLobbyPortal;
 			m_Spent = reader.ReadBool();

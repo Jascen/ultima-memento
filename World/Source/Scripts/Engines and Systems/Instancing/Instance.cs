@@ -41,17 +41,13 @@ namespace Server.Engines.Instancing
 			LiveMapIndex = -1;
 		}
 
-		public Instance( GenericReader reader, int version )
+		public Instance( GenericReader reader )
 		{
 			OwnerSerial = (Serial)reader.ReadInt();
-			if ( version == 3 )
-				reader.ReadInt();
 			LastTouched = reader.ReadDateTime();
 			Built = reader.ReadBool();
-			if ( version >= 1 )
-				Purchased = reader.ReadBool();
-			if ( version >= 2 )
-				Public = reader.ReadBool();
+			Purchased = reader.ReadBool();
+			Public = reader.ReadBool();
 			LiveMapIndex = reader.ReadInt();
 
 			int members = reader.ReadInt();

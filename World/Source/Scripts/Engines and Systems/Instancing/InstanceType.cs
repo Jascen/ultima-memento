@@ -615,14 +615,13 @@ namespace Server.Engines.Instancing
 
 				int version = reader.ReadInt();
 
-				if ( version >= 5 )
-					DeserializeSettings( reader );
+				DeserializeSettings( reader );
 
 				int count = reader.ReadInt();
 
 				for ( int i = 0; i < count; i++ )
 				{
-					Instance inst = new Instance( reader, version );
+					Instance inst = new Instance( reader );
 					m_ByOwner[inst.OwnerSerial] = inst;
 				}
 			} );
