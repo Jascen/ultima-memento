@@ -1090,7 +1090,8 @@ namespace Server.Misc
             return my_location;
         }
 
-        public static string GetDungeonListing( int i, out string world, out string location, out Map placer, out int xc, out int yc )
+        public const int MAX_DUNGEON_LISTING_ID = 85;
+		public static string GetDungeonListing( int i, out string world, out string location, out Map placer, out int xc, out int yc )
         {
 			string dungeon = null;
 			switch( i )

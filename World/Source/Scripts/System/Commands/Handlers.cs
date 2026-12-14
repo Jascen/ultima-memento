@@ -17,6 +17,7 @@ using Server.Targeting;
 using Server.Targets;
 using Server.Gumps;
 using Server.Commands.Generic;
+using System.Linq;
 
 namespace Server.Commands
 {
@@ -820,20 +821,11 @@ namespace Server.Commands
 					else
 					{
 						string name = e.GetString( 0 );
-						Map map;
-
-						for ( int i = 0; i < Map.AllMaps.Count; ++i )
+						Map map = Map.AllMaps.FirstOrDefault(m => m.MapIndex != 0x7F && m.MapIndex != 0xFF && Insensitive.Equals( name, m.Name ));
+						if ( map != null )
 						{
-							map = Map.AllMaps[i];
-
-							if ( map.MapIndex == 0x7F || map.MapIndex == 0xFF )
-								continue;
-
-							if ( Insensitive.Equals( name, map.Name ) )
-							{
-								from.Map = map;
-								return;
-							}
+							from.Map = map;
+							return;
 						}
 
 						Dictionary<string, Region> list = from.Map.Regions;
@@ -849,13 +841,8 @@ namespace Server.Commands
 							}
 						}
 
-						for( int i = 0; i < Map.AllMaps.Count; ++i )
+						foreach(var m in Map.AllMaps.Where(m => m.MapIndex != 0x7F && m.MapIndex != 0xFF && from.Map != m ))
 						{
-							Map m = Map.AllMaps[i];
-
-							if( m.MapIndex == 0x7F || m.MapIndex == 0xFF || from.Map == m )
-								continue;
-
 							foreach( Region r in m.Regions.Values )
 							{
 								if( Insensitive.Equals( r.Name, name ) )

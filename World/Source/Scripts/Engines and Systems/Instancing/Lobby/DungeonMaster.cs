@@ -75,9 +75,9 @@ namespace Server.Engines.Instancing
 		private bool m_Spent;
 		private bool m_Opening;
 
-		public Serial HallKey;
-		public Map ReturnMap;
-		public Point3D ReturnPoint;
+		public Serial HallKey { get; private set; }
+		public Map ReturnMap { get; private set; }
+		public Point3D ReturnPoint { get; private set; }
 
 		public Item Portal { get { return m_Portal; } }
 		public DungeonMasterSigil Sigil { get { return m_Sigil; } set { m_Sigil = value; } }
@@ -89,6 +89,14 @@ namespace Server.Engines.Instancing
 
 		[CommandProperty( AccessLevel.GameMaster )]
 		public bool Spent { get { return m_Spent; } set { m_Spent = value; } }
+
+		// THE HALL HE KEEPS, AND WHERE ITS GUESTS CAME FROM
+		public void BindHall( Instance hall )
+		{
+			HallKey = hall.OwnerSerial;
+			ReturnMap = hall.ReturnMap;
+			ReturnPoint = hall.ReturnPoint;
+		}
 
 		public static string GetTimeLimitLabel( TimeSpan limit )
 		{

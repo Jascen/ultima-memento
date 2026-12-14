@@ -41,6 +41,11 @@ namespace Server.Engines.Instancing
 			return inst.Purchased;
 		}
 
+		protected override Map PoolBaseMapFor( int slot )
+		{
+			return Map.SerpentIsland;
+		}
+
 		public bool OwnsDwelling( Mobile m )
 		{
 			Instance inst = GetByOwner( m );
@@ -53,7 +58,7 @@ namespace Server.Engines.Instancing
 			if ( inst.Purchased )
 				return false;
 
-			inst.Purchased = true;
+			inst.MarkPurchased();
 			inst.Touch();
 
 			for ( int i = 0; i < inst.Items.Count; i++ )
@@ -72,7 +77,7 @@ namespace Server.Engines.Instancing
 			if ( inst == null || !inst.Purchased )
 				return false;
 
-			inst.Public = pub;
+			inst.SetPublic( pub );
 			return true;
 		}
 

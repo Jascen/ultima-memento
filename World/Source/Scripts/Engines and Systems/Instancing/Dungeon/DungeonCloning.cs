@@ -111,10 +111,10 @@ namespace Server.Engines.Instancing
 		}
 
 		// PORTALS THAT SEND PLAYERS TO ANOTHER MAP OR A RANDOM SPOT IN THE REAL WORLD
-		private static readonly string[] UncopiedPortalTypes = new string[]
+		private static readonly Type[] UncopiedPortalTypes = new Type[]
 		{
-			"MagicMirror", "RandomExit", "PrisonExit", "SkullGate", "SerpentPillars", "GateMoon",
-			"RaceTeleporter", "BasementDoor", "ElementalExit"
+			typeof(MagicMirror), typeof(RandomExit), typeof(PrisonExit), typeof(SkullGate), typeof(SerpentPillars), typeof(GateMoon),
+			typeof(RaceTeleporter), typeof(BasementDoor), typeof(ElementalExit)
 		};
 
 		// SETTING MAP OR LOCATION WOULD PUT THE COPY ON THE REAL MAP
@@ -171,7 +171,7 @@ namespace Server.Engines.Instancing
 			if ( !definition.Contains( item.Location ) || item.Movable || item.Spawner != null )
 				return false;
 
-			if ( item is Corpse || item is BaseMulti || item is DungeonInstanceGate || item is DungeonInstanceExitTeleporter || Array.IndexOf( UncopiedPortalTypes, item.GetType().Name ) >= 0 )
+			if ( item is Corpse || item is BaseMulti || item is DungeonInstanceGate || item is DungeonInstanceExitTeleporter || Array.IndexOf( UncopiedPortalTypes, item.GetType() ) >= 0 )
 				return false;
 
 			// COMPONENTS COME WITH THEIR ADDON WHEN IT CAN BE COPIED

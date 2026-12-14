@@ -29,7 +29,7 @@ namespace Server.Engines.Instancing
 					return m_Definitions;
 
 				HashSet<string> listed = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
-				for ( int i = 1; i <= 85; i++ )
+				for ( int i = 1; i <= Worlds.MAX_DUNGEON_LISTING_ID; i++ )
 				{
 					string world, location;
 					Map placer;

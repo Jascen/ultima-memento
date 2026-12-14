@@ -76,21 +76,21 @@ namespace Server.Engines.Instancing
 		}
 
 		// THE DUNGEON MASTER WHOSE PORTAL OPENED THIS RUN, WHILE HIS HALL STANDS
-		private static DungeonMaster MasterOf( Instance inst )
+		private static DungeonMaster GetDungeonMaster( Instance inst )
 		{
 			DungeonLobbyPortal portal = inst != null ? World.FindItem( inst.OwnerSerial ) as DungeonLobbyPortal : null;
 			DungeonMaster master = portal != null ? portal.Master : null;
 			return master != null && !master.Deleted && InstanceManager.IsInstanceMap( master.Map ) ? master : null;
 		}
 
-		private DungeonMaster MasterOf( Map map )
+		private DungeonMaster GetDungeonMaster( Map map )
 		{
-			return MasterOf( GetLiveInstance( map ) );
+			return GetDungeonMaster( GetLiveInstance( map ) );
 		}
 
 		protected override void GetReturn( Instance inst, out Map map, out Point3D p )
 		{
-			DungeonMaster master = MasterOf( inst );
+			DungeonMaster master = GetDungeonMaster( inst );
 			if ( master == null )
 			{
 				base.GetReturn( inst, out map, out p );
@@ -111,7 +111,7 @@ namespace Server.Engines.Instancing
 		private static void QueueFate( Mobile m )
 		{
 			Map map = m.Map;
-			if ( Instance.MasterOf( map ) == null )
+			if ( Instance.GetDungeonMaster( map ) == null )
 				return;
 
 			Timer.DelayCall( TimeSpan.Zero, delegate
@@ -124,7 +124,7 @@ namespace Server.Engines.Instancing
 				if ( HasCompanions( m, map ) )
 					return;
 
-				foreach ( Mobile other in PlayersOn( map ) )
+				foreach ( Mobile other in GetAllConnectedPlayers( map ) )
 				{
 					if ( other != m && IsFallen( other, map ) )
 						OfferFate( other, map );
@@ -134,13 +134,13 @@ namespace Server.Engines.Instancing
 
 		private static bool IsFallen( Mobile m, Map map )
 		{
-			return m.Player && !m.Deleted && !m.Alive && Object.ReferenceEquals( m.Map, map ) && Instance.MasterOf( map ) != null;
+			return m.Player && !m.Deleted && !m.Alive && Object.ReferenceEquals( m.Map, map ) && Instance.GetDungeonMaster( map ) != null;
 		}
 
 		// IN THE HALL AND ITS RUNS THE ANKH IS NEVER FAR, SO NOBODY IS ASKED TO BEG THE GODS FOR THEIR LIFE
 		public static bool AnkhAwaits( Mobile m )
 		{
-			return DungeonLobbyInstanceType.Instance.IsPoolMap( m.Map ) || Instance.MasterOf( m.Map ) != null;
+			return DungeonLobbyInstanceType.Instance.IsPoolMap( m.Map ) || Instance.GetDungeonMaster( m.Map ) != null;
 		}
 
 		private static bool DiesForGood( Mobile m )
@@ -169,7 +169,7 @@ namespace Server.Engines.Instancing
 				return;
 			}
 
-			m.SendGump( FateGump( m, map, Instance.MasterOf( map ).Name, orb, companions ) );
+			m.SendGump( FateGump( m, map, Instance.GetDungeonMaster( map ).Name, orb, companions ) );
 		}
 
 		private static SpiritChoiceGump FateGump( Mobile m, Map map, string master, SoulOrb orb, bool companions )
@@ -206,7 +206,7 @@ namespace Server.Engines.Instancing
 		// A STEALTHED COMPANION COUNTS; HIDDEN STAFF DO NOT
 		private static bool HasCompanions( Mobile m, Map map )
 		{
-			foreach ( Mobile other in PlayersOn( map ) )
+			foreach ( Mobile other in GetAllConnectedPlayers( map ) )
 			{
 				if ( other != m && other.Alive && ( !other.Hidden || other.AccessLevel == AccessLevel.Player ) )
 					return true;
@@ -220,7 +220,7 @@ namespace Server.Engines.Instancing
 			if ( !IsFallen( m, map ) )
 				return;
 
-			DungeonMaster master = Instance.MasterOf( map );
+			DungeonMaster master = Instance.GetDungeonMaster( map );
 			MoveWithCorpse( m, map, DungeonLobbyInstanceType.Instance.Landing, master.Map );
 
 			m.SendMessage( 0x22, "Your spirit and your body are drawn back to the Dungeon Master's hall." );
@@ -230,7 +230,7 @@ namespace Server.Engines.Instancing
 		// NO ANKH RAISES THOSE WHO DIE FOR GOOD: THEY ARE LEFT, BODY AND ALL, WHERE THEY FIRST STEPPED INTO THE HALL
 		private static void CastOut( Mobile m, Map map )
 		{
-			DungeonMaster master = Instance.MasterOf( map );
+			DungeonMaster master = Instance.GetDungeonMaster( map );
 			bool known = master.ReturnMap != null && master.ReturnMap != Map.Internal;
 
 			MoveWithCorpse( m, map, known ? master.ReturnPoint : Instance.ExitPoint, known ? master.ReturnMap : Instance.ExitMap );
@@ -283,8 +283,7 @@ namespace Server.Engines.Instancing
 			{
 				inst = GetOrCreateByKey( instanceKey );
 				inst.Data = run;
-				inst.ReturnMap = returnMap;
-				inst.ReturnPoint = returnPoint;
+				inst.SetReturn( returnMap, returnPoint );
 			}
 
 			if ( Enter( from, inst ) )
@@ -596,9 +595,8 @@ namespace Server.Engines.Instancing
 
 			Instance inst = GetOrCreateByKey( key );
 			inst.Data = run;
-			inst.ReturnMap = returnMap;
-			inst.ReturnPoint = returnPoint;
-			inst.LastTouched = DateTime.Now + RestartGrace - UnloadAfter;
+			inst.SetReturn( returnMap, returnPoint );
+			inst.TouchAt( DateTime.Now + RestartGrace - UnloadAfter );
 
 			if ( !RestoreLive( inst, map.MapIndex ) )
 			{

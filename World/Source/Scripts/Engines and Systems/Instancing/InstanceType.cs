@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Server;
 using Server.Items;
 using Server.Mobiles;
@@ -13,10 +14,9 @@ namespace Server.Engines.Instancing
 		public abstract int PoolBaseIndex { get; }
 		public abstract int PoolSize { get; }
 
-		public virtual Map BaseMap { get { return Map.SerpentIsland; } }
 		public virtual Point3D Landing { get { return Point3D.Zero; } }
-		public virtual Map ExitMap { get { return Map.Sosaria; } }
-		public virtual Point3D ExitPoint { get { return new Point3D( 3884, 2879, 0 ); } }
+		public virtual Map ExitMap { get { return ThruDoor.DEFAULT_FALLBACK_MAP; } }
+		public virtual Point3D ExitPoint { get { return ThruDoor.DEFAULT_FALLBACK_LOCATION; } }
 
 		public virtual string RegionName { get { return Key; } }
 		public virtual TimeSpan UnloadAfter { get { return TimeSpan.FromMinutes( 15 ); } }
@@ -42,10 +42,7 @@ namespace Server.Engines.Instancing
 		public int OwnerCount { get { return m_ByOwner.Count; } }
 		public int LiveCount { get { return m_Live.Count; } }
 
-		protected virtual Map PoolBaseMapFor( int slot )
-		{
-			return BaseMap;
-		}
+		protected abstract Map PoolBaseMapFor( int slot );
 
 		public void RegisterMaps()
 		{
@@ -79,6 +76,8 @@ namespace Server.Engines.Instancing
 
 				map.DefaultRegion = new InstanceVoidRegion( this, map );
 
+				// Leave it true if the whole play space fits in a 129×129 box around Landing. If it's bigger, override RegionFootprint() as well.
+				// Set it false only if your type registers its own regions over all walkable ground. An extra footprint region would just overlap those regions and compete with them on priority.
 				if ( UsesFootprintRegion )
 					new InstanceRegion( RegionName, map, RegionFootprint() ).Register();
 			}
@@ -123,8 +122,7 @@ namespace Server.Engines.Instancing
 			Instance inst = GetByKey( key );
 			if ( inst == null )
 			{
-				inst = new Instance();
-				inst.OwnerSerial = key;
+				inst = new Instance( key );
 				m_ByOwner[key] = inst;
 			}
 
@@ -175,7 +173,7 @@ namespace Server.Engines.Instancing
 			if ( idx < 0 )
 				return false;
 
-			inst.LiveMapIndex = idx;
+			inst.MarkLive( idx );
 			m_Live[idx] = inst;
 
 			if ( inst.Built )
@@ -185,7 +183,7 @@ namespace Server.Engines.Instancing
 			else
 			{
 				BuildContents( inst, inst.LiveMap );
-				inst.Built = true;
+				inst.MarkBuilt();
 			}
 
 			return true;
@@ -225,8 +223,8 @@ namespace Server.Engines.Instancing
 			if ( inst.IsLive || !IsPoolMap( Map.Maps[mapIndex] ) || m_Live.ContainsKey( mapIndex ) )
 				return false;
 
-			inst.LiveMapIndex = mapIndex;
-			inst.Built = true;
+			inst.MarkLive( mapIndex );
+			inst.MarkBuilt();
 			m_Live[mapIndex] = inst;
 			return true;
 		}
@@ -252,7 +250,7 @@ namespace Server.Engines.Instancing
 			InternalizeItems( inst );
 
 			m_Live.Remove( inst.LiveMapIndex );
-			inst.LiveMapIndex = -1;
+			inst.MarkUnloaded();
 		}
 
 		private static void CaptureItems( Instance inst )
@@ -284,7 +282,7 @@ namespace Server.Engines.Instancing
 			if ( inst.IsLive )
 			{
 				m_Live.Remove( inst.LiveMapIndex );
-				inst.LiveMapIndex = -1;
+				inst.MarkUnloaded();
 			}
 
 			OnFreeInstance( inst, liveMap );
@@ -342,20 +340,16 @@ namespace Server.Engines.Instancing
 
 		protected bool HasPlayersInside( Instance inst )
 		{
-			return inst.IsLive && PlayersOn( inst.LiveMap ).Count > 0;
+			return inst.IsLive && GetAllConnectedPlayers( inst.LiveMap ).Any();
 		}
 
-		public static List<Mobile> PlayersOn( Map map )
+		public static IEnumerable<Mobile> GetAllConnectedPlayers( Map map )
 		{
-			List<Mobile> list = new List<Mobile>();
-
 			foreach ( NetState ns in NetState.Instances )
 			{
 				if ( ns.Mobile != null && Object.ReferenceEquals( ns.Mobile.Map, map ) )
-					list.Add( ns.Mobile );
+					yield return ns.Mobile;
 			}
-
-			return list;
 		}
 
 		// AN INSTANCE WHOSE OWNER IS GONE LASTS UNTIL THOSE STILL USING IT ARE DONE
@@ -573,7 +567,7 @@ namespace Server.Engines.Instancing
 				else if ( inst.IsLive )
 				{
 					InternalizeItems( inst );
-					inst.LiveMapIndex = -1;
+					inst.MarkUnloaded();
 				}
 			}
 
@@ -595,25 +589,7 @@ namespace Server.Engines.Instancing
 
 				writer.Write( (int) m_ByOwner.Count );
 				foreach ( Instance inst in m_ByOwner.Values )
-				{
-					writer.Write( (int) inst.OwnerSerial );
-					writer.Write( (DateTime) inst.LastTouched );
-					writer.Write( (bool) inst.Built );
-					writer.Write( (bool) inst.Purchased );
-					writer.Write( (bool) inst.Public );
-					writer.Write( (int) inst.LiveMapIndex );
-
-					writer.Write( (int) inst.Members.Count );
-					for ( int i = 0; i < inst.Members.Count; i++ )
-						writer.Write( (int) inst.Members[i] );
-
-					writer.Write( (int) inst.Items.Count );
-					for ( int i = 0; i < inst.Items.Count; i++ )
-					{
-						writer.Write( (Item) inst.Items[i].Item );
-						writer.Write( (Point3D) inst.Items[i].Loc );
-					}
-				}
+					inst.Serialize( writer );
 			} );
 		}
 
@@ -629,31 +605,7 @@ namespace Server.Engines.Instancing
 
 				for ( int i = 0; i < count; i++ )
 				{
-					Instance inst = new Instance();
-					inst.OwnerSerial = (Serial)reader.ReadInt();
-					if ( version == 3 )
-						reader.ReadInt();
-					inst.LastTouched = reader.ReadDateTime();
-					inst.Built = reader.ReadBool();
-					if ( version >= 1 )
-						inst.Purchased = reader.ReadBool();
-					if ( version >= 2 )
-						inst.Public = reader.ReadBool();
-					inst.LiveMapIndex = reader.ReadInt();
-
-					int members = reader.ReadInt();
-					for ( int j = 0; j < members; j++ )
-						inst.Members.Add( (Serial)reader.ReadInt() );
-
-					int items = reader.ReadInt();
-					for ( int j = 0; j < items; j++ )
-					{
-						Item item = reader.ReadItem();
-						Point3D loc = reader.ReadPoint3D();
-						if ( item != null )
-							inst.Items.Add( new InstanceItem( item, loc ) );
-					}
-
+					Instance inst = new Instance( reader, version );
 					m_ByOwner[inst.OwnerSerial] = inst;
 				}
 			} );

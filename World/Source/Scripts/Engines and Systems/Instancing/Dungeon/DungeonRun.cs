@@ -197,7 +197,7 @@ namespace Server.Engines.Instancing
 
 			private void Broadcast( int hue, string text )
 			{
-				foreach ( Mobile m in PlayersOn( m_Map ) )
+				foreach ( Mobile m in GetAllConnectedPlayers( m_Map ) )
 					m.SendMessage( hue, text );
 			}
 
@@ -302,7 +302,7 @@ namespace Server.Engines.Instancing
 			// THE DUNGEON MASTER SPEAKS ONLY NOW AND THEN, EXCEPT WHEN IT MATTERS
 			private void Remark( DungeonMaster.Remark remark, bool always )
 			{
-				DungeonMaster master = DungeonInstanceType.Instance.MasterOf( m_Map );
+				DungeonMaster master = DungeonInstanceType.Instance.GetDungeonMaster( m_Map );
 				if ( master == null || ( !always && DateTime.Now < m_NextRemark ) )
 					return;
 
@@ -325,7 +325,7 @@ namespace Server.Engines.Instancing
 				}
 
 				DungeonInstanceExitTeleporter gate = new DungeonInstanceExitTeleporter( 0xF6C );
-				gate.Name = DungeonInstanceType.Instance.MasterOf( m_Map ) != null ? "a portal to the Dungeon Master's hall" : "the way out";
+				gate.Name = DungeonInstanceType.Instance.GetDungeonMaster( m_Map ) != null ? "a portal to the Dungeon Master's hall" : "the way out";
 				gate.Hue = 0x21;
 				gate.Light = LightType.Circle300;
 				gate.MoveToWorld( p, m_Map );
@@ -460,7 +460,7 @@ namespace Server.Engines.Instancing
 
 			private Point3D PickBossOrigin()
 			{
-				foreach ( Mobile m in PlayersOn( m_Map ) )
+				foreach ( Mobile m in GetAllConnectedPlayers( m_Map ) )
 				{
 					if ( m.Alive && m.AccessLevel == AccessLevel.Player )
 						return m.Location;

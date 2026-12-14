@@ -32,7 +32,7 @@ namespace Server.Engines.Instancing
 			ItemID = Utility.RandomList( 0x281F, 0x2820, 0x4FE6, 0x4FE7 );
 			GumpID = 0x975;
 			Resource = CraftResource.Iron;
-			Unlock();
+			Nullify();
 		}
 
 		public void SetOwner( Mobile boss )
@@ -46,17 +46,6 @@ namespace Server.Engines.Instancing
 
 			Name = "treasure chest of " + owner;
 			Hue = boss.Hue;
-		}
-
-		private void Unlock()
-		{
-			Locked = false;
-			LockLevel = 0;
-			MaxLockLevel = 0;
-			RequiredSkill = 0;
-			TrapType = TrapType.None;
-			TrapPower = 0;
-			TrapLevel = 0;
 		}
 
 		private void TryFill( Mobile from )
@@ -76,7 +65,7 @@ namespace Server.Engines.Instancing
 
 		public override void Open( Mobile from )
 		{
-			Unlock();
+			Nullify();
 			TryFill( from );
 			from.SendSound( 0x48, GetWorldLocation() );
 			base.Open( from );

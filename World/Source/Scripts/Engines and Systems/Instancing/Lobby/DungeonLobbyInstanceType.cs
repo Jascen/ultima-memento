@@ -80,8 +80,7 @@ namespace Server.Engines.Instancing
 			if ( created )
 			{
 				inst = GetOrCreate( from );
-				inst.ReturnMap = returnMap;
-				inst.ReturnPoint = returnPoint;
+				inst.SetReturn( returnMap, returnPoint );
 			}
 
 			if ( !SendToInstance( from, inst ) )
@@ -99,6 +98,11 @@ namespace Server.Engines.Instancing
 				master.Greet( from );
 
 			return true;
+		}
+
+		protected override Map PoolBaseMapFor( int slot )
+		{
+			return Map.SerpentIsland;
 		}
 
 		protected override void OnFreeInstance( Instance inst, Map liveMap )
@@ -119,8 +123,7 @@ namespace Server.Engines.Instancing
 					continue;
 
 				Instance inst = GetOrCreateByKey( master.HallKey );
-				inst.ReturnMap = master.ReturnMap;
-				inst.ReturnPoint = master.ReturnPoint;
+				inst.SetReturn( master.ReturnMap, master.ReturnPoint );
 				inst.Data = master;
 
 				if ( RestoreLive( inst, master.Map.MapIndex ) )
@@ -164,9 +167,7 @@ namespace Server.Engines.Instancing
 			Place( map, new DungeonLobbyExit(), cx, cy + HalfSize, z, -1 );
 
 			DungeonMaster master = new DungeonMaster();
-			master.HallKey = inst.OwnerSerial;
-			master.ReturnMap = inst.ReturnMap;
-			master.ReturnPoint = inst.ReturnPoint;
+			master.BindHall( inst );
 			master.Direction = Direction.South;
 			master.MoveToWorld( new Point3D( cx, cy, z ), map );
 			inst.Data = master;

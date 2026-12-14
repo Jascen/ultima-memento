@@ -15,6 +15,9 @@ namespace Server.Items
 {
 	public class ThruDoor : BaseDoor
 	{
+		public static readonly Map DEFAULT_FALLBACK_MAP = Map.Sosaria;
+		public static readonly Point3D DEFAULT_FALLBACK_LOCATION = new Point3D( 1832, 755, 0 );
+
 		public Point3D m_PointDest;
 		public Map m_MapDest;
 		public int m_Rules;
@@ -207,10 +210,10 @@ namespace Server.Items
 				else if ( m.Region is PublicRegion ) // FAIL SAFE
 				{
 					((PlayerMobile)m).CharacterPublicDoor = null;
-					Point3D loc = new Point3D( 1832, 755, 0 );
+					Point3D loc = DEFAULT_FALLBACK_LOCATION;
 
 					string failPlace = "the Building";
-					Map failMap = Map.Sosaria;
+					Map failMap = DEFAULT_FALLBACK_MAP;
 
 					if ( Server.Misc.Worlds.GetRegionName( m.Map, m.Location ) == "the Bank" ){ loc = new Point3D(1830, 768, 0); failMap = Map.Sosaria;	failPlace = "the Bank"; }
 					else if ( Server.Misc.Worlds.GetRegionName( m.Map, m.Location ) == "the Tavern" ){ loc = new Point3D(1831, 758, 12); failMap = Map.Sosaria;	failPlace = "the Inn"; }

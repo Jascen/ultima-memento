@@ -215,6 +215,17 @@ namespace Server.Items
 		{
 		}
 
+		public void Nullify()
+		{
+			Locked = false;
+			LockLevel = 0;
+			MaxLockLevel = 0;
+			RequiredSkill = 0;
+			TrapType = TrapType.None;
+			TrapPower = 0;
+			TrapLevel = 0;
+		}
+
 		public override bool CheckContentDisplay( Mobile from )
 		{
 			return !m_Locked && base.CheckContentDisplay( from );
