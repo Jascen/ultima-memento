@@ -35,6 +35,22 @@ namespace Server.Engines.Instancing
 			m_UnloadAfter = ts;
 		}
 
+		protected override void SerializeSettings( GenericWriter writer )
+		{
+			writer.Write( (int) 0 ); // version
+
+			writer.Write( (int) DwellingPrice );
+			writer.Write( (TimeSpan) m_UnloadAfter );
+		}
+
+		protected override void DeserializeSettings( GenericReader reader )
+		{
+			var version = reader.ReadInt(); // version
+
+			DwellingPrice = reader.ReadInt();
+			m_UnloadAfter = reader.ReadTimeSpan();
+		}
+
 		// AN UNPURCHASED DWELLING IS ONLY A LOOK AROUND, FREED WHEN IDLE
 		protected override bool ShouldPersistOnIdle( Instance inst )
 		{

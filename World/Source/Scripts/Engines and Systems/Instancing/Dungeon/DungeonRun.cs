@@ -716,6 +716,8 @@ namespace Server.Engines.Instancing
 
 			public void Serialize( GenericWriter writer )
 			{
+				writer.Write( (int) 0 ); // version
+
 				writer.Write( (int) m_KilledPoints );
 
 				writer.Write( (int) m_Monsters.Count );
@@ -733,6 +735,8 @@ namespace Server.Engines.Instancing
 
 			public void Deserialize( GenericReader reader )
 			{
+				int version = reader.ReadInt();
+
 				m_KilledPoints = reader.ReadInt();
 
 				int count = reader.ReadInt();

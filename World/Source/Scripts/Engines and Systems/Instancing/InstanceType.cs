@@ -575,6 +575,17 @@ namespace Server.Engines.Instancing
 				FreeInstance( drop[i] );
 		}
 
+		// SETTINGS CHANGED IN GAME, SAVED AHEAD OF THE INSTANCES; EACH TYPE VERSIONS ITS OWN
+		protected virtual void SerializeSettings( GenericWriter writer )
+		{
+			writer.Write( (int) 0 ); // version
+		}
+
+		protected virtual void DeserializeSettings( GenericReader reader )
+		{
+			var version = reader.ReadInt(); // version
+		}
+
 		public virtual void OnSave()
 		{
 			if ( !Persistent )
@@ -585,7 +596,9 @@ namespace Server.Engines.Instancing
 
 			Persistence.Serialize( SavePath, delegate( GenericWriter writer )
 			{
-				writer.Write( (int) 4 ); // version
+				writer.Write( (int) 5 ); // version
+
+				SerializeSettings( writer );
 
 				writer.Write( (int) m_ByOwner.Count );
 				foreach ( Instance inst in m_ByOwner.Values )
@@ -601,6 +614,10 @@ namespace Server.Engines.Instancing
 					return;
 
 				int version = reader.ReadInt();
+
+				if ( version >= 5 )
+					DeserializeSettings( reader );
+
 				int count = reader.ReadInt();
 
 				for ( int i = 0; i < count; i++ )
