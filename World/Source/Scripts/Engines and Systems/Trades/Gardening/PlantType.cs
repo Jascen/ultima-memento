@@ -46,7 +46,19 @@ namespace Server.Engines.Plants
 		CypressStraight,
 		HedgeTall,
 		HopsSouth,
-		SugarCanes
+		SugarCanes,
+		Monstera,
+		FiddleLeafFig,
+		BirdOfParadise,
+		Orchid,
+		Anthurium,
+		Lavender,
+		Pothos,
+		Hoya,
+		ZZPlant,
+		Calathea,
+		AloeVera,
+		VenusFlytrap
 	}
 
 	public class PlantTypeInfo
@@ -94,7 +106,19 @@ namespace Server.Engines.Plants
 				new PlantTypeInfo( 0x0CFB, -45, -30,	PlantType.CypressStraight,		false, false, false ),
 				new PlantTypeInfo( 0x0DB8, 0, -20, 	PlantType.HedgeTall,			false, false, false ),
 				new PlantTypeInfo( 0x1AA1, 10, -25,	PlantType.HopsSouth,			false, false, false ),
-				new PlantTypeInfo( 0x246C, -25, -20,	PlantType.SugarCanes,			false, false, false )
+				new PlantTypeInfo( 0x246C, -25, -20,	PlantType.SugarCanes,			false, false, false ),
+				new PlantTypeInfo( 0x9930, -5, 5,	PlantType.Monstera,				false, false, false, "monstera" ),
+				new PlantTypeInfo( 0x9931, 0, 0,	PlantType.FiddleLeafFig,		true, false, false, "fiddle leaf fig" ),
+				new PlantTypeInfo( 0x9932, -8, 5,	PlantType.BirdOfParadise,		true, true, false, "bird of paradise", 0x2D ),
+				new PlantTypeInfo( 0x9933, -5, 5,	PlantType.Orchid,				false, true, false, "orchid", 0xAEF ),
+				new PlantTypeInfo( 0x9934, 0, 10,	PlantType.Anthurium,			false, true, false, "anthurium", 0x28 ),
+				new PlantTypeInfo( 0x9935, 0, 10,	PlantType.Lavender,				false, true, false, "lavender", 0xAFE ),
+				new PlantTypeInfo( 0x9936, -5, 0,	PlantType.Pothos,				false, false, false, "pothos" ),
+				new PlantTypeInfo( 0x9937, 0, 8,	PlantType.Hoya,					false, true, false, "hoya", 0x993 ),
+				new PlantTypeInfo( 0x9938, 0, 5,	PlantType.ZZPlant,				true, false, false, "zz plant" ),
+				new PlantTypeInfo( 0x9939, 0, 10,	PlantType.Calathea,				false, false, false, "calathea" ),
+				new PlantTypeInfo( 0x993A, 0, 10,	PlantType.AloeVera,				true, false, false, "aloe vera" ),
+				new PlantTypeInfo( 0x993B, 0, 10,	PlantType.VenusFlytrap,			true, false, false, "venus flytrap", 0x29 )
 			};
 
 		public static PlantTypeInfo GetInfo( PlantType plantType )
@@ -159,6 +183,25 @@ namespace Server.Engines.Plants
 				case 1: return PlantType.HedgeTall;
 				case 2: return PlantType.HopsSouth;
 				default: return PlantType.SugarCanes;
+			}
+		}
+
+		public static PlantType RandomPeculiarGroupFive()
+		{
+			switch ( Utility.Random( 12 ) )
+			{
+				case 0: return PlantType.Monstera;
+				case 1: return PlantType.FiddleLeafFig;
+				case 2: return PlantType.BirdOfParadise;
+				case 3: return PlantType.Orchid;
+				case 4: return PlantType.Anthurium;
+				case 5: return PlantType.Lavender;
+				case 6: return PlantType.Pothos;
+				case 7: return PlantType.Hoya;
+				case 8: return PlantType.ZZPlant;
+				case 9: return PlantType.Calathea;
+				case 10: return PlantType.AloeVera;
+				default: return PlantType.VenusFlytrap;
 			}
 		}
 
@@ -248,6 +291,18 @@ namespace Server.Engines.Plants
 				case PlantType.HedgeTall:
 				case PlantType.HopsSouth:
 				case PlantType.SugarCanes:
+				case PlantType.Monstera:
+				case PlantType.FiddleLeafFig:
+				case PlantType.BirdOfParadise:
+				case PlantType.Orchid:
+				case PlantType.Anthurium:
+				case PlantType.Lavender:
+				case PlantType.Pothos:
+				case PlantType.Hoya:
+				case PlantType.ZZPlant:
+				case PlantType.Calathea:
+				case PlantType.AloeVera:
+				case PlantType.VenusFlytrap:
 					return 1080528; // peculiar
 
 				case PlantType.CommonGreenBonsai:
@@ -280,17 +335,40 @@ namespace Server.Engines.Plants
 		private bool m_ContainsPlant;
 		private bool m_Flowery;
 		private bool m_Crossable;
+		private string m_CustomName;
+		private int m_NaturalHue;
 
 		public int ItemID { get { return m_ItemID; } }
 		public int OffsetX { get { return m_OffsetX; } }
 		public int OffsetY { get { return m_OffsetY; } }
 		public PlantType PlantType { get { return m_PlantType; } }
 		public int Name { get { return m_ItemID < 0x4000 ? 1020000 + m_ItemID : 1078872 + m_ItemID; } }
+		public string CustomName { get { return m_CustomName; } }
+		public string NameArg { get { return m_CustomName ?? "#" + Name.ToString(); } }
+
+		// Flowering peculiar plants are partial-hue art: only their flowers (drawn in grey) take the hue.
+		// A plain one has no hue to give them, so it shows this hue instead, which reproduces the natural flower colour.
+		public int NaturalHue { get { return m_NaturalHue; } }
 		public bool ContainsPlant { get { return m_ContainsPlant; } }
 		public bool Flowery { get { return m_Flowery; } }
 		public bool Crossable { get { return m_Crossable; } }
 
+		public int GetHue( PlantHue plantHue )
+		{
+			return plantHue == PlantHue.Plain ? m_NaturalHue : PlantHueInfo.GetInfo( plantHue ).Hue;
+		}
+
 		private PlantTypeInfo( int itemID, int offsetX, int offsetY, PlantType plantType, bool containsPlant, bool flowery, bool crossable )
+			: this( itemID, offsetX, offsetY, plantType, containsPlant, flowery, crossable, null )
+		{
+		}
+
+		private PlantTypeInfo( int itemID, int offsetX, int offsetY, PlantType plantType, bool containsPlant, bool flowery, bool crossable, string customName )
+			: this( itemID, offsetX, offsetY, plantType, containsPlant, flowery, crossable, customName, 0 )
+		{
+		}
+
+		private PlantTypeInfo( int itemID, int offsetX, int offsetY, PlantType plantType, bool containsPlant, bool flowery, bool crossable, string customName, int naturalHue )
 		{
 			m_ItemID = itemID;
 			m_OffsetX = offsetX;
@@ -299,6 +377,8 @@ namespace Server.Engines.Plants
 			m_ContainsPlant = containsPlant;
 			m_Flowery = flowery;
 			m_Crossable = crossable;
+			m_CustomName = customName;
+			m_NaturalHue = naturalHue;
 		}
 	}
 }
