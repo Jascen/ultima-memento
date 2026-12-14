@@ -494,8 +494,8 @@ namespace Server
 
 			timerThread.Start();
 
-			for( int i = 0; i < Map.AllMaps.Count; ++i )
-				Map.AllMaps[i].Tiles.Force();
+			for( int i = 0; i < Map.AllMapsRaw.Count; ++i )
+				Map.AllMapsRaw[i].Tiles.Force();
 
 			NetState.Initialize();
 

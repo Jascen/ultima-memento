@@ -1496,7 +1496,9 @@ namespace Server
 
 		private static List<Map> m_AllMaps = new List<Map>();
 
-		public static List<Map> AllMaps { get { return m_AllMaps; } }
+		// Never expose instanced maps for enumeration
+		public static IEnumerable<Map> AllMaps { get { return m_AllMaps.Where( map => map.BaseMap == null ); } }
+		public static List<Map> AllMapsRaw { get { return m_AllMaps; } }
 
 		private Map m_BaseMap;
 

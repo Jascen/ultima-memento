@@ -51,7 +51,7 @@ namespace Server.Misc
 			Map newMap = new Map( mapID, mapIndex, fileIndex, width, height, season, name, rules );
 
 			Map.Maps[mapIndex] = newMap;
-			Map.AllMaps.Add( newMap );
+			Map.AllMapsRaw.Add( newMap );
 		}
 	}
 }

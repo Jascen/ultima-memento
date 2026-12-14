@@ -57,7 +57,7 @@ namespace Server.Engines.Instancing
 				map.BaseMap = baseMap;
 
 				Map.Maps[idx] = map;
-				Map.AllMaps.Add( map );
+				Map.AllMapsRaw.Add( map );
 			}
 		}
 
