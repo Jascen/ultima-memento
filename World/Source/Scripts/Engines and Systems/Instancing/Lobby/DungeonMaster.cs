@@ -29,7 +29,7 @@ namespace Server.Engines.Instancing
 			new string[] { "The sand runs low and the master still sleeps. Move faster.", "You dawdle. The dungeon will not wait for you.", "At this pace you will be buried with the rest of them.", "Less sightseeing, more slaughter!" },
 			new string[] { "You carve through them faster than I hoped.", "Impressive. The master will wake to find its house in ruins.", "Keep this pace and you will have time to spare.", "Oh, I like you. Keep going." },
 			new string[] { "There it is. Show it what you showed its servants.", "The master is awake. Do not disappoint me.", "Now the real test begins." },
-			new string[] { "Well fought! The way back to my hall stands open.", "Magnificent. Come, a portal waits to bring you home.", "That is how it is done. Step through the portal and return to me." },
+			new string[] { "Well fought! The way back to my hall stands open, and your spoils wait in my vault.", "Magnificent. Come, a portal waits to bring you home to your treasure.", "That is how it is done. Step through the portal; I have laid its hoard in my vault." },
 			new string[] { "Back so soon? Kneel at the ankh and try again.", "Death is only a setback here. The ankh will see to you.", "I brought your bones along. You are welcome." }
 		};
 
@@ -192,7 +192,7 @@ namespace Server.Engines.Instancing
 			}
 			else if ( m_Spent && !atSigil )
 			{
-				SayTo( from, SpentLine );
+				SayTo( from, VaultHasSpoils ? SpentVaultLine : SpentLine );
 			}
 			else if ( atSigil )
 			{
@@ -232,13 +232,16 @@ namespace Server.Engines.Instancing
 				else if ( PortalIsOpen )
 					SayTo( from, "Your companions have already chosen. Climb the dais and step through." );
 				else if ( m_Spent )
-					SayTo( from, SpentLine );
+					SayTo( from, VaultHasSpoils ? SpentVaultLine : SpentLine );
 				else
 					SayTo( from, Greetings[Utility.Random( Greetings.Length )] );
 			} );
 		}
 
 		private const string SpentLine = "Your trial here is done. Lay another sigil upon the pedestal, or take the gate behind you home.";
+		private const string SpentVaultLine = "Your trial here is done, and your spoils lie in my vault to the east. Lay another sigil upon the pedestal, or take the gate behind you home.";
+
+		private bool VaultHasSpoils { get { return DungeonLobbyInstanceType.VaultHasLoot( Map ); } }
 
 		// HIS VOICE CARRIES TO EVERYONE IN THE GIVEN MAP, OR TO ONE PLAYER
 		public void Speak( Remark remark, Map map )
@@ -266,6 +269,12 @@ namespace Server.Engines.Instancing
 
 		// A SIGIL LAID ON THE PEDESTAL: HE TAKES IT UP A MOMENT LATER AND HURLS IT AT THE DAIS. FALSE LEAVES THE SIGIL WITH ITS BEARER
 		public bool PlaceSigil( Mobile from, DemonicSigil sigil )
+		{
+			return PlaceSigil( from, sigil, false );
+		}
+
+		// VAULTCONFIRMED: THE BEARER HAS ALREADY AGREED TO LOSE WHATEVER IS LEFT IN THE VAULT
+		private bool PlaceSigil( Mobile from, DemonicSigil sigil, bool vaultConfirmed )
 		{
 			Direction = GetDirectionTo( from );
 
@@ -297,6 +306,14 @@ namespace Server.Engines.Instancing
 
 			if ( !CanOpenFor( from ) )
 				return false;
+
+			if ( !vaultConfirmed && VaultHasSpoils )
+			{
+				ConfirmClearVault( from, sigil );
+				return false;
+			}
+
+			DungeonLobbyInstanceType.ClearVault( Map );
 
 			Difficulty difficulty = sigil.ChosenDifficulty;
 			TimeSpan timeLimit = sigil.ChosenTimeLimit;
@@ -334,8 +351,8 @@ namespace Server.Engines.Instancing
 
 			SayTo( from, "The way already stands open. Shall I close it?" );
 			from.SendGump( new ConfirmationGump( from, "Close the Open Way?",
-				String.Format( "The way to {0} still stands open. Closing it ends that dungeon: anyone still inside is pulled back to this hall, and whatever remains there is lost.<br><br>Close it and open the way with your new sigil?",
-					old != null ? old.Name : portal.DungeonName ),
+				String.Format( "The way to {0} still stands open. Closing it ends that dungeon: anyone still inside is pulled back to this hall, and whatever remains there is lost.{1}<br><br>Close it and open the way with your new sigil?",
+					old != null ? old.Name : portal.DungeonName, VaultHasSpoils ? VaultWarning : "" ),
 				delegate
 				{
 					if ( Deleted || sigil.Deleted || !sigil.IsChildOf( from.Backpack ) )
@@ -344,7 +361,24 @@ namespace Server.Engines.Instancing
 					if ( m_Portal == portal )
 						AbortPortal();
 
-					PlaceSigil( from, sigil );
+					PlaceSigil( from, sigil, true );
+				} ) );
+		}
+
+		private const string VaultWarning = "<br><br>A new dungeon also empties my vault: the spoils of your last one, and anything else left in it, will be lost.";
+
+		// THE LAST RUN'S SPOILS STILL LIE IN THE VAULT, AND A NEW DUNGEON CLEARS THEM
+		private void ConfirmClearVault( Mobile from, DemonicSigil sigil )
+		{
+			SayTo( from, "Your spoils still lie in my vault. Shall I clear it for the new trial?" );
+			from.SendGump( new ConfirmationGump( from, "Empty the Vault?",
+				"Your spoils from the last dungeon still lie in my vault to the east." + VaultWarning + "<br><br>Open the way with your new sigil anyway?",
+				delegate
+				{
+					if ( Deleted || sigil.Deleted || !sigil.IsChildOf( from.Backpack ) )
+						return;
+
+					PlaceSigil( from, sigil, true );
 				} ) );
 		}
 

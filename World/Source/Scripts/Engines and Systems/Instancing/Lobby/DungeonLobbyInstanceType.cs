@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Server;
 using Server.Items;
 using Server.Mobiles;
+using Server.Timers;
 
 namespace Server.Engines.Instancing
 {
@@ -20,6 +21,14 @@ namespace Server.Engines.Instancing
 		private const int DaisHeight = 5;
 		private const int DaisHue = 0x497;
 		private const int SigilOffsetX = 2;
+
+		// THE VAULT LEANS ON THE EAST WALL: ITS DOORWAY IS IN THAT WALL, ITS OWN WALLS RUN OUT TO VaultEast
+		private const int VaultWest = HalfSize + 1;
+		private const int VaultEast = HalfSize + 9;
+		private const int VaultHalf = 4;
+
+		// WHERE THE RUN'S CHEST STANDS, AS AN OFFSET FROM THE CENTRE
+		private const int VaultChestX = 13;
 
 		private const int WallEastWest = 0x241;
 		private const int WallNorthSouth = 0x242;
@@ -48,10 +57,55 @@ namespace Server.Engines.Instancing
 		public override Rectangle3D RegionFootprint()
 		{
 			int size = HalfSize + 2;
-			return new Rectangle3D( new Point3D( CenterX - size, CenterY - size, sbyte.MinValue ), new Point3D( CenterX + size + 1, CenterY + size + 1, sbyte.MaxValue ) );
+			return new Rectangle3D( new Point3D( CenterX - size, CenterY - size, sbyte.MinValue ), new Point3D( CenterX + VaultEast + 3, CenterY + size + 1, sbyte.MaxValue ) );
 		}
 
 		public static Point3D DaisTop { get { return new Point3D( CenterX, CenterY + DaisOffsetY, FloorZ + DaisHeight ); } }
+
+		// A FALLEN BOSS'S CHEST AND ITS SHOWER OF COIN LAND IN THE HALL'S VAULT
+		public static void StockVault( Map map, Item chest, int piles )
+		{
+			chest.MoveToWorld( new Point3D( CenterX + VaultChestX, CenterY, FloorZ ), map );
+
+			for ( int i = 0; i < piles; i++ )
+				new GoodiesTimer( map, CenterX + Utility.RandomMinMax( VaultWest + 1, VaultEast - 1 ), CenterY + Utility.RandomMinMax( 1 - VaultHalf, VaultHalf - 1 ) ).Start();
+		}
+
+		// THE CHEST AND ANYTHING LEFT LYING LOOSE; THE ROOM'S OWN FIXTURES STAY
+		private static bool IsVaultLoot( Item item )
+		{
+			return item is DungeonBossChest || item.Movable;
+		}
+
+		private static List<Item> GetVaultLoot( Map map )
+		{
+			List<Item> loot = new List<Item>();
+			if ( map == null )
+				return loot;
+
+			IPooledEnumerable eable = map.GetItemsInBounds( new Rectangle2D( new Point2D( CenterX + VaultWest + 1, CenterY - VaultHalf + 1 ), new Point2D( CenterX + VaultEast, CenterY + VaultHalf ) ) );
+			foreach ( Item item in eable )
+			{
+				if ( item.Parent == null && IsVaultLoot( item ) )
+					loot.Add( item );
+			}
+			eable.Free();
+
+			return loot;
+		}
+
+		public static bool VaultHasLoot( Map map )
+		{
+			return GetVaultLoot( map ).Count > 0;
+		}
+
+		// A NEW DUNGEON TAKES THE PLACE OF THE LAST ONE'S SPOILS
+		public static void ClearVault( Map map )
+		{
+			List<Item> loot = GetVaultLoot( map );
+			for ( int i = 0; i < loot.Count; i++ )
+				loot[i].Delete();
+		}
 
 		public override Serial OwnerKey( Mobile m )
 		{
@@ -151,6 +205,7 @@ namespace Server.Engines.Instancing
 					Place( map, new Static( 0x500 + Utility.Random( 4 ) ), x, y, z, 0 );
 
 			BuildWalls( map, cx, cy, z );
+			BuildVault( map, cx, cy, z );
 			BuildDais( map, dx, dy, z );
 			BuildPentagram( map, cx, cy, z );
 
@@ -192,13 +247,45 @@ namespace Server.Engines.Instancing
 			for ( int y = north + 1; y < south; y++ )
 			{
 				Place( map, new Static( WallNorthSouth ), west, y, z, 0 );
-				Place( map, new Static( WallNorthSouth ), east, y, z, 0 );
+
+				// THE VAULT'S DOORWAY
+				if ( y != cy )
+					Place( map, new Static( WallNorthSouth ), east, y, z, 0 );
 			}
 
 			Place( map, new Static( WallNorthwestCorner ), west, north, z, 0 );
 			Place( map, new Static( WallEastWest ), east, north, z, 0 );
 			Place( map, new Static( WallNorthSouth ), west, south, z, 0 );
 			Place( map, new Static( WallSoutheastPost ), east, south, z, 0 );
+		}
+
+		// A SMALL ROOM OFF THE EAST WALL WHERE EACH FALLEN BOSS'S TREASURE IS LAID
+		private static void BuildVault( Map map, int cx, int cy, int z )
+		{
+			int west = cx + VaultWest, east = cx + VaultEast;
+			int north = cy - VaultHalf, south = cy + VaultHalf;
+
+			for ( int x = west + 1; x < east; x++ )
+				for ( int y = north + 1; y < south; y++ )
+					Place( map, new Static( 0x500 + Utility.Random( 4 ) ), x, y, z, 0 );
+
+			for ( int x = west + 1; x < east; x++ )
+			{
+				Place( map, new Static( WallEastWest ), x, north, z, 0 );
+				Place( map, new Static( WallEastWest ), x, south, z, 0 );
+			}
+
+			for ( int y = north + 1; y < south; y++ )
+				Place( map, new Static( WallNorthSouth ), east, y, z, 0 );
+
+			Place( map, new Static( WallEastWest ), east, north, z, 0 );
+			Place( map, new Static( WallSoutheastPost ), east, south, z, 0 );
+
+			Place( map, new BrazierTall(), east - 1, north + 1, z, -1 );
+			Place( map, new BrazierTall(), east - 1, south - 1, z, -1 );
+
+			// THE DOORWAY THROUGH THE HALL'S EAST WALL
+			Place( map, new Static( 0x500 + Utility.Random( 4 ) ), west, cy, z, 0 );
 		}
 
 		// THE CHAMPION PLATFORM: A 3X3 TOP WITH STAIRS ON EVERY SIDE
