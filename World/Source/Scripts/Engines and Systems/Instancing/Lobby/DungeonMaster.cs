@@ -1,6 +1,7 @@
 using System;
 using Server;
 using Server.Engines.CannedEvil;
+using Server.Gumps;
 using Server.Items;
 using Server.Mobiles;
 
@@ -169,7 +170,7 @@ namespace Server.Engines.Instancing
 
 		private bool PortalIsOpen { get { return m_Portal != null && !m_Portal.Deleted; } }
 
-		// THE ORB BESIDE HIM IS WHERE A TRIAL IS CHOSEN; SPEAKING TO HIM ONLY POINTS THE WAY
+		// THE PEDESTAL BESIDE HIM WAITS EMPTY FOR A DEMONIC SIGIL
 		public void UseSigil( Mobile from )
 		{
 			Interact( from, true );
@@ -189,28 +190,31 @@ namespace Server.Engines.Instancing
 				SayTo( from, String.Format( "The way is open to {0}: {1}, {2}. Climb the dais and step through.",
 					def != null ? def.Name : m_Portal.DungeonName, m_Portal.Difficulty, GetTimeLimitLabel( m_Portal.TimeLimit ).ToLower() ) );
 			}
-			else if ( m_Spent )
+			else if ( m_Spent && !atSigil )
 			{
-				SayTo( from, "Your trial here is done. The gate behind you leads home." );
+				SayTo( from, SpentLine );
 			}
-			else if ( !atSigil )
+			else if ( atSigil )
 			{
-				SayTo( from, "Lay your hand upon the sigil at my side and choose your trial." );
+				from.SendMessage( "The pedestal is empty. A demonic sigil belongs here." );
 			}
 			else
 			{
-				m_Sigil.SetOrb( true );
-
-				from.CloseGump( typeof( DungeonMasterGump ) );
-				from.SendGump( new DungeonMasterGump( from, this, Difficulty.Normal, 1 ) );
+				AskForSigil( from );
 			}
+		}
+
+		public void AskForSigil( Mobile from )
+		{
+			Direction = GetDirectionTo( from );
+			SayTo( from, "Place the sigil upon the pedestal at my side, and I will open the way." );
 		}
 
 		private static readonly string[] Greetings = new string[]
 		{
-			"Ah, a visitor! Touch the sigil at my side and tell me how much danger you can stomach.",
-			"Welcome to my hall. Lay your hand on the sigil beside me when you are ready to be tested.",
-			"Another soul through the rift. Come, the sigil at my side will show you your trials."
+			"Ah, a visitor! You carry a sigil? Place it upon the pedestal at my side.",
+			"Welcome to my hall. Lay your sigil upon the pedestal beside me when you are ready to be tested.",
+			"Another soul through the rift. Place your sigil upon the pedestal at my side, and I will open the way."
 		};
 
 		// A WORD FOR EACH ARRIVAL THROUGH THE RIFT, ONCE THEY HAVE HAD A MOMENT TO SEE THE HALL
@@ -228,11 +232,13 @@ namespace Server.Engines.Instancing
 				else if ( PortalIsOpen )
 					SayTo( from, "Your companions have already chosen. Climb the dais and step through." );
 				else if ( m_Spent )
-					SayTo( from, "Your trial here is done. The gate behind you leads home." );
+					SayTo( from, SpentLine );
 				else
 					SayTo( from, Greetings[Utility.Random( Greetings.Length )] );
 			} );
 		}
+
+		private const string SpentLine = "Your trial here is done. Lay another sigil upon the pedestal, or take the gate behind you home.";
 
 		// HIS VOICE CARRIES TO EVERYONE IN THE GIVEN MAP, OR TO ONE PLAYER
 		public void Speak( Remark remark, Map map )
@@ -255,28 +261,109 @@ namespace Server.Engines.Instancing
 
 		public bool CanOpenFor( Mobile from )
 		{
-			return !Deleted && HasSigil && !m_Spent && !m_Opening && !PortalIsOpen && Object.ReferenceEquals( from.Map, Map ) && from.InRange( this, 12 );
+			return !Deleted && HasSigil && !m_Opening && !PortalIsOpen && Object.ReferenceEquals( from.Map, Map ) && from.InRange( this, 12 );
 		}
 
-		public void OpenPortal( Mobile from, Difficulty difficulty, TimeSpan timeLimit )
+		// A SIGIL LAID ON THE PEDESTAL: HE TAKES IT UP A MOMENT LATER AND HURLS IT AT THE DAIS. FALSE LEAVES THE SIGIL WITH ITS BEARER
+		public bool PlaceSigil( Mobile from, DemonicSigil sigil )
 		{
-			if ( !CanOpenFor( from ) )
-				return;
+			Direction = GetDirectionTo( from );
 
-			DungeonInstanceType.DungeonInstanceDefinition def = DungeonInstanceType.Instance.GetRandomDefinition();
-			if ( def == null )
+			if ( m_Opening )
 			{
-				SayTo( from, "Every road is closed to me today. Come back another time." );
-				return;
+				Interact( from, false );
+				return false;
 			}
 
+			DungeonInstanceType.DungeonInstanceDefinition def = sigil.Definition;
+			if ( def == null )
+			{
+				SayTo( from, "That sigil is dark. Whatever it led to is gone." );
+				return false;
+			}
+
+			if ( !sigil.Chosen )
+			{
+				SayTo( from, "Not so fast. Hold the sigil and tell me how you would face it." );
+				from.SendGump( new DemonicSigilGump( from, sigil, Difficulty.Normal, 1 ) );
+				return false;
+			}
+
+			if ( PortalIsOpen )
+			{
+				ConfirmAbort( from, sigil );
+				return false;
+			}
+
+			if ( !CanOpenFor( from ) )
+				return false;
+
+			Difficulty difficulty = sigil.ChosenDifficulty;
+			TimeSpan timeLimit = sigil.ChosenTimeLimit;
+			sigil.Delete();
+
+			// A HALL TAKES ANOTHER SIGIL ONCE ITS LAST DUNGEON IS GONE; THAT DUNGEON WAS CLEANED UP BEFORE IT WAS MARKED SPENT
+			m_Spent = false;
 			m_Opening = true;
-			Say( "So be it! Stand back..." );
+			m_Sigil.SetOrb( true );
+			Effects.PlaySound( m_Sigil.OrbLocation, m_Sigil.Map, 0x1F5 );
 
 			Map map = Map;
 			Point3D top = DungeonLobbyInstanceType.DaisTop;
 
-			PlayOpening( map, top, delegate { FinishOpening( map, top, def, difficulty, timeLimit ); } );
+			Timer.DelayCall( TimeSpan.FromSeconds( 1.5 ), delegate
+			{
+				if ( Deleted || !HasSigil )
+				{
+					m_Opening = false;
+					return;
+				}
+
+				Say( String.Format( "{0}{1}! So be it. Stand back...", Char.ToUpper( def.Name[0] ), def.Name.Substring( 1 ) ) );
+				PlayOpening( map, top, delegate { FinishOpening( map, top, def, difficulty, timeLimit ); } );
+			} );
+
+			return true;
+		}
+
+		// ONLY ONE WAY STANDS OPEN AT A TIME; A NEW SIGIL CLOSES THE OLD ONE, FINISHED OR NOT, ONCE ITS BEARER AGREES
+		private void ConfirmAbort( Mobile from, DemonicSigil sigil )
+		{
+			DungeonLobbyPortal portal = m_Portal;
+			DungeonInstanceType.DungeonInstanceDefinition old = DungeonInstanceType.Instance.FindDefinition( portal.DungeonName );
+
+			SayTo( from, "The way already stands open. Shall I close it?" );
+			from.SendGump( new ConfirmationGump( from, "Close the Open Way?",
+				String.Format( "The way to {0} still stands open. Closing it ends that dungeon: anyone still inside is pulled back to this hall, and whatever remains there is lost.<br><br>Close it and open the way with your new sigil?",
+					old != null ? old.Name : portal.DungeonName ),
+				delegate
+				{
+					if ( Deleted || sigil.Deleted || !sigil.IsChildOf( from.Backpack ) )
+						return;
+
+					if ( m_Portal == portal )
+						AbortPortal();
+
+					PlaceSigil( from, sigil );
+				} ) );
+		}
+
+		// THE DUNGEON IS FREED WHILE ITS PORTAL STILL STANDS, SO THOSE INSIDE ARE SENT BACK TO THIS HALL
+		private void AbortPortal()
+		{
+			DungeonLobbyPortal portal = m_Portal;
+			m_Portal = null;
+
+			if ( portal == null || portal.Deleted )
+				return;
+
+			DungeonInstanceType.Instance.CleanupInstance( portal.Serial );
+
+			Effects.SendLocationParticles( EffectItem.Create( portal.Location, portal.Map, EffectItem.DefaultDuration ), 0x3728, 8, 20, 0x21, 0, 5042, 0 );
+			Effects.PlaySound( portal.Location, portal.Map, 0x1FE );
+			portal.Delete();
+
+			Say( "So be it. The old way closes." );
 		}
 
 		// THE GRAB, THE THROW AND THE BLASTS ON THE DAIS; FINISH RUNS WHEN THE LAST BLAST HAS SETTLED
@@ -357,7 +444,7 @@ namespace Server.Engines.Instancing
 
 			m_Portal = null;
 			m_Spent = true;
-			Say( "The way has closed. Your trial here is done." );
+			Say( "The way has closed. Bring me another sigil if you hunger for more." );
 		}
 
 		public override void Serialize( GenericWriter writer )

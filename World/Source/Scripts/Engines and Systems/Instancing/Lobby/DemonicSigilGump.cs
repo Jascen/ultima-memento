@@ -2,11 +2,12 @@ using System;
 using Server;
 using Server.Gumps;
 using Server.Network;
+using Server.Targeting;
 
 namespace Server.Engines.Instancing
 {
 	// THE CHAMPION SKULL GUMP'S LAYOUT: REWARDS ON TOP, THEN THE SLIDERS THAT IMPROVE THEM
-	public class DungeonMasterGump : Gump
+	public class DemonicSigilGump : Gump
 	{
 		private enum Buttons
 		{
@@ -17,27 +18,27 @@ namespace Server.Engines.Instancing
 
 		private const int SliderWidth = 550;
 
-		private readonly DungeonMaster m_Master;
+		private readonly DemonicSigil m_Sigil;
 		private readonly Difficulty m_Difficulty;
 		private readonly int m_TimeIndex;
 
-		public DungeonMasterGump( Mobile from, DungeonMaster master, Difficulty difficulty, int timeIndex ) : base( 50, 50 )
+		public DemonicSigilGump( Mobile from, DemonicSigil sigil, Difficulty difficulty, int timeIndex ) : base( 50, 50 )
 		{
-			m_Master = master;
+			m_Sigil = sigil;
 			m_Difficulty = DungeonInstanceType.ClampDifficulty( difficulty );
 			m_TimeIndex = Math.Max( 0, Math.Min( DungeonMaster.TimeLimits.Length - 1, timeIndex ) );
 
-			from.CloseGump( typeof( DungeonMasterGump ) );
+			from.CloseGump( typeof( DemonicSigilGump ) );
 
 			AddImage( 0, 0, 9582, Server.Misc.PlayerSettings.GetGumpHue( from ) );
 
 			int x = 10;
 			int y = 10;
-			TextDefinition.AddHtmlText( this, x, y, 550, 20, String.Format( "Dungeon Master - {0}", master.Name ), HtmlColors.COOL_BLUE );
+			TextDefinition.AddHtmlText( this, x, y, 550, 20, "Demonic Sigil", HtmlColors.COOL_BLUE );
 			x += 10;
 			y += 20;
 
-			TextDefinition.AddHtmlText( this, x, y, 540, 40, "I will open the way to a dungeon of my choosing. Defeat its master before your time runs out.", HtmlColors.COOL_BLUE );
+			TextDefinition.AddHtmlText( this, x, y, 540, 40, String.Format( "This sigil opens the way to {0}. Defeat its master before your time runs out.", sigil.Definition != null ? sigil.Definition.Name : "a lost dungeon" ), HtmlColors.COOL_BLUE );
 			y += 40;
 
 			AddRewards( x, y, DungeonMaster.TimeLimits[m_TimeIndex] );
@@ -51,7 +52,7 @@ namespace Server.Engines.Instancing
 			x = 471;
 			y = 350;
 			AddButton( x, y, 4005, 4007, (int)Buttons.Open, GumpButtonType.Reply, 0 );
-			TextDefinition.AddHtmlText( this, x + 33, y + 3, 100, 20, "OPEN THE WAY", HtmlColors.COOL_BLUE );
+			TextDefinition.AddHtmlText( this, x + 33, y + 3, 100, 20, "I am ready", HtmlColors.COOL_BLUE );
 		}
 
 		private void AddRewards( int x, int y, TimeSpan limit )
@@ -112,29 +113,56 @@ namespace Server.Engines.Instancing
 		public override void OnResponse( NetState state, RelayInfo info )
 		{
 			Mobile from = state.Mobile;
-			if ( from == null || info.ButtonID == 0 || m_Master == null || m_Master.Deleted )
+			if ( from == null || info.ButtonID == 0 || m_Sigil == null || m_Sigil.Deleted || !m_Sigil.IsChildOf( from.Backpack ) )
 				return;
 
 			int id = info.ButtonID;
 
 			if ( id == (int)Buttons.Open )
 			{
-				if ( !m_Master.CanOpenFor( from ) )
+				DungeonMaster master = DemonicSigil.FindMaster( from );
+				if ( master == null )
 				{
-					from.SendMessage( "The Dungeon Master cannot open the way for you now." );
+					from.SendMessage( 0x22, "The sigil throbs with demonic power. It must be returned through a demonic rift." );
 					return;
 				}
 
-				m_Master.OpenPortal( from, m_Difficulty, DungeonMaster.TimeLimits[m_TimeIndex] );
+				m_Sigil.Choose( m_Difficulty, m_TimeIndex );
+				from.SendMessage( "Target the pedestal to place the sigil upon it." );
+				from.Target = new PedestalTarget( m_Sigil );
 			}
 			else if ( id >= (int)Buttons.TimeLimitBase )
 			{
-				from.SendGump( new DungeonMasterGump( from, m_Master, m_Difficulty, id - (int)Buttons.TimeLimitBase ) );
+				from.SendGump( new DemonicSigilGump( from, m_Sigil, m_Difficulty, id - (int)Buttons.TimeLimitBase ) );
 			}
 			else if ( id >= (int)Buttons.DifficultyBase )
 			{
-				from.SendGump( new DungeonMasterGump( from, m_Master, (Difficulty)( id - (int)Buttons.DifficultyBase ), m_TimeIndex ) );
+				from.SendGump( new DemonicSigilGump( from, m_Sigil, (Difficulty)( id - (int)Buttons.DifficultyBase ), m_TimeIndex ) );
 			}
+		}
+	}
+
+	public class PedestalTarget : Target
+	{
+		private readonly DemonicSigil m_Sigil;
+
+		public PedestalTarget( DemonicSigil sigil ) : base( 3, false, TargetFlags.None )
+		{
+			m_Sigil = sigil;
+		}
+
+		protected override void OnTarget( Mobile from, object targeted )
+		{
+			if ( m_Sigil.Deleted || !m_Sigil.IsChildOf( from.Backpack ) )
+				return;
+
+			DungeonMasterSigilPart part = targeted as DungeonMasterSigilPart;
+			DungeonMasterSigil pedestal = part != null ? part.Addon as DungeonMasterSigil : null;
+
+			if ( pedestal == null )
+				from.SendMessage( "The sigil belongs on the pedestal beside the Dungeon Master." );
+			else
+				pedestal.OnSigilDropped( part, from, m_Sigil );
 		}
 	}
 }
