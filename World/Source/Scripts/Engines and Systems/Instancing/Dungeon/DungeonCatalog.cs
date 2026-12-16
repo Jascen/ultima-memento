@@ -207,7 +207,6 @@ namespace Server.Engines.Instancing
 		public sealed class DungeonInstanceDefinition
 		{
 			private readonly BaseRegion[] m_ConnectedRegions;
-			private readonly Rectangle3D[][] m_RegionAreas;
 			private readonly Rectangle3D[] m_Area;
 
 			public int Index;
@@ -230,19 +229,10 @@ namespace Server.Engines.Instancing
 				DisplayName = String.Format( "{0}: {1}", MapName, Name );
 
 				List<BaseRegion> connected;
-				List<List<Rectangle3D>> regionAreas;
-				BuildCloneArea( region, catalog, out connected, out regionAreas );
+				List<Rectangle3D> all;
+				BuildCloneArea( region, catalog, out connected, out all );
 
 				m_ConnectedRegions = connected.ToArray();
-				m_RegionAreas = new Rectangle3D[regionAreas.Count][];
-				List<Rectangle3D> all = new List<Rectangle3D>();
-
-				for ( int i = 0; i < regionAreas.Count; i++ )
-				{
-					m_RegionAreas[i] = regionAreas[i].ToArray();
-					all.AddRange( regionAreas[i] );
-				}
-
 				m_Area = all.ToArray();
 				Landing = GetLandingFor( region, catalog, m_Area );
 				WalkOutExits = !HasTeleporterExit( catalog, Map, m_Area );
@@ -252,12 +242,6 @@ namespace Server.Engines.Instancing
 					if ( r.Spawns != null )
 						SpawnCount += r.Spawns.Length;
 				}
-			}
-
-			// THE REGION'S RECTANGLES PLUS PADS FOR ITS TELEPORTERS JUST OUTSIDE THEM
-			public Rectangle3D[] GetRegionArea( int index )
-			{
-				return (Rectangle3D[])m_RegionAreas[index].Clone();
 			}
 
 			public bool Contains( Point3D loc )
@@ -291,14 +275,12 @@ namespace Server.Engines.Instancing
 			}
 
 			// THE ROOT REGION PLUS THE DUNGEON REGIONS ITS TELEPORTERS LEAD INTO; ANY OTHER DESTINATION IS AN EXIT
-			private static void BuildCloneArea( BaseRegion root, CatalogIndex catalog, out List<BaseRegion> connected, out List<List<Rectangle3D>> regionAreas )
+			private static void BuildCloneArea( BaseRegion root, CatalogIndex catalog, out List<BaseRegion> connected, out List<Rectangle3D> all )
 			{
 				connected = new List<BaseRegion>();
-				regionAreas = new List<List<Rectangle3D>>();
-				List<Rectangle3D> all = new List<Rectangle3D>( root.Area );
+				all = new List<Rectangle3D>( root.Area );
 
 				connected.Add( root );
-				regionAreas.Add( new List<Rectangle3D>( root.Area ) );
 
 				List<TeleportLink> links = catalog.LinksFrom( root.Map );
 				bool changed = true;
@@ -309,7 +291,7 @@ namespace Server.Engines.Instancing
 
 					foreach ( TeleportLink link in links )
 					{
-						if ( !Object.ReferenceEquals( link.DestMap, root.Map ) || !Contains( all, link.Location, FunctionalItemMargin ) )
+						if ( !Object.ReferenceEquals( link.DestMap, root.Map ) || !Contains( all, link.Location, 0 ) )
 							continue;
 
 						BaseRegion destination = catalog.FindRegion( root.Map, link.Dest, link.ViaDoor );
@@ -317,23 +299,9 @@ namespace Server.Engines.Instancing
 							continue;
 
 						connected.Add( destination );
-						regionAreas.Add( new List<Rectangle3D>( destination.Area ) );
 						all.AddRange( destination.Area );
 						changed = true;
 					}
-				}
-
-				// A TELEPORTER INTO THE DUNGEON JUST OUTSIDE ITS RECTANGLES IS A STAIR THE REGION DATA MISSED
-				foreach ( TeleportLink link in links )
-				{
-					if ( Contains( all, link.Location, 0 ) || !Contains( all, link.Location, FunctionalItemMargin ) )
-						continue;
-
-					if ( !Object.ReferenceEquals( link.DestMap, root.Map ) || !Contains( all, link.Dest, 0 ) )
-						continue;
-
-					Rectangle3D pad = new Rectangle3D( new Point3D( link.Location.X - 1, link.Location.Y - 1, Region.MinZ ), new Point3D( link.Location.X + 2, link.Location.Y + 2, Region.MaxZ ) );
-					regionAreas[NearestRegion( regionAreas, link.Location )].Add( pad );
 				}
 			}
 
@@ -346,29 +314,6 @@ namespace Server.Engines.Instancing
 				}
 
 				return false;
-			}
-
-			private static int NearestRegion( List<List<Rectangle3D>> regionAreas, Point3D p )
-			{
-				int best = 0;
-				int bestDistance = int.MaxValue;
-
-				for ( int i = 0; i < regionAreas.Count; i++ )
-				{
-					foreach ( Rectangle3D r in regionAreas[i] )
-					{
-						int dx = Math.Max( 0, Math.Max( r.Start.X - p.X, p.X - ( r.End.X - 1 ) ) );
-						int dy = Math.Max( 0, Math.Max( r.Start.Y - p.Y, p.Y - ( r.End.Y - 1 ) ) );
-
-						if ( dx + dy < bestDistance )
-						{
-							bestDistance = dx + dy;
-							best = i;
-						}
-					}
-				}
-
-				return best;
 			}
 
 			// DUNGEONS NO TELEPORTER LEADS INTO: WHERE THE GAME'S OWN PORTALS AND MAPS BRING PLAYERS IN
