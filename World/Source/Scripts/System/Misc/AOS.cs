@@ -61,7 +61,9 @@ namespace Server
 			
 			if (from != null && !from.CanBeHarmful(m))
 			{
-				Console.WriteLine("[WARNING]: Unconsented damage was prevented! ({0} against {1})", from.Name, m.Name);
+				if (!from.Deleted)
+					Console.WriteLine("[WARNING]: Unconsented damage was prevented! ({0} against {1})", from.Name, m.Name);
+
 				return 0;
 			}
 
