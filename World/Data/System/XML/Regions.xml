@@ -21,7 +21,9 @@
 
 		// CAVE
 		<region type="DungeonRegion" priority="50" name="the Undersea Pass">
-			<rect x="6272" y="3595" width="188" height="387" />
+			<rect x="6320" y="3778" width="140" height="191" />
+			<rect x="6272" y="3595" width="188" height="183" />
+			<rect x="6272" y="3969" width="188" height="13" />
 			<rect x="6251" y="3231" width="133" height="370" />
 		</region>
 		<region type="DungeonRegion" priority="50" name="the Ancient Elven Mine">
@@ -307,7 +309,8 @@
 				</spawning>
 		</region>
 		<region type="DungeonRegion" priority="50" name="Morgaelin's Inferno">
-			<rect x="6883" y="529" width="260" height="346" />
+			<rect x="6883" y="621" width="260" height="254" />
+			<rect x="6931" y="529" width="212" height="92" />
 			<rect x="6662" y="909" width="360" height="444" />
 			<rect x="7017" y="958" width="121" height="234" />
 			<rect x="5990" y="2092" width="89" height="146" />
@@ -1027,7 +1030,9 @@
 				</spawning>
 		</region>
 		<region type="DungeonRegion" priority="80" name="the Cave of the Zuluu">
-			<rect x="6211" y="3106" width="224" height="246" />
+			<rect x="6211" y="3136" width="224" height="216" />
+			<rect x="6211" y="3106" width="169" height="30" />
+			<rect x="6422" y="3106" width="13" height="30" />
 			<rect x="6932" y="3779" width="165" height="156" />
 			<rect x="6625" y="3618" width="57" height="82" />
 				<spawning>
@@ -1065,7 +1070,10 @@
 			<music name="Doom" />
 		</region>
 		<region type="DungeonRegion" priority="50" name="the Cave of Banished Mages">
-			<rect x="46" y="3259" width="619" height="672" />
+			<rect x="46" y="3259" width="619" height="528" />
+			<rect x="46" y="3899" width="619" height="32" />
+			<rect x="46" y="3787" width="391" height="112" />
+			<rect x="641" y="3787" width="24" height="112" />
 			<rect x="228" y="3267" width="210" height="63" />
 			<rect x="429" y="3291" width="225" height="115" />
 			<rect x="423" y="3400" width="191" height="228" />
