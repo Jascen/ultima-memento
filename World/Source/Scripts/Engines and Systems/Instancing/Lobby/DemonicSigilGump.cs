@@ -34,7 +34,11 @@ namespace Server.Engines.Instancing
 
 			int x = 10;
 			int y = 10;
-			TextDefinition.AddHtmlText( this, x, y, 550, 20, "Demonic Sigil", HtmlColors.COOL_BLUE );
+			TextDefinition.AddHtmlText( this, x, y, 270, 20, "Demonic Sigil", HtmlColors.COOL_BLUE );
+
+			DungeonComplexity complexity = DungeonComplexity.Find( sigil.Definition );
+			if ( complexity != null )
+				TextDefinition.AddHtmlText( this, x + 280, y, 270, 20, String.Format( "<RIGHT>Complexity: {0}</RIGHT>", complexity.Label ), HtmlColors.COOL_BLUE );
 			x += 10;
 			y += 20;
 

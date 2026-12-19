@@ -81,6 +81,9 @@ namespace Server.Engines.Instancing
 		private static bool AuditDefinition( Mobile probe, DungeonInstanceType.DungeonInstanceDefinition def, StreamWriter w, StreamWriter json )
 		{
 			w.WriteLine( "=== [{0}] {1} | spawns {2}", def.Index, def.DisplayName, def.SpawnCount );
+
+			DungeonComplexity complexity = DungeonComplexity.Find( def );
+			w.WriteLine( complexity != null ? String.Format( "  complexity group: {0}", complexity.Label ) : "  complexity group: NONE (ADD IT TO DungeonComplexity)" );
 			w.WriteLine( "  landing {0} in-area={1} standable={2}{3}", def.Landing, def.Contains( def.Landing ), def.Map.CanFit( def.Landing.X, def.Landing.Y, def.Landing.Z, 16, false, false, true ),
 				def.WalkOutExits ? " | exits on foot" : "" );
 			ReportRealExits( def, w );

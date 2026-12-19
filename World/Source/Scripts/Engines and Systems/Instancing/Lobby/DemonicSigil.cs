@@ -122,6 +122,10 @@ namespace Server.Engines.Instancing
 
 			DungeonInstanceType.DungeonInstanceDefinition def = Definition;
 			list.Add( 1070722, def != null ? String.Format( "Opens the way to: {0}", def.Name ) : "Its power has faded" );
+
+			DungeonComplexity complexity = DungeonComplexity.Find( def );
+			if ( complexity != null )
+				list.Add( 1060658, "Complexity\t{0}", complexity.Label ); // ~1_val~: ~2_val~
 		}
 
 		public override void GetProperties( ObjectPropertyList list )
