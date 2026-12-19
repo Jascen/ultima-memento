@@ -1,21 +1,28 @@
 using System;
 using System.Collections.Generic;
-using Server;
 
 namespace Server.Engines.Instancing
 {
+	public enum Complexity
+	{
+		None = 0,
+		Simple,
+		Moderate,
+		Complex,
+		Labyrinthine
+	}
+
 	// HOW MUCH GROUND A DUNGEON COVERS, GROUPED FROM THE COMPLEXITY AUDIT: CAPS THE POINTS THAT WAKE ITS MASTER
 	public sealed class DungeonComplexity
 	{
-		public readonly int Rank;
-		public readonly string Label;
+		public readonly Complexity Complexity;
 		public readonly int NormalCap; // MOST POINTS A RUN REQUIRES AT NORMAL DIFFICULTY
 		private readonly string[] m_Dungeons;
 
 		// SIMPLEST FIRST; DUNGEONS BY REGION NAME, WHICH IS UNIQUE ACROSS THE FACETS
 		private static readonly DungeonComplexity[] m_Tiers = new DungeonComplexity[]
 		{
-			new DungeonComplexity( 0, "Simple", 35000,
+			new DungeonComplexity( Complexity.Simple, 35000,
 				"the Tomb of the Fallen Wizard",
 				"the Perinian Depths",
 				"the Undersea Pass",
@@ -47,7 +54,7 @@ namespace Server.Engines.Instancing
 				"the Ratmen Lair",
 				"the Pirate Cave" ),
 
-			new DungeonComplexity( 1, "Moderate", 80000,
+			new DungeonComplexity( Complexity.Moderate, 80000,
 				"the Tombs",
 				"the Cave of Banished Mages",
 				"the Dungeon of Time Awaits",
@@ -73,7 +80,7 @@ namespace Server.Engines.Instancing
 				"the Valley of Dark Druids",
 				"Dungeon Wrong" ),
 
-			new DungeonComplexity( 2, "Complex", 120000,
+			new DungeonComplexity( Complexity.Complex, 120000,
 				"the Crypts of Dracula",
 				"Dungeon Destard",
 				"the Halls of Ogrimar",
@@ -84,7 +91,7 @@ namespace Server.Engines.Instancing
 				"the Dungeon of the Mad Archmage",
 				"the Lodoria Catacombs" ),
 
-			new DungeonComplexity( 3, "Labyrinthine", 200000,
+			new DungeonComplexity( Complexity.Labyrinthine, 200000,
 				"the Ancient Sky Ship",
 				"the Vault of the Black Knight",
 				"the Hall of the Mountain King",
@@ -101,10 +108,9 @@ namespace Server.Engines.Instancing
 
 		private static Dictionary<string, DungeonComplexity> m_ByDungeon;
 
-		private DungeonComplexity( int rank, string label, int normalCap, params string[] dungeons )
+		private DungeonComplexity( Complexity complexity, int normalCap, params string[] dungeons )
 		{
-			Rank = rank;
-			Label = label;
+			Complexity = complexity;
 			NormalCap = normalCap;
 			m_Dungeons = dungeons;
 		}

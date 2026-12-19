@@ -125,7 +125,7 @@ namespace Server.Engines.Instancing
 
 			DungeonComplexity complexity = DungeonComplexity.Find( def );
 			if ( complexity != null )
-				list.Add( 1060658, "Complexity\t{0}", complexity.Label ); // ~1_val~: ~2_val~
+				list.Add( 1060658, "Complexity\t{0}", complexity.Complexity ); // ~1_val~: ~2_val~
 		}
 
 		public override void GetProperties( ObjectPropertyList list )

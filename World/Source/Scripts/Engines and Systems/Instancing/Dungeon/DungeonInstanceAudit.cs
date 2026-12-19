@@ -87,7 +87,7 @@ namespace Server.Engines.Instancing
 			w.WriteLine( "=== [{0}] {1} | spawns {2}", def.Index, def.DisplayName, def.SpawnCount );
 
 			DungeonComplexity complexity = DungeonComplexity.Find( def );
-			w.WriteLine( complexity != null ? String.Format( "  complexity group: {0}", complexity.Label ) : "  complexity group: NONE (ADD IT TO DungeonComplexity)" );
+			w.WriteLine( complexity != null ? String.Format( "  complexity group: {0}", complexity.Complexity ) : "  complexity group: NONE (ADD IT TO DungeonComplexity)" );
 			w.WriteLine( "  landing {0} in-area={1} standable={2}{3}", def.Landing, def.Contains( def.Landing ), def.Map.CanFit( def.Landing.X, def.Landing.Y, def.Landing.Z, 16, false, false, true ),
 				def.WalkOutExits ? " | exits on foot" : "" );
 			ReportRealExits( def, w );
@@ -330,7 +330,7 @@ namespace Server.Engines.Instancing
 
 			csv.WriteLine( "{0},{1},{2},{3},{4},{5},{6},{7:0.00},{8},{9:0.0},{10},{11},{12},{13},{14}",
 				def.Index, CsvField( def.DisplayName ), tiles, monsters.Count, unreached, totalPoints, required, density,
-				maxDepth, meanDepth, reachable ? thresholdDepth.ToString() : "", route.Count, truncated ? "true" : "false", CsvField( CloneKey( def ) ), complexity != null ? complexity.Label : "" );
+				maxDepth, meanDepth, reachable ? thresholdDepth.ToString() : "", route.Count, truncated ? "true" : "false", CsvField( CloneKey( def ) ), complexity != null ? complexity.Complexity.ToString() : "" );
 			csv.Flush();
 
 			/*

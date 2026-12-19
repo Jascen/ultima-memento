@@ -38,7 +38,7 @@ namespace Server.Engines.Instancing
 
 			DungeonComplexity complexity = DungeonComplexity.Find( sigil.Definition );
 			if ( complexity != null )
-				TextDefinition.AddHtmlText( this, x + 280, y, 270, 20, String.Format( "<RIGHT>Complexity: {0}</RIGHT>", complexity.Label ), HtmlColors.COOL_BLUE );
+				TextDefinition.AddHtmlText( this, x + 280, y, 270, 20, String.Format( "<RIGHT>Complexity: {0}</RIGHT>", complexity.Complexity ), HtmlColors.COOL_BLUE );
 			x += 10;
 			y += 20;
 
