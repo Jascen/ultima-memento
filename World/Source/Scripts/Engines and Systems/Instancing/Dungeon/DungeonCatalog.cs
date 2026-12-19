@@ -15,7 +15,16 @@ namespace Server.Engines.Instancing
 		{
 			"Stonegate Castle",
 			"the Halls of Undermountain",
-			"the Ice Fiend Lair"
+			"the Ice Fiend Lair",
+			"the Ancient Elven Mine",
+			"the Castle of Dracula",
+			"the Undersea Castle",
+
+			// Vordo. Could keep one but Players may not find the 2nd floor of dungeon
+			"Vordo's Dungeon",
+			"Vordo's Castle",
+			"the Kuldara Sewers",
+			"the Crypts of Kuldar",
 		};
 
 		private List<DungeonInstanceDefinition> m_Definitions;
