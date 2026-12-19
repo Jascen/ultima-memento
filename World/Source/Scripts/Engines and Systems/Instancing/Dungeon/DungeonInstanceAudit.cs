@@ -26,6 +26,7 @@ namespace Server.Engines.Instancing
 			List<DungeonInstanceType.DungeonInstanceDefinition> defs = DungeonInstanceType.Instance.Definitions;
 			string path = Path.Combine( Core.BaseDirectory, "DungeonAudit.txt" );
 			string jsonPath = Path.Combine( Core.BaseDirectory, "DungeonAudit.json" );
+			string csvPath = Path.Combine( Core.BaseDirectory, "DungeonComplexity.csv" );
 			int audited = 0, clean = 0;
 
 			bool oldIgnoreDoors = Server.Movement.MovementImpl.AlwaysIgnoreDoors;
@@ -35,8 +36,10 @@ namespace Server.Engines.Instancing
 			{
 				using ( StreamWriter writer = new StreamWriter( path ) )
 				using ( StreamWriter json = new StreamWriter( jsonPath ) )
+				using ( StreamWriter csv = new StreamWriter( csvPath ) )
 				{
 					json.WriteLine( "[" );
+					csv.WriteLine( ComplexityHeader );
 					bool first = true;
 
 					for ( int i = 0; i < defs.Count; i++ )
@@ -49,7 +52,7 @@ namespace Server.Engines.Instancing
 							json.WriteLine( "," );
 						first = false;
 
-						bool ok = AuditDefinition( probe, def, writer, json );
+						bool ok = AuditDefinition( probe, def, writer, json, csv );
 						audited++;
 						if ( ok )
 							clean++;
@@ -64,6 +67,7 @@ namespace Server.Engines.Instancing
 			}
 
 			probe.SendMessage( "Audited {0} dungeon(s): {1} passed (no escape, an exit reachable). Report: {2}", audited, clean, path );
+			probe.SendMessage( "Complexity: {0}", csvPath );
 		}
 
 		private static bool Matches( DungeonInstanceType.DungeonInstanceDefinition def, string filter )
@@ -78,7 +82,7 @@ namespace Server.Engines.Instancing
 			return def.DisplayName.IndexOf( filter, StringComparison.OrdinalIgnoreCase ) >= 0;
 		}
 
-		private static bool AuditDefinition( Mobile probe, DungeonInstanceType.DungeonInstanceDefinition def, StreamWriter w, StreamWriter json )
+		private static bool AuditDefinition( Mobile probe, DungeonInstanceType.DungeonInstanceDefinition def, StreamWriter w, StreamWriter json, StreamWriter csv )
 		{
 			w.WriteLine( "=== [{0}] {1} | spawns {2}", def.Index, def.DisplayName, def.SpawnCount );
 
@@ -110,7 +114,7 @@ namespace Server.Engines.Instancing
 
 			try
 			{
-				clean = Walk( probe, def, map, w, json );
+				clean = Walk( probe, def, map, DungeonInstanceType.Instance.GetMonsterPoints( inst ), DungeonInstanceType.Instance.GetRequiredPoints( inst ), w, json, csv );
 				ReportCopiedContent( def, map, w );
 			}
 			finally
@@ -136,7 +140,7 @@ namespace Server.Engines.Instancing
 			public Direction Dir;
 		}
 
-		private static bool Walk( Mobile probe, DungeonInstanceType.DungeonInstanceDefinition def, Map map, StreamWriter w, StreamWriter json )
+		private static bool Walk( Mobile probe, DungeonInstanceType.DungeonInstanceDefinition def, Map map, Dictionary<Mobile, int> monsters, int required, StreamWriter w, StreamWriter json, StreamWriter csv )
 		{
 			Dictionary<long, Step> steps = new Dictionary<long, Step>();
 			List<string> plan = new List<string>();
@@ -153,11 +157,18 @@ namespace Server.Engines.Instancing
 			List<string> exits = new List<string>();
 			List<string> realWorld = new List<string>();
 
+			// HOW MANY STEPS EACH TILE IS FROM THE LANDING, AND THE TILE IT WAS FIRST REACHED FROM
+			Dictionary<long, int> distance = new Dictionary<long, int>();
+			Dictionary<long, long> parent = new Dictionary<long, long>();
+
 			Enqueue( queue, visited, def.Landing );
+			distance[Key3D( def.Landing )] = 0;
 
 			while ( queue.Count > 0 && visited.Count < MaxVisited )
 			{
 				Point3D p = queue.Dequeue();
+				long pKey = Key3D( p );
+				int nextDistance = distance[pKey] + 1;
 
 				List<Link> here;
 				if ( links.TryGetValue( Key2D( p.X, p.Y ), out here ) )
@@ -179,7 +190,8 @@ namespace Server.Engines.Instancing
 							if ( !def.Contains( link.Dest ) )
 								voidTeleports.Add( String.Format( "{0} {1} -> {2} ({3})", link.Item.GetType().Name, link.Item.Location, link.Dest, DescribeRegion( link.Dest, baseMap ) ) );
 
-							Enqueue( queue, visited, link.Dest );
+							if ( Enqueue( queue, visited, link.Dest ) )
+								Reached( distance, parent, link.Dest, pKey, nextDistance );
 						}
 						else
 						{
@@ -217,6 +229,7 @@ namespace Server.Engines.Instancing
 						step.From = p;
 						step.Dir = Directions[d];
 						steps[Key3D( next )] = step;
+						Reached( distance, parent, next, pKey, nextDistance );
 					}
 				}
 			}
@@ -235,12 +248,173 @@ namespace Server.Engines.Instancing
 				def.Index, Quote( def.DisplayName ), def.WalkOutExits ? "true" : "false", def.Landing.X, def.Landing.Y, def.Landing.Z,
 				String.Join( ",", plan.ToArray() ), String.Join( ",", edges.ToArray() ) );
 
+			ReportComplexity( def, monsters, required, distance, parent, truncated, w, csv );
+
 			WriteList( w, "EXIT", exits );
 			WriteList( w, "EDGE (walkable but outside the dungeon, refused in game: " + leakTiles.Count + " tiles)", walkLeaks );
 			WriteList( w, "TELEPORT-OUT (lands outside area on the clone)", voidTeleports );
 			WriteList( w, "REAL-WORLD (teleports straight to a real map)", realWorld );
 
 			return voidTeleports.Count == 0 && realWorld.Count == 0 && ( exits.Count > 0 || ( def.WalkOutExits && leakTiles.Count > 0 ) );
+		}
+
+		private const string ComplexityHeader = "index,name,tiles,monsters,unreachedMonsters,points,requiredPoints,pointsPer100Tiles,maxDepth,meanMonsterDepth,thresholdDepth,routeTiles,truncated,cloneKey,complexity";
+
+		private sealed class Spawn
+		{
+			public long Key;
+			public int Distance;
+			public int Points;
+		}
+
+		// HOW MUCH GROUND A RUN COVERS: KILLING NEAREST FIRST UNTIL THE MASTER WAKES, ALONG THE SHORTEST PATHS FROM THE LANDING
+		private static void ReportComplexity( DungeonInstanceType.DungeonInstanceDefinition def, Dictionary<Mobile, int> monsters, int required, Dictionary<long, int> distance,
+			Dictionary<long, long> parent, bool truncated, StreamWriter w, StreamWriter csv )
+		{
+			DungeonComplexity complexity = DungeonComplexity.Find( def );
+			List<Spawn> reached = new List<Spawn>();
+			int totalPoints = 0, unreached = 0;
+			long distanceSum = 0;
+
+			foreach ( KeyValuePair<Mobile, int> kvp in monsters )
+			{
+				totalPoints += kvp.Value;
+
+				long key;
+				if ( !FindTile( kvp.Key.Location, distance, out key ) )
+				{
+					unreached++;
+					continue;
+				}
+
+				Spawn spawn = new Spawn();
+				spawn.Key = key;
+				spawn.Distance = distance[key];
+				spawn.Points = kvp.Value;
+				reached.Add( spawn );
+				distanceSum += spawn.Distance;
+			}
+
+			reached.Sort( delegate( Spawn a, Spawn b ) { return a.Distance.CompareTo( b.Distance ); } );
+
+			int maxDepth = 0;
+			foreach ( int d in distance.Values )
+				maxDepth = Math.Max( maxDepth, d );
+
+			HashSet<long> route = new HashSet<long>();
+			int gathered = 0, thresholdDepth = 0;
+
+			for ( int i = 0; i < reached.Count && gathered < required; i++ )
+			{
+				gathered += reached[i].Points;
+				thresholdDepth = reached[i].Distance;
+
+				// THE PATH BACK TOWARD THE LANDING, UNTIL IT JOINS GROUND ALREADY ON THE ROUTE
+				long key = reached[i].Key;
+				while ( route.Add( key ) )
+				{
+					if ( !parent.TryGetValue( key, out key ) )
+						break;
+				}
+			}
+
+			bool reachable = gathered >= required;
+			int tiles = distance.Count;
+			double density = tiles > 0 ? totalPoints * 100.0 / tiles : 0.0;
+			double meanDepth = reached.Count > 0 ? (double)distanceSum / reached.Count : 0.0;
+
+			w.WriteLine( "  complexity: {0} tiles, {1} monsters ({2} unreached), {3} points ({4} wake the master), {5:0.0} points/100 tiles",
+				tiles, monsters.Count, unreached, totalPoints, required, density );
+			w.WriteLine( "  depth: max {0}, mean monster {1:0}, master wakes at {2}; route {3} tiles{4}",
+				maxDepth, meanDepth, reachable ? thresholdDepth.ToString() : "never", route.Count, reachable ? "" : " (NOT ENOUGH REACHABLE POINTS)" );
+
+			csv.WriteLine( "{0},{1},{2},{3},{4},{5},{6},{7:0.00},{8},{9:0.0},{10},{11},{12},{13},{14}",
+				def.Index, CsvField( def.DisplayName ), tiles, monsters.Count, unreached, totalPoints, required, density,
+				maxDepth, meanDepth, reachable ? thresholdDepth.ToString() : "", route.Count, truncated ? "true" : "false", CsvField( CloneKey( def ) ), complexity != null ? complexity.Label : "" );
+			csv.Flush();
+
+			/*
+			Process for determining complexity groups:
+				- Export complexity audit
+				- Add Complexity Rating equation: requiredPoints + routeTiles
+				- Add Complexity Rating statistics (Average, StDev)
+				- Add row-based StDev placement
+				- Sort descending
+				- Manually clamp the top complexity rating until groups look good
+			Terms:
+				index              - catalog number of the dungeon
+				name               - the dungeon's display name (facet: region)
+				tiles              - tiles reachable from the landing, on foot or by teleporter
+				monsters           - monsters that count toward waking the master
+				unreachedMonsters  - counted monsters the walk could not reach
+				points             - points of all counted monsters together
+				requiredPoints     - points needed to wake the master
+				pointsPer100Tiles  - point density: points per 100 reachable tiles
+				maxDepth           - steps from the landing to the farthest tile
+				meanMonsterDepth   - average steps from the landing to a monster
+				thresholdDepth     - steps needed to reach requiredPoints, killing the nearest
+                     				monsters first; blank if it can't be reached
+				routeTiles         - tiles walked to reach those monsters, each tile counted
+                     				once; the travel estimate
+				truncated          - true if the walk stopped at its 400,000-tile cap
+				cloneKey           - facet and regions the clone joins; a shared key means
+                     				a duplicate dungeon
+				complexity         - the dungeon's complexity group, blank if it has none
+			*/
+		}
+
+		private static void Reached( Dictionary<long, int> distance, Dictionary<long, long> parent, Point3D p, long from, int steps )
+		{
+			long key = Key3D( p );
+			distance[key] = steps;
+			parent[key] = from;
+		}
+
+		// A MONSTER'S TILE, OR THE NEAREST WALKED ONE: IT MAY STAND A FEW Z OFF OR A STEP ASIDE FROM WHERE THE PROBE WALKED
+		private static bool FindTile( Point3D p, Dictionary<long, int> distance, out long key )
+		{
+			key = Key3D( p );
+			if ( distance.ContainsKey( key ) )
+				return true;
+
+			for ( int dz = -8; dz <= 8; dz++ )
+			{
+				int z = p.Z + dz;
+				if ( z < -128 || z > 127 )
+					continue;
+
+				for ( int dx = -1; dx <= 1; dx++ )
+				{
+					for ( int dy = -1; dy <= 1; dy++ )
+					{
+						key = Key3D( new Point3D( p.X + dx, p.Y + dy, z ) );
+						if ( distance.ContainsKey( key ) )
+							return true;
+					}
+				}
+			}
+
+			return false;
+		}
+
+		// THE FACET AND SORTED REGION NAMES A CLONE JOINS: ENTRIES WITH THE SAME KEY BUILD THE SAME CLONE
+		private static string CloneKey( DungeonInstanceType.DungeonInstanceDefinition def )
+		{
+			if ( def.ConnectedRegions == null || def.ConnectedRegions.Length == 0 )
+				return "";
+
+			List<string> names = new List<string>();
+			foreach ( BaseRegion r in def.ConnectedRegions )
+				names.Add( r.Name );
+			names.Sort( StringComparer.Ordinal );
+
+			Map map = def.ConnectedRegions[0].Map;
+			return ( map != null ? map.Name : "?" ) + ": " + String.Join( " + ", names.ToArray() );
+		}
+
+		private static string CsvField( string s )
+		{
+			return s == null ? "" : "\"" + s.Replace( "\"", "\"\"" ) + "\"";
 		}
 
 		private static Dictionary<int, List<Link>> CollectLinks( Map map )

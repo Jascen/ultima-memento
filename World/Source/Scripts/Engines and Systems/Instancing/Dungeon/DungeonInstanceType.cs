@@ -368,6 +368,20 @@ namespace Server.Engines.Instancing
 			return null;
 		}
 
+		// FOR THE AUDIT: EACH COUNTED MONSTER OF A LIVE RUN AND THE POINTS IT IS WORTH
+		public Dictionary<Mobile, int> GetMonsterPoints( Instance inst )
+		{
+			DungeonRun run = GetRun( inst );
+			return run != null && run.State != null ? new Dictionary<Mobile, int>( run.State.Monsters ) : new Dictionary<Mobile, int>();
+		}
+
+		// FOR THE AUDIT: THE POINTS THAT WAKE A LIVE RUN'S MASTER
+		public int GetRequiredPoints( Instance inst )
+		{
+			DungeonRun run = GetRun( inst );
+			return run != null && run.State != null ? run.State.RequiredPoints : 0;
+		}
+
 		public bool CleanupInstance( Serial instanceKey )
 		{
 			Instance inst = GetByKey( instanceKey );

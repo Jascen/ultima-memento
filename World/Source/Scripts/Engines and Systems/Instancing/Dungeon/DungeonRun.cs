@@ -100,6 +100,12 @@ namespace Server.Engines.Instancing
 
 			public int KilledPoints { get { return m_KilledPoints; } }
 
+			// THE KILLS THAT WAKE THE MASTER
+			public int RequiredPoints { get { return (int)Math.Max( 1, (long)TotalPoints * BossThresholdPercent / 100 ); } }
+
+			// THE COUNTED MONSTERS STILL STANDING AND WHAT EACH IS WORTH
+			public Dictionary<Mobile, int> Monsters { get { return m_Monsters; } }
+
 			public int TotalPoints
 			{
 				get
