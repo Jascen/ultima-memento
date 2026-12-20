@@ -11,10 +11,10 @@ namespace Server.Engines.Instancing
 	{
 		public static readonly TimeSpan[] TimeLimits = new TimeSpan[]
 		{
-			TimeSpan.FromMinutes( 15 ),
 			TimeSpan.FromMinutes( 30 ),
-			TimeSpan.FromMinutes( 45 ),
 			TimeSpan.FromMinutes( 60 ),
+			TimeSpan.FromMinutes( 90 ),
+			TimeSpan.FromMinutes( 120 ),
 			TimeSpan.Zero
 		};
 
