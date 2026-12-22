@@ -23,7 +23,7 @@ namespace Server.Engines.Instancing
 		private static void OnEnterCommand( CommandEventArgs e )
 		{
 			DungeonInstanceType.DungeonInstanceDefinition def = e.Length > 0 ? Dungeon.FindDefinition( e.ArgString ) : Dungeon.GetRandomDefinition();
-			Dungeon.SendToConfiguredInstance( e.Mobile, Dungeon.OwnerKey( e.Mobile ), def, Difficulty.Normal, e.Mobile.Map, e.Mobile.Location, TimeSpan.Zero );
+			Dungeon.SendToConfiguredInstance( e.Mobile, Dungeon.OwnerKey( e.Mobile ), def, Difficulty.Normal, DungeonInstanceType.DefaultSpawnDensity, e.Mobile.Map, e.Mobile.Location, TimeSpan.Zero );
 		}
 
 		private static void OnLeaveCommand( CommandEventArgs e )

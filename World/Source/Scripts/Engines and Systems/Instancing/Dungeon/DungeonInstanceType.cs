@@ -28,6 +28,16 @@ namespace Server.Engines.Instancing
 			EventSink.Login += delegate( LoginEventArgs e ) { QueueFate( e.Mobile ); };
 		}
 
+		// EVERY SPAWN IN A RUN IS ITS DENSITY TIMES ITS OVERWORLD COUNT
+		public const int MinSpawnDensity = 1;
+		public const int DefaultSpawnDensity = 2;
+		public const int MaxSpawnDensity = 4;
+
+		public static int ClampSpawnDensity( int density )
+		{
+			return Math.Max( MinSpawnDensity, Math.Min( MaxSpawnDensity, density ) );
+		}
+
 		public override string Key { get { return "Dungeon"; } }
 		public override int PoolBaseIndex { get { return 72; } }
 		public override int PoolSize { get { return CloneBases.Length * ClonesPerBaseMap; } }
@@ -256,7 +266,7 @@ namespace Server.Engines.Instancing
 			return run.Definition.Landing;
 		}
 
-		public bool SendToConfiguredInstance( Mobile from, Serial instanceKey, DungeonInstanceDefinition definition, Difficulty difficulty, Map returnMap, Point3D returnPoint, TimeSpan timeLimit )
+		public bool SendToConfiguredInstance( Mobile from, Serial instanceKey, DungeonInstanceDefinition definition, Difficulty difficulty, int density, Map returnMap, Point3D returnPoint, TimeSpan timeLimit )
 		{
 			if ( definition == null )
 			{
@@ -264,7 +274,7 @@ namespace Server.Engines.Instancing
 				return false;
 			}
 
-			DungeonRun run = new DungeonRun( definition, difficulty, timeLimit );
+			DungeonRun run = new DungeonRun( definition, difficulty, density, timeLimit );
 			Instance inst = GetByKey( instanceKey );
 
 			if ( inst != null && !run.Matches( GetRun( inst ) ) )
@@ -359,7 +369,7 @@ namespace Server.Engines.Instancing
 			CleanupInstance( key );
 
 			Instance inst = GetOrCreateByKey( key );
-			inst.Data = new DungeonRun( definition, Difficulty.Normal, TimeSpan.Zero );
+			inst.Data = new DungeonRun( definition, Difficulty.Normal, DefaultSpawnDensity, TimeSpan.Zero );
 
 			if ( EnsureLive( inst ) )
 				return inst;
@@ -465,7 +475,7 @@ namespace Server.Engines.Instancing
 
 			DungeonRun run = GetRun( inst );
 			List<SpawnEntry> entries = new List<SpawnEntry>();
-			List<BaseRegion> regions = CopyRegions( run.Definition, map, entries );
+			List<BaseRegion> regions = CopyRegions( run, map, entries );
 
 			// EVERYTHING SPAWNS ONCE, UP FRONT, AND NOTHING RESPAWNS
 			foreach ( SpawnEntry entry in entries )
@@ -487,7 +497,7 @@ namespace Server.Engines.Instancing
 				region.Spawns = null;
 			}
 
-			CloneWorldContent( map, run.Definition );
+			CloneWorldContent( map, run.Definition, run.SpawnDensity );
 			DungeonSigil.Place( map, run.Definition );
 			EnsureExitAtLanding( map, run.Definition.Landing );
 
@@ -555,6 +565,7 @@ namespace Server.Engines.Instancing
 					writer.Write( (int) inst.LiveMapIndex );
 					writer.Write( (string) run.Definition.DisplayName );
 					writer.Write( (int) run.Difficulty );
+					writer.Write( (int) run.SpawnDensity );
 					writer.Write( (TimeSpan) run.TimeLimit );
 					writer.Write( (Map) inst.ReturnMap );
 					writer.Write( (Point3D) inst.ReturnPoint );
@@ -582,7 +593,7 @@ namespace Server.Engines.Instancing
 					{
 						Serial key = (Serial)reader.ReadInt();
 						Map map = Map.Maps[reader.ReadInt()];
-						DungeonRun run = new DungeonRun( FindDefinition( reader.ReadString() ), (Difficulty)reader.ReadInt(), reader.ReadTimeSpan() );
+						DungeonRun run = new DungeonRun( FindDefinition( reader.ReadString() ), (Difficulty)reader.ReadInt(), reader.ReadInt(), reader.ReadTimeSpan() );
 						Map returnMap = reader.ReadMap();
 						Point3D returnPoint = reader.ReadPoint3D();
 
@@ -619,7 +630,7 @@ namespace Server.Engines.Instancing
 			}
 
 			run.State.MarkAllScaled();
-			run.State.Start( CopyRegions( run.Definition, map, null ) );
+			run.State.Start( CopyRegions( run, map, null ) );
 			return true;
 		}
 	}

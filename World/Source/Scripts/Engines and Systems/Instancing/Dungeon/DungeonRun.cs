@@ -17,13 +17,15 @@ namespace Server.Engines.Instancing
 		{
 			public readonly DungeonInstanceDefinition Definition;
 			public readonly Difficulty Difficulty;
+			public readonly int SpawnDensity;
 			public readonly TimeSpan TimeLimit;
 			public RuntimeDungeonState State;
 
-			public DungeonRun( DungeonInstanceDefinition definition, Difficulty difficulty, TimeSpan timeLimit )
+			public DungeonRun( DungeonInstanceDefinition definition, Difficulty difficulty, int density, TimeSpan timeLimit )
 			{
 				Definition = definition;
 				Difficulty = ClampDifficulty( difficulty );
+				SpawnDensity = ClampSpawnDensity( density );
 				TimeLimit = timeLimit > TimeSpan.Zero ? timeLimit : TimeSpan.Zero;
 			}
 
@@ -31,7 +33,7 @@ namespace Server.Engines.Instancing
 
 			public bool Matches( DungeonRun other )
 			{
-				return other != null && Object.ReferenceEquals( Definition, other.Definition ) && Difficulty == other.Difficulty && TimeLimit == other.TimeLimit;
+				return other != null && Object.ReferenceEquals( Definition, other.Definition ) && Difficulty == other.Difficulty && SpawnDensity == other.SpawnDensity && TimeLimit == other.TimeLimit;
 			}
 		}
 
@@ -271,7 +273,7 @@ namespace Server.Engines.Instancing
 						kinds.Add( m.GetType() );
 				}
 
-				for ( int count = m_Monsters.Count; kinds.Count > 0 && count < MinMonsters; count++ )
+				for ( int count = m_Monsters.Count; kinds.Count > 0 && count < MinMonsters * m_Run.SpawnDensity; count++ )
 				{
 					Point3D p;
 					if ( !m_Run.Definition.TryGetRandomStandable( m_Map, out p ) )

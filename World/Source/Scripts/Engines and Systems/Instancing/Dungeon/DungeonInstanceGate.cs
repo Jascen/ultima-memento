@@ -3,11 +3,12 @@ using Server;
 
 namespace Server.Engines.Instancing
 {
-	// STAFF PICK THE DUNGEON AND DIFFICULTY; EVERYONE WHO USES THE GATE SHARES ITS INSTANCE
+	// STAFF PICK THE DUNGEON, DIFFICULTY AND SPAWN DENSITY; EVERYONE WHO USES THE GATE SHARES ITS INSTANCE
 	public class DungeonInstanceGate : InstancePortal
 	{
 		private DungeonInstanceType.DungeonInstanceDefinition m_Definition;
 		private Difficulty m_Difficulty = Difficulty.Normal;
+		private int m_SpawnDensity = DungeonInstanceType.DefaultSpawnDensity;
 
 		[CommandProperty( AccessLevel.GameMaster )]
 		public string DungeonName
@@ -32,6 +33,13 @@ namespace Server.Engines.Instancing
 		}
 
 		[CommandProperty( AccessLevel.GameMaster )]
+		public int SpawnDensity
+		{
+			get { return m_SpawnDensity; }
+			set { m_SpawnDensity = DungeonInstanceType.ClampSpawnDensity( value ); InvalidateProperties(); }
+		}
+
+		[CommandProperty( AccessLevel.GameMaster )]
 		public string InstanceStatus { get { return DungeonInstanceType.Instance.GetInstanceStatus( Serial ); } }
 
 		[Constructable]
@@ -49,7 +57,7 @@ namespace Server.Engines.Instancing
 
 		protected override bool Use( Mobile from )
 		{
-			return DungeonInstanceType.Instance.SendToConfiguredInstance( from, Serial, m_Definition, m_Difficulty, Map, GetWorldLocation(), TimeSpan.Zero );
+			return DungeonInstanceType.Instance.SendToConfiguredInstance( from, Serial, m_Definition, m_Difficulty, m_SpawnDensity, Map, GetWorldLocation(), TimeSpan.Zero );
 		}
 
 		public override void AddNameProperties( ObjectPropertyList list )
@@ -58,6 +66,7 @@ namespace Server.Engines.Instancing
 
 			list.Add( 1070722, "Dungeon: " + ( m_Definition != null ? m_Definition.DisplayName : "unresolved" ) );
 			list.Add( 1070722, "Difficulty: " + m_Difficulty );
+			list.Add( 1070722, "Density: " + DungeonMaster.GetDensityLabel( m_SpawnDensity ) );
 			list.Add( 1070722, "Instance: " + InstanceStatus );
 		}
 
@@ -74,6 +83,7 @@ namespace Server.Engines.Instancing
 
 			writer.Write( (string) DungeonName );
 			writer.Write( (int) m_Difficulty );
+			writer.Write( (int) m_SpawnDensity );
 		}
 
 		public override void Deserialize( GenericReader reader )
@@ -83,6 +93,7 @@ namespace Server.Engines.Instancing
 
 			m_Definition = DungeonInstanceType.Instance.FindDefinition( reader.ReadString() );
 			m_Difficulty = DungeonInstanceType.ClampDifficulty( (Difficulty)reader.ReadInt() );
+			m_SpawnDensity = DungeonInstanceType.ClampSpawnDensity( reader.ReadInt() );
 		}
 	}
 }

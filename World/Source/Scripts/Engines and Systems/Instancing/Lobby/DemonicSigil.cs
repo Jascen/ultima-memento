@@ -25,6 +25,7 @@ namespace Server.Engines.Instancing
 		private DungeonInstanceType.DungeonInstanceDefinition m_Definition;
 		private bool m_Chosen;
 		private Difficulty m_Difficulty;
+		private int m_SpawnDensity;
 		private int m_TimeIndex;
 
 		[CommandProperty( AccessLevel.GameMaster )]
@@ -47,6 +48,7 @@ namespace Server.Engines.Instancing
 
 		public bool Chosen { get { return m_Chosen; } }
 		public Difficulty ChosenDifficulty { get { return m_Difficulty; } }
+		public int ChosenDensity { get { return m_SpawnDensity; } }
 		public TimeSpan ChosenTimeLimit { get { return DungeonMaster.TimeLimits[m_TimeIndex]; } }
 
 		// NULL WHEN NO DUNGEON IS LOADED TO BIND IT TO
@@ -103,10 +105,11 @@ namespace Server.Engines.Instancing
 			get { return m_Definition; }
 		}
 
-		public void Choose( Difficulty difficulty, int timeIndex )
+		public void Choose( Difficulty difficulty, int density, int timeIndex )
 		{
 			m_Chosen = true;
 			m_Difficulty = DungeonInstanceType.ClampDifficulty( difficulty );
+			m_SpawnDensity = DungeonInstanceType.ClampSpawnDensity( density );
 			m_TimeIndex = Math.Max( 0, Math.Min( DungeonMaster.TimeLimits.Length - 1, timeIndex ) );
 			InvalidateProperties();
 		}
@@ -116,7 +119,7 @@ namespace Server.Engines.Instancing
 			base.AddNameProperties( list );
 
 			if ( m_Chosen )
-				list.Add( 1049644, String.Format( "{0}, {1}", m_Difficulty, DungeonMaster.GetTimeLimitLabel( ChosenTimeLimit ).ToLower() ) );
+				list.Add( 1049644, String.Format( "{0}, {1} density, {2}", m_Difficulty, DungeonMaster.GetDensityLabel( m_SpawnDensity ), DungeonMaster.GetTimeLimitLabel( ChosenTimeLimit ).ToLower() ) );
 			else
 				list.Add( 1049644, "Bring it through a demonic rift" );
 
@@ -180,7 +183,7 @@ namespace Server.Engines.Instancing
 			}
 
 			from.CloseGump( typeof( DemonicSigilGump ) );
-			from.SendGump( new DemonicSigilGump( from, this, m_Chosen ? m_Difficulty : Difficulty.Normal, m_Chosen ? m_TimeIndex : 1 ) );
+			from.SendGump( new DemonicSigilGump( from, this, m_Chosen ? m_Difficulty : Difficulty.Normal, m_Chosen ? m_SpawnDensity : DungeonInstanceType.DefaultSpawnDensity, m_Chosen ? m_TimeIndex : 1 ) );
 		}
 
 		public override void Serialize( GenericWriter writer )
@@ -191,6 +194,7 @@ namespace Server.Engines.Instancing
 			writer.Write( (string) DungeonName );
 			writer.Write( (bool) m_Chosen );
 			writer.Write( (int) m_Difficulty );
+			writer.Write( (int) m_SpawnDensity );
 			writer.Write( (int) m_TimeIndex );
 			writer.Write( (DateTime) m_Created );
 		}
@@ -204,6 +208,7 @@ namespace Server.Engines.Instancing
 			m_Definition = dungeonName != null ? DungeonInstanceType.Instance.FindDefinition( dungeonName ) : null;
 			m_Chosen = reader.ReadBool();
 			m_Difficulty = (Difficulty)reader.ReadInt();
+			m_SpawnDensity = reader.ReadInt();
 			m_TimeIndex = reader.ReadInt();
 			m_Created = reader.ReadDateTime();
 		}

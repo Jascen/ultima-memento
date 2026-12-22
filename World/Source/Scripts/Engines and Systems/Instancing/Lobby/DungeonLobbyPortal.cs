@@ -10,6 +10,7 @@ namespace Server.Engines.Instancing
 		private DungeonMaster m_Master;
 		private string m_DungeonName;
 		private Difficulty m_Difficulty;
+		private int m_SpawnDensity;
 		private TimeSpan m_TimeLimit;
 		private bool m_Used;
 		private Timer m_Timer;
@@ -23,6 +24,9 @@ namespace Server.Engines.Instancing
 		public new Difficulty Difficulty { get { return m_Difficulty; } }
 
 		[CommandProperty( AccessLevel.GameMaster )]
+		public int SpawnDensity { get { return m_SpawnDensity; } }
+
+		[CommandProperty( AccessLevel.GameMaster )]
 		public TimeSpan TimeLimit { get { return m_TimeLimit; } }
 
 		[CommandProperty( AccessLevel.GameMaster )]
@@ -31,11 +35,12 @@ namespace Server.Engines.Instancing
 		private const int OpeningItemID = 0x1AF3;
 		private const int OpenItemID = 0xF6C;
 
-		public DungeonLobbyPortal( DungeonMaster master, DungeonInstanceType.DungeonInstanceDefinition def, Difficulty difficulty, TimeSpan timeLimit ) : base( OpeningItemID )
+		public DungeonLobbyPortal( DungeonMaster master, DungeonInstanceType.DungeonInstanceDefinition def, Difficulty difficulty, int density, TimeSpan timeLimit ) : base( OpeningItemID )
 		{
 			m_Master = master;
 			m_DungeonName = def.DisplayName;
 			m_Difficulty = difficulty;
+			m_SpawnDensity = density;
 			m_TimeLimit = timeLimit;
 
 			Name = "a portal to " + def.Name;
@@ -70,7 +75,7 @@ namespace Server.Engines.Instancing
 				return false;
 			}
 
-			if ( !DungeonInstanceType.Instance.SendToConfiguredInstance( from, Serial, def, m_Difficulty, m_Master.ReturnMap, m_Master.ReturnPoint, m_TimeLimit ) )
+			if ( !DungeonInstanceType.Instance.SendToConfiguredInstance( from, Serial, def, m_Difficulty, m_SpawnDensity, m_Master.ReturnMap, m_Master.ReturnPoint, m_TimeLimit ) )
 				return false;
 
 			m_Used = true;
@@ -101,6 +106,7 @@ namespace Server.Engines.Instancing
 		{
 			base.AddNameProperties( list );
 			list.Add( 1070722, String.Format( "Difficulty: {0}", m_Difficulty ) );
+			list.Add( 1070722, String.Format( "Density: {0}", DungeonMaster.GetDensityLabel( m_SpawnDensity ) ) );
 			list.Add( 1070722, String.Format( "Time limit: {0}", DungeonMaster.GetTimeLimitLabel( m_TimeLimit ) ) );
 		}
 
@@ -122,6 +128,7 @@ namespace Server.Engines.Instancing
 			writer.Write( (Mobile) m_Master );
 			writer.Write( (string) m_DungeonName );
 			writer.Write( (int) m_Difficulty );
+			writer.Write( (int) m_SpawnDensity );
 			writer.Write( (TimeSpan) m_TimeLimit );
 			writer.Write( (bool) m_Used );
 		}
@@ -134,6 +141,7 @@ namespace Server.Engines.Instancing
 			m_Master = reader.ReadMobile() as DungeonMaster;
 			m_DungeonName = reader.ReadString();
 			m_Difficulty = (Difficulty)reader.ReadInt();
+			m_SpawnDensity = reader.ReadInt();
 			m_TimeLimit = reader.ReadTimeSpan();
 			m_Used = reader.ReadBool();
 

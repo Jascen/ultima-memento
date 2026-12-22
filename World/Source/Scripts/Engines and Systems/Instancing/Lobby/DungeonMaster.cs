@@ -104,6 +104,11 @@ namespace Server.Engines.Instancing
 			return limit > TimeSpan.Zero ? String.Format( "{0} minutes", (int)limit.TotalMinutes ) : "Untimed";
 		}
 
+		public static string GetDensityLabel( int density )
+		{
+			return String.Format( "{0}x", density );
+		}
+
 		[Constructable]
 		public DungeonMaster() : base( AIType.AI_Vendor, FightMode.None, 10, 1, 0.2, 0.4 )
 		{
@@ -187,8 +192,8 @@ namespace Server.Engines.Instancing
 			else if ( PortalIsOpen )
 			{
 				DungeonInstanceType.DungeonInstanceDefinition def = DungeonInstanceType.Instance.FindDefinition( m_Portal.DungeonName );
-				SayTo( from, String.Format( "The way is open to {0}: {1}, {2}. Climb the dais and step through.",
-					def != null ? def.Name : m_Portal.DungeonName, m_Portal.Difficulty, GetTimeLimitLabel( m_Portal.TimeLimit ).ToLower() ) );
+				SayTo( from, String.Format( "The way is open to {0}: {1}, {2} density, {3}. Climb the dais and step through.",
+					def != null ? def.Name : m_Portal.DungeonName, m_Portal.Difficulty, GetDensityLabel( m_Portal.SpawnDensity ), GetTimeLimitLabel( m_Portal.TimeLimit ).ToLower() ) );
 			}
 			else if ( m_Spent && !atSigil )
 			{
@@ -294,7 +299,7 @@ namespace Server.Engines.Instancing
 			if ( !sigil.Chosen )
 			{
 				SayTo( from, "Not so fast. Hold the sigil and tell me how you would face it." );
-				from.SendGump( new DemonicSigilGump( from, sigil, Difficulty.Normal, 1 ) );
+				from.SendGump( new DemonicSigilGump( from, sigil, Difficulty.Normal, DungeonInstanceType.DefaultSpawnDensity, 1 ) );
 				return false;
 			}
 
@@ -316,6 +321,7 @@ namespace Server.Engines.Instancing
 			DungeonLobbyInstanceType.ClearVault( Map );
 
 			Difficulty difficulty = sigil.ChosenDifficulty;
+			int density = sigil.ChosenDensity;
 			TimeSpan timeLimit = sigil.ChosenTimeLimit;
 			sigil.Delete();
 
@@ -337,7 +343,7 @@ namespace Server.Engines.Instancing
 				}
 
 				Say( String.Format( "{0}{1}! So be it. Stand back...", Char.ToUpper( def.Name[0] ), def.Name.Substring( 1 ) ) );
-				PlayOpening( map, top, delegate { FinishOpening( map, top, def, difficulty, timeLimit ); } );
+				PlayOpening( map, top, delegate { FinishOpening( map, top, def, difficulty, density, timeLimit ); } );
 			} );
 
 			return true;
@@ -451,14 +457,14 @@ namespace Server.Engines.Instancing
 		{
 		}
 
-		private void FinishOpening( Map map, Point3D top, DungeonInstanceType.DungeonInstanceDefinition def, Difficulty difficulty, TimeSpan timeLimit )
+		private void FinishOpening( Map map, Point3D top, DungeonInstanceType.DungeonInstanceDefinition def, Difficulty difficulty, int density, TimeSpan timeLimit )
 		{
 			m_Opening = false;
 
 			if ( Deleted || m_Spent || PortalIsOpen )
 				return;
 
-			m_Portal = new DungeonLobbyPortal( this, def, difficulty, timeLimit );
+			m_Portal = new DungeonLobbyPortal( this, def, difficulty, density, timeLimit );
 			m_Portal.MoveToWorld( top, map );
 			m_Portal.PlayOpening();
 

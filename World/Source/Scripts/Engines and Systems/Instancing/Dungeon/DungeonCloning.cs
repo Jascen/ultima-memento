@@ -16,21 +16,21 @@ namespace Server.Engines.Instancing
 	{
 		private int m_NextRuntimeSpawnId = -100000000;
 
-		private List<BaseRegion> CopyRegions( DungeonInstanceDefinition definition, Map map, List<SpawnEntry> spawns )
+		private List<BaseRegion> CopyRegions( DungeonRun run, Map map, List<SpawnEntry> spawns )
 		{
+			DungeonInstanceDefinition definition = run.Definition;
 			List<BaseRegion> regions = new List<BaseRegion>();
 
-			for ( int i = 0; i < definition.ConnectedRegions.Length; i++ )
+			foreach ( BaseRegion source in definition.ConnectedRegions )
 			{
-				BaseRegion source = definition.ConnectedRegions[i];
-				BaseRegion copy = CopyRegion( source, map, definition.GetRegionArea( i ) );
+				BaseRegion copy = CopyRegion( source, map, (Rectangle3D[])source.Area.Clone() );
 				if ( copy == null )
 					continue;
 
 				copy.Register();
 
 				if ( spawns != null )
-					copy.Spawns = CopySpawns( source, copy, spawns );
+					copy.Spawns = CopySpawns( source, copy, spawns, run.SpawnDensity );
 
 				regions.Add( copy );
 			}
@@ -71,7 +71,7 @@ namespace Server.Engines.Instancing
 			return copy;
 		}
 
-		private SpawnEntry[] CopySpawns( BaseRegion source, BaseRegion copy, List<SpawnEntry> all )
+		private SpawnEntry[] CopySpawns( BaseRegion source, BaseRegion copy, List<SpawnEntry> all, int density )
 		{
 			if ( source.Spawns == null )
 				return null;
@@ -86,7 +86,7 @@ namespace Server.Engines.Instancing
 				while ( SpawnEntry.Table.Contains( m_NextRuntimeSpawnId ) )
 					m_NextRuntimeSpawnId--;
 
-				SpawnEntry entry = new SpawnEntry( m_NextRuntimeSpawnId--, copy, e.HomeLocation, e.HomeRange, e.Direction, e.Definition, e.Max, e.MinSpawnTime, e.MaxSpawnTime );
+				SpawnEntry entry = new SpawnEntry( m_NextRuntimeSpawnId--, copy, e.HomeLocation, e.HomeRange, e.Direction, e.Definition, e.Max * density, e.MinSpawnTime, e.MaxSpawnTime );
 				list.Add( entry );
 				all.Add( entry );
 			}
@@ -124,7 +124,7 @@ namespace Server.Engines.Instancing
 		};
 
 		// EVERYTHING FIXED IN PLACE, WITH ITEM REFERENCES REMAPPED TO THE COPIES
-		private static void CloneWorldContent( Map map, DungeonInstanceDefinition definition )
+		private static void CloneWorldContent( Map map, DungeonInstanceDefinition definition, int density )
 		{
 			Dictionary<Item, Item> clones = new Dictionary<Item, Item>();
 			List<Item> sources = new List<Item>();
@@ -137,7 +137,7 @@ namespace Server.Engines.Instancing
 
 			foreach ( Item source in sources )
 			{
-				Item clone = CloneWorldItem( source, definition );
+				Item clone = CloneWorldItem( source, definition, density );
 				if ( clone != null )
 					clones[source] = clone;
 			}
@@ -190,7 +190,7 @@ namespace Server.Engines.Instancing
 				&& addon.GetType().GetConstructor( Type.EmptyTypes ) != null;
 		}
 
-		private static Item CloneWorldItem( Item source, DungeonInstanceDefinition definition )
+		private static Item CloneWorldItem( Item source, DungeonInstanceDefinition definition, int density )
 		{
 			if ( source is BaseDoor )
 				return CloneDoor( (BaseDoor)source );
@@ -198,7 +198,9 @@ namespace Server.Engines.Instancing
 			PremiumSpawner premium = source as PremiumSpawner;
 			if ( premium != null )
 			{
-				PremiumSpawner clone = new PremiumSpawner( premium.Count, premium.CountA, premium.CountB, premium.CountC, premium.CountD, premium.CountE,
+				PremiumSpawner clone = new PremiumSpawner( Densify( premium.Count, premium.CreaturesName, density ), Densify( premium.CountA, premium.SubSpawnerA, density ),
+					Densify( premium.CountB, premium.SubSpawnerB, density ), Densify( premium.CountC, premium.SubSpawnerC, density ),
+					Densify( premium.CountD, premium.SubSpawnerD, density ), Densify( premium.CountE, premium.SubSpawnerE, density ),
 					premium.SpawnID, premium.MinDelay, premium.MaxDelay, premium.Team, premium.HomeRange, premium.WalkingRange,
 					CopyStrings( premium.CreaturesName ), CopyStrings( premium.SubSpawnerA ), CopyStrings( premium.SubSpawnerB ),
 					CopyStrings( premium.SubSpawnerC ), CopyStrings( premium.SubSpawnerD ), CopyStrings( premium.SubSpawnerE ) );
@@ -211,7 +213,7 @@ namespace Server.Engines.Instancing
 			Spawner classic = source as Spawner;
 			if ( classic != null )
 			{
-				Spawner clone = new Spawner( classic.Count, classic.MinDelay, classic.MaxDelay, classic.Team, classic.HomeRange, CopyStrings( classic.SpawnNames ) );
+				Spawner clone = new Spawner( Densify( classic.Count, classic.SpawnNames, density ), classic.MinDelay, classic.MaxDelay, classic.Team, classic.HomeRange, CopyStrings( classic.SpawnNames ) );
 				clone.WalkingRange = classic.WalkingRange;
 				clone.Group = classic.Group;
 				clone.Running = false;
@@ -318,6 +320,25 @@ namespace Server.Engines.Instancing
 			copy.Light = source.Light;
 			copy.Visible = source.Visible;
 			return copy;
+		}
+
+		// Spawn lists that place items (cauldrons, pools) keep their count; only creature lists get the extra density.
+		private static int Densify( int count, List<string> names, int density )
+		{
+			if ( names != null )
+			{
+				foreach ( string name in names )
+				{
+					if ( String.IsNullOrEmpty( name ) )
+						continue;
+
+					Type type = ScriptCompiler.FindTypeByName( name.Split( ' ' )[0] );
+					if ( type != null && typeof( Item ).IsAssignableFrom( type ) )
+						return count;
+				}
+			}
+
+			return count * density;
 		}
 
 		private static List<string> CopyStrings( List<string> source )

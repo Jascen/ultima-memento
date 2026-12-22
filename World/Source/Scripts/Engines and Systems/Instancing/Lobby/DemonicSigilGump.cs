@@ -13,19 +13,23 @@ namespace Server.Engines.Instancing
 		{
 			Open = 1,
 			DifficultyBase = 100,
-			TimeLimitBase = 200
+			TimeLimitBase = 200,
+			DensityBase = 300
 		}
 
 		private const int SliderWidth = 550;
+		private const int SliderSpacing = 60;
 
 		private readonly DemonicSigil m_Sigil;
 		private readonly Difficulty m_Difficulty;
+		private readonly int m_SpawnDensity;
 		private readonly int m_TimeIndex;
 
-		public DemonicSigilGump( Mobile from, DemonicSigil sigil, Difficulty difficulty, int timeIndex ) : base( 50, 50 )
+		public DemonicSigilGump( Mobile from, DemonicSigil sigil, Difficulty difficulty, int density, int timeIndex ) : base( 50, 50 )
 		{
 			m_Sigil = sigil;
 			m_Difficulty = DungeonInstanceType.ClampDifficulty( difficulty );
+			m_SpawnDensity = DungeonInstanceType.ClampSpawnDensity( density );
 			m_TimeIndex = Math.Max( 0, Math.Min( DungeonMaster.TimeLimits.Length - 1, timeIndex ) );
 
 			from.CloseGump( typeof( DemonicSigilGump ) );
@@ -49,12 +53,16 @@ namespace Server.Engines.Instancing
 			y += 102;
 
 			AddSlider( x, y, "Time Limit", "How long you have to defeat its master before the dungeon crumbles", Buttons.TimeLimitBase, DungeonMaster.TimeLimits.Length, m_TimeIndex );
-			y += 75;
+			y += SliderSpacing;
 
 			AddSlider( x, y, "Monster Difficulty", "Increase the health and damage of every creature", Buttons.DifficultyBase, (int)Difficulty.Epic + 1, (int)m_Difficulty );
+			y += SliderSpacing;
+
+			AddSlider( x, y, "Monster Density", "Increase how many creatures dwell in the dungeon, and how many must fall to wake its master", Buttons.DensityBase,
+				DungeonInstanceType.MaxSpawnDensity - DungeonInstanceType.MinSpawnDensity + 1, m_SpawnDensity - DungeonInstanceType.MinSpawnDensity );
 
 			x = 471;
-			y = 350;
+			y = 360;
 			AddButton( x, y, 4005, 4007, (int)Buttons.Open, GumpButtonType.Reply, 0 );
 			TextDefinition.AddHtmlText( this, x + 33, y + 3, 100, 20, "I am ready", HtmlColors.COOL_BLUE );
 		}
@@ -83,8 +91,7 @@ namespace Server.Engines.Instancing
 
 		private void AddSlider( int x, int y, string label, string tooltip, Buttons baseValue, int ticks, int selected )
 		{
-			TextDefinition.AddHtmlText( this, x, y, 300, 20, String.Format( "{0}: {1}", label, baseValue == Buttons.DifficultyBase
-				? m_Difficulty.ToString() : DungeonMaster.GetTimeLimitLabel( DungeonMaster.TimeLimits[m_TimeIndex] ) ), HtmlColors.COOL_BLUE );
+			TextDefinition.AddHtmlText( this, x, y, 300, 20, String.Format( "{0}: {1}", label, GetTickLabel( baseValue, selected ) ), HtmlColors.COOL_BLUE );
 			AddTooltip( tooltip );
 			x += 10;
 			y += 20;
@@ -107,10 +114,17 @@ namespace Server.Engines.Instancing
 					AddButton( x + ( i * space ), y + 24, UpArrow, UpArrow, (int)baseValue + i, GumpButtonType.Reply, 0 );
 				}
 
-				if ( baseValue == Buttons.DifficultyBase )
-					AddTooltip( String.Format( "Difficulty: {0}", (Difficulty)i ) );
-				else
-					AddTooltip( String.Format( "Time limit: {0}", DungeonMaster.GetTimeLimitLabel( DungeonMaster.TimeLimits[i] ) ) );
+				AddTooltip( String.Format( "{0}: {1}", label, GetTickLabel( baseValue, i ) ) );
+			}
+		}
+
+		private static string GetTickLabel( Buttons baseValue, int tick )
+		{
+			switch ( baseValue )
+			{
+				case Buttons.DifficultyBase: return ( (Difficulty)tick ).ToString();
+				case Buttons.DensityBase: return DungeonMaster.GetDensityLabel( DungeonInstanceType.MinSpawnDensity + tick );
+				default: return DungeonMaster.GetTimeLimitLabel( DungeonMaster.TimeLimits[tick] );
 			}
 		}
 
@@ -131,17 +145,21 @@ namespace Server.Engines.Instancing
 					return;
 				}
 
-				m_Sigil.Choose( m_Difficulty, m_TimeIndex );
+				m_Sigil.Choose( m_Difficulty, m_SpawnDensity, m_TimeIndex );
 				from.SendMessage( "Target the pedestal to place the sigil upon it." );
 				from.Target = new PedestalTarget( m_Sigil );
 			}
+			else if ( id >= (int)Buttons.DensityBase )
+			{
+				from.SendGump( new DemonicSigilGump( from, m_Sigil, m_Difficulty, DungeonInstanceType.MinSpawnDensity + id - (int)Buttons.DensityBase, m_TimeIndex ) );
+			}
 			else if ( id >= (int)Buttons.TimeLimitBase )
 			{
-				from.SendGump( new DemonicSigilGump( from, m_Sigil, m_Difficulty, id - (int)Buttons.TimeLimitBase ) );
+				from.SendGump( new DemonicSigilGump( from, m_Sigil, m_Difficulty, m_SpawnDensity, id - (int)Buttons.TimeLimitBase ) );
 			}
 			else if ( id >= (int)Buttons.DifficultyBase )
 			{
-				from.SendGump( new DemonicSigilGump( from, m_Sigil, (Difficulty)( id - (int)Buttons.DifficultyBase ), m_TimeIndex ) );
+				from.SendGump( new DemonicSigilGump( from, m_Sigil, (Difficulty)( id - (int)Buttons.DifficultyBase ), m_SpawnDensity, m_TimeIndex ) );
 			}
 		}
 	}
