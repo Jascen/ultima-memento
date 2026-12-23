@@ -74,6 +74,7 @@ namespace Server.Engines.Instancing
 			private readonly Dictionary<Mobile, int> m_Monsters = new Dictionary<Mobile, int>();
 			private List<BaseRegion> m_Regions = new List<BaseRegion>();
 			private int m_KilledPoints;
+			private int m_RequiredPoints;
 			private int m_Omens;
 			private Timer m_Timer;
 			private bool m_Deleted;
@@ -102,8 +103,8 @@ namespace Server.Engines.Instancing
 
 			public int KilledPoints { get { return m_KilledPoints; } }
 
-			// THE KILLS THAT WAKE THE MASTER
-			public int RequiredPoints { get { return (int)Math.Max( 1, (long)TotalPoints * BossThresholdPercent / 100 ); } }
+			// THE KILLS THAT WAKE THE MASTER, FIXED WHEN THE RUN IS BUILT FROM WHAT LIVES HERE, UP TO ITS COMPLEXITY GROUP'S CAP
+			public int RequiredPoints { get { return m_RequiredPoints; } }
 
 			// THE COUNTED MONSTERS STILL STANDING AND WHAT EACH IS WORTH
 			public Dictionary<Mobile, int> Monsters { get { return m_Monsters; } }
@@ -125,8 +126,7 @@ namespace Server.Engines.Instancing
 			{
 				get
 				{
-					long needed = (long)TotalPoints * BossThresholdPercent;
-					return needed > 0 ? (int)Math.Min( 100, m_KilledPoints * 10000L / needed ) : 0;
+					return m_RequiredPoints > 0 ? (int)Math.Min( 100, m_KilledPoints * 100L / m_RequiredPoints ) : 0;
 				}
 			}
 
@@ -140,7 +140,7 @@ namespace Server.Engines.Instancing
 					if ( m_BossPhase == BossPhase.Awake )
 						return m_Boss != null && !m_Boss.Deleted ? String.Format( "boss {0} up ({1}/{2} hits)", m_Boss.Name, m_Boss.Hits, m_Boss.HitsMax ) : "boss waking";
 
-					return String.Format( "boss at {0}% ({1})", BossThresholdPercent, m_BossType != null ? m_BossType.Name : "none" );
+					return String.Format( "boss dormant ({0})", m_BossType != null ? m_BossType.Name : "none" );
 				}
 			}
 
@@ -244,6 +244,11 @@ namespace Server.Engines.Instancing
 				}
 			}
 
+			private static int GetPoints( BaseCreature bc )
+			{
+				return Math.Max( 1, Avatar.CoinRewardCalculator.GetKillCoinValue( bc ) );
+			}
+
 			public void TrackMonsters()
 			{
 				foreach ( Mobile m in World.Mobiles.Values )
@@ -256,10 +261,18 @@ namespace Server.Engines.Instancing
 					bc.SpawnerID = 0;
 
 					if ( IsCountedMonster( bc ) )
-						m_Monsters[bc] = Math.Max( 1, IntelligentAction.GetCreatureLevel( bc ) );
+						m_Monsters[bc] = GetPoints( bc );
 				}
 
 				TopUp();
+
+				// A SPRAWLING DUNGEON ASKS NO MORE THAN ITS COMPLEXITY GROUP'S CAP
+				long required = (long)TotalPoints * BossThresholdPercent / 100;
+				DungeonComplexity complexity = DungeonComplexity.Find( m_Run.Definition );
+				if ( complexity != null )
+					required = Math.Min( required, complexity.GetCap( m_Run.SpawnDensity ) );
+
+				m_RequiredPoints = (int)Math.Max( 1, required );
 				ChooseBossType();
 			}
 
@@ -287,7 +300,7 @@ namespace Server.Engines.Instancing
 					m_Scaled.Add( bc.Serial );
 					BaseCreature.BeefUp( bc, m_Run.Difficulty, false );
 
-					m_Monsters[bc] = Math.Max( 1, IntelligentAction.GetCreatureLevel( bc ) );
+					m_Monsters[bc] = GetPoints( bc );
 				}
 			}
 
@@ -424,9 +437,7 @@ namespace Server.Engines.Instancing
 				if ( m_Deleted || m_Expired || m_BossPending )
 					return;
 
-				int total = TotalPoints;
-
-				if ( m_BossPhase == BossPhase.Dormant && total > 0 && m_KilledPoints * 100L >= (long)total * BossThresholdPercent )
+				if ( m_BossPhase == BossPhase.Dormant && m_RequiredPoints > 0 && m_KilledPoints >= m_RequiredPoints )
 					WakeBoss( near, hasNear );
 				else if ( m_BossPhase == BossPhase.Awake && ( m_Boss == null || m_Boss.Deleted ) )
 					ScheduleBoss( near, hasNear, TimeSpan.Zero );
@@ -727,6 +738,7 @@ namespace Server.Engines.Instancing
 				writer.Write( (int) 0 ); // version
 
 				writer.Write( (int) m_KilledPoints );
+				writer.Write( (int) m_RequiredPoints );
 
 				writer.Write( (int) m_Monsters.Count );
 				foreach ( KeyValuePair<Mobile, int> kvp in m_Monsters )
@@ -746,6 +758,7 @@ namespace Server.Engines.Instancing
 				int version = reader.ReadInt();
 
 				m_KilledPoints = reader.ReadInt();
+				m_RequiredPoints = reader.ReadInt();
 
 				int count = reader.ReadInt();
 				for ( int i = 0; i < count; i++ )

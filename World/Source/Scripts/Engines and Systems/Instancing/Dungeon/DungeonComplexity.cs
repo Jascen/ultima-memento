@@ -16,7 +16,7 @@ namespace Server.Engines.Instancing
 	public sealed class DungeonComplexity
 	{
 		public readonly Complexity Complexity;
-		public readonly int NormalCap; // MOST POINTS A RUN REQUIRES AT NORMAL DIFFICULTY
+		public readonly int NormalCap; // MOST POINTS A RUN REQUIRES AT THE DEFAULT SPAWN DENSITY; SCALES WITH IT
 		private readonly string[] m_Dungeons;
 
 		// SIMPLEST FIRST; DUNGEONS BY REGION NAME, WHICH IS UNIQUE ACROSS THE FACETS
@@ -117,7 +117,7 @@ namespace Server.Engines.Instancing
 
 		public static DungeonComplexity[] Tiers { get { return m_Tiers; } }
 
-		// NULL FOR A DUNGEON NO GROUP NAMES
+		// NULL FOR A DUNGEON NO GROUP NAMES: ITS RUNS KEEP THE UNCAPPED THRESHOLD
 		public static DungeonComplexity Find( DungeonInstanceType.DungeonInstanceDefinition def )
 		{
 			if ( def == null || def.Name == null )
@@ -136,6 +136,13 @@ namespace Server.Engines.Instancing
 
 			DungeonComplexity found;
 			return m_ByDungeon.TryGetValue( def.Name, out found ) ? found : null;
+		}
+
+		// THE CAP GROWS WITH THE SPAWN, SO A DENSER RUN STILL ASKS FOR THE SAME SHARE OF IT
+		public int GetCap( int density )
+		{
+			long cap = (long)NormalCap * density / DungeonInstanceType.DefaultSpawnDensity;
+			return (int)Math.Min( Int32.MaxValue, Math.Max( 1, cap ) );
 		}
 	}
 }

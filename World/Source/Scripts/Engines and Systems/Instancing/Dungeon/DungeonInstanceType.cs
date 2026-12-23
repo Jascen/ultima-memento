@@ -423,7 +423,7 @@ namespace Server.Engines.Instancing
 				return String.Format( "Waiting: {0}", run.Definition.Name );
 
 			return String.Format( "Live: {0} on map {1}, {2}/{3} points, {4}, {5}", run.Definition.Name, inst.LiveMapIndex,
-				run.State.KilledPoints, run.State.TotalPoints, run.State.BossLabel, run.State.ClockLabel );
+				run.State.KilledPoints, run.State.RequiredPoints, run.State.BossLabel, run.State.ClockLabel );
 		}
 
 		// WALKING OFF THE EDGE LEAVES ONLY DUNGEONS WITH NO EXIT TELEPORTER; ELSEWHERE IT IS A WALL
