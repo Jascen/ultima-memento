@@ -29,6 +29,10 @@ namespace Server.Misc
 
 					if ( Utility.RandomMinMax( 0, 100 ) < BASE_CHANCE + bonusChance ) c.DropItem( new ChampionSkull() );
 				}
+
+				// DEMONS MAY LEAVE A SIGIL, 1% PER 2000 FAME
+				if ( MySettings.S_Scary && Utility.Random( 100 ) < from.Fame / 2000 && SlayerGroup.Slays( SlayerName.Exorcism, from ) )
+					c.DropItem( new DemonicSigil() );
 			}
 
 			if ( Server.Misc.Worlds.IsOnSpaceship( from.Location, from.Map ) )

@@ -1,9 +1,8 @@
 using System;
-using Server;
-using Server.Mobiles;
+using Server.Engines.Instancing;
 using Server.Utilities;
 
-namespace Server.Engines.Instancing
+namespace Server.Items
 {
 	// AN UNCOMMON DROP BOUND TO ONE DUNGEON; CARRIED THROUGH A DEMONIC RIFT, THE DUNGEON MASTER HURLS IT TO OPEN THE WAY THERE
 	public class DemonicSigil : Item
@@ -50,13 +49,6 @@ namespace Server.Engines.Instancing
 		public Difficulty ChosenDifficulty { get { return m_Difficulty; } }
 		public int ChosenDensity { get { return m_SpawnDensity; } }
 		public TimeSpan ChosenTimeLimit { get { return DungeonMaster.TimeLimits[m_TimeIndex]; } }
-
-		// NULL WHEN NO DUNGEON IS LOADED TO BIND IT TO
-		public static DemonicSigil Create()
-		{
-			DungeonInstanceType.DungeonInstanceDefinition def = DungeonInstanceType.Instance.GetRandomDefinition();
-			return def != null ? new DemonicSigil( def ) : null;
-		}
 
 		[Constructable]
 		public DemonicSigil( string dungeonName ) : this( DungeonInstanceType.Instance.FindDefinition( dungeonName ) )

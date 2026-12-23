@@ -465,7 +465,7 @@ namespace Server
 		public static int S_Epic = 180;
 
 	// If true, then the land will spawn random powerful daemons/balrons/dragons/wyrms/angels/etc that will spread
-	// throughout the land.
+	// throughout the land. Disabling this feature will disable instanced dungeons.
 
 		public static bool S_Scary = true;
 
