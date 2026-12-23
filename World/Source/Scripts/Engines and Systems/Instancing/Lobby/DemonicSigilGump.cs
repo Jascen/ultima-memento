@@ -70,23 +70,24 @@ namespace Server.Engines.Instancing
 		private void AddRewards( int x, int y, TimeSpan limit )
 		{
 			TextDefinition.AddHtmlText( this, x, y, 300, 20, "Rewards", HtmlColors.COOL_BLUE );
+			AddTooltip( "Improved by shortening the Time Limit and increasing Difficulty and Density" );
 			x += 10;
-			y += 20;
-
-			TextDefinition.AddHtmlText( this, x, y, 550, 20, "Improved by shortening the Time Limit and increasing Difficulty", HtmlColors.COOL_BLUE );
 			y += 25;
 
-			AddReward( x, y, 10329, "Gold", DungeonMaster.GoldPercent( m_Difficulty, limit ) );
-			AddReward( x + 50, y, 10344, "A powerful item", DungeonMaster.PowerfulItemChance( m_Difficulty, limit ) );
-			AddReward( x + 100, y, 10331, "Treasure Chest", DungeonMaster.TreasureChestChance( m_Difficulty, limit ) );
-			AddReward( x + 150, y, 10339, "Artifact", DungeonMaster.ArtifactChance( m_Difficulty, limit ) );
+			DungeonComplexity tier = DungeonComplexity.Find( m_Sigil.Definition );
+			Complexity complexity = tier != null ? tier.Complexity : Complexity.None;
+			AddReward( x, y, 10329, "Gold", DungeonRewards.GetGoldPercent( limit, m_Difficulty, m_SpawnDensity, complexity ) );
+			AddReward( x + 50, y, 10344, "A powerful item", DungeonRewards.GetBossItemDropChance( limit, m_Difficulty, m_SpawnDensity, complexity ) );
+			AddReward( x + 100, y, 10339, "Artifact", DungeonRewards.GetArtifactDropChance( limit, m_Difficulty, m_SpawnDensity, complexity ) );
+			AddReward( x + 150, y, 10331, "Magical items", DungeonRewards.GetMagicItemCount( limit, m_Difficulty, m_SpawnDensity, complexity ), false );
+			AddReward( x + 200, y, 10349, "Maximum properties per magical item", LootPackEntry.GetMaxEnchantProperties( DungeonRewards.GetMagicItemEnchantPower( limit, m_Difficulty, m_SpawnDensity, complexity ) ), false );
 		}
 
-		private void AddReward( int x, int y, int image, string tooltip, int percent )
+		private void AddReward( int x, int y, int image, string tooltip, int value, bool isPercent = true )
 		{
 			AddImage( x, y, image );
 			AddTooltip( tooltip );
-			TextDefinition.AddHtmlText( this, x, y + 35, 32, 20, String.Format( "<CENTER>{0}%</CENTER>", percent ), HtmlColors.COOL_BLUE );
+			TextDefinition.AddHtmlText( this, x, y + 35, 32, 20, String.Format( "<CENTER>{0}{1}</CENTER>", value, isPercent ? "%" : "" ), HtmlColors.COOL_BLUE );
 		}
 
 		private void AddSlider( int x, int y, string label, string tooltip, Buttons baseValue, int ticks, int selected )

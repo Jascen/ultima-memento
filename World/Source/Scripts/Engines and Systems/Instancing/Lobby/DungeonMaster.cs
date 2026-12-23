@@ -1,6 +1,5 @@
 using System;
 using Server;
-using Server.Engines.CannedEvil;
 using Server.Gumps;
 using Server.Items;
 using Server.Mobiles;
@@ -32,44 +31,6 @@ namespace Server.Engines.Instancing
 			new string[] { "Well fought! The way back to my hall stands open, and your spoils wait in my vault.", "Magnificent. Come, a portal waits to bring you home to your treasure.", "That is how it is done. Step through the portal; I have laid its hoard in my vault." },
 			new string[] { "Back so soon? Kneel at the ankh and try again.", "Death is only a setback here. The ankh will see to you.", "I brought your bones along. You are welcome." }
 		};
-
-		// HOW A TIME LIMIT COUNTS ON THE CHAMPION SPAWN'S SIZE SCALE: 15 MINUTES IS 10, AN HOUR IS 1, NO LIMIT IS 0
-		private static int RewardSize( TimeSpan timeLimit )
-		{
-			return timeLimit > TimeSpan.Zero ? Math.Max( 1, 13 - (int)timeLimit.TotalMinutes / 5 ) : 0;
-		}
-
-		// HOW HARD A RUN IS, FROM 0 (EASY, UNTIMED) TO 1 (EPIC, 15 MINUTES)
-		private static double Challenge( Difficulty difficulty, TimeSpan timeLimit )
-		{
-			return ( (double)difficulty / (int)Difficulty.Epic + RewardSize( timeLimit ) / 10.0 ) / 2;
-		}
-
-		// EACH CHANCE CLIMBS FROM ITS FLOOR: THE POWERFUL ITEM IS CERTAIN HALFWAY UP, THE TREASURE CHEST AT THREE QUARTERS, THE ARTIFACT ONLY AT THE TOP
-		public static int PowerfulItemChance( Difficulty difficulty, TimeSpan timeLimit )
-		{
-			return Chance( 25, Challenge( difficulty, timeLimit ) / 0.5 );
-		}
-
-		public static int TreasureChestChance( Difficulty difficulty, TimeSpan timeLimit )
-		{
-			return Chance( 10, Challenge( difficulty, timeLimit ) / 0.75 );
-		}
-
-		public static int ArtifactChance( Difficulty difficulty, TimeSpan timeLimit )
-		{
-			return Chance( 10, Challenge( difficulty, timeLimit ) );
-		}
-
-		public static int GoldPercent( Difficulty difficulty, TimeSpan timeLimit )
-		{
-			return ChampionRewards.GetGoldPercent( RewardSize( timeLimit ), difficulty );
-		}
-
-		private static int Chance( int floor, double progress )
-		{
-			return (int)Math.Round( ( floor + ( 100 - floor ) * Math.Min( 1.0, progress ) ) / 5 ) * 5;
-		}
 
 		private DungeonLobbyPortal m_Portal;
 		private DungeonMasterSigil m_Sigil;
@@ -357,7 +318,7 @@ namespace Server.Engines.Instancing
 
 			SayTo( from, "The way already stands open. Shall I close it?" );
 			from.SendGump( new ConfirmationGump( from, "Close the Open Way?",
-				String.Format( "The way to {0} still stands open. Closing it ends that dungeon: anyone still inside is pulled back to this hall, and whatever remains there is lost.{1}<br><br>Close it and open the way with your new sigil?",
+				String.Format( "The way to {0} still stands open. Closing it ends that dungeon: anyone still inside is pulled back to this hall, and whatever remains there is lost.{1} Close it and open the way with your new sigil?",
 					old != null ? old.Name : portal.DungeonName, VaultHasSpoils ? VaultWarning : "" ),
 				delegate
 				{

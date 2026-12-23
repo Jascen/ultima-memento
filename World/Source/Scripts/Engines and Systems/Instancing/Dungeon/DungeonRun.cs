@@ -719,18 +719,21 @@ namespace Server.Engines.Instancing
 				m_BossPhase = BossPhase.Slain;
 
 				Difficulty difficulty = m_Run.Difficulty;
+				DungeonComplexity tier = DungeonComplexity.Find( m_Run.Definition );
+				Complexity complexity = tier != null ? tier.Complexity : Complexity.None;
 				TimeSpan limit = m_Run.TimeLimit;
-				DungeonBossChest chest = new DungeonBossChest( Math.Min( 10, 4 + Level ) );
+				int density = m_Run.SpawnDensity;
+				DungeonBossChest chest = new DungeonBossChest( limit, difficulty, density, complexity );
 				chest.SetOwner( boss );
-				ChampionRewards.AddBossRewards( chest, boss, DungeonMaster.TreasureChestChance( difficulty, limit ),
-					DungeonMaster.PowerfulItemChance( difficulty, limit ), DungeonMaster.ArtifactChance( difficulty, limit ) );
+				ChampionRewards.AddBossRewards( chest, boss, 0,
+					DungeonRewards.GetBossItemDropChance( limit, difficulty, density, complexity ), DungeonRewards.GetArtifactDropChance( limit, difficulty, density, complexity ) );
 				chest.MoveToWorld( boss.Location, m_Map );
 
 				Effects.SendLocationParticles( EffectItem.Create( boss.Location, m_Map, EffectItem.DefaultDuration ), 0x376A, 9, 32, 5008 );
 				Effects.PlaySound( boss.Location, m_Map, 0x1F7 );
 
 				// THE QUEST VILLAIN'S SHOWER OF COINS AND GEMS, KEPT INSIDE THE DUNGEON AND THINNED BY THE GOLD PERCENT
-				int goldPercent = DungeonMaster.GoldPercent( difficulty, limit );
+				int goldPercent = DungeonRewards.GetGoldPercent( limit, difficulty, density, complexity );
 				int radius = 7 + Level;
 				for ( int x = -radius; x <= radius; x++ )
 				{

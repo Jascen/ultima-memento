@@ -644,6 +644,11 @@ namespace Server
 			return item;
 		}
 
+		public static int GetMaxEnchantProperties(int enchant)
+		{
+			return Math.Min(6, enchant / 60);
+		}
+
 		public static Item Enchant(Mobile from, int enchant, Item item)
 		{
 			if (item == null) return null;
@@ -655,7 +660,7 @@ namespace Server
 			@ 200 -- 2-3 properties, 32-50% intensity
 			@ 100 -- 1-1 properties, 25-25% intensity
 			*/
-			int props = Utility.RandomMinMax(enchant / 100, Math.Min(6, enchant / 60));
+			int props = Utility.RandomMinMax(enchant / 100, GetMaxEnchantProperties(enchant));
 			if (props < 1) return item;
 
 			int min = (int)Math.Max(25, enchant / 6.25);

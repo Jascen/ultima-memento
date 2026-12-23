@@ -1,31 +1,46 @@
 using System;
-using Server;
 using Server.Items;
-using Server.Misc;
+using Server.Mobiles;
 
 namespace Server.Engines.Instancing
 {
-	// A DUNGEON BOSS'S HOARD: UNLOCKED, UNTRAPPED, FILLED WHEN FIRST OPENED
+	// A DUNGEON BOSS'S HOARD: UNLOCKED, UNTRAPPED
 	public class DungeonBossChest : LockableContainer
 	{
-		private int m_Level;
-		private bool m_Filled;
+		private bool m_Opened;
+		private TimeSpan m_TimeLimit;
+		private Difficulty m_Difficulty;
+		private int m_SpawnDensity;
+		private Complexity m_Complexity;
 
 		[CommandProperty( AccessLevel.GameMaster )]
-		public int Level { get { return m_Level; } set { m_Level = Math.Max( 1, Math.Min( 10, value ) ); } }
+		public bool Filled { get { return m_Opened; } set { m_Opened = value; InvalidateProperties(); } }
 
 		[CommandProperty( AccessLevel.GameMaster )]
-		public bool Filled { get { return m_Filled; } set { m_Filled = value; InvalidateProperties(); } }
+		public TimeSpan TimeLimit { get { return m_TimeLimit; } set { m_TimeLimit = value; } }
+
+		[CommandProperty( AccessLevel.GameMaster )]
+		public Difficulty DungeonDifficulty { get { return m_Difficulty; } set { m_Difficulty = value; } }
+
+		[CommandProperty( AccessLevel.GameMaster )]
+		public int SpawnDensity { get { return m_SpawnDensity; } set { m_SpawnDensity = DungeonInstanceType.ClampSpawnDensity( value ); } }
+
+		[CommandProperty( AccessLevel.GameMaster )]
+		public Complexity Complexity { get { return m_Complexity; } set { m_Complexity = value; } }
 
 		[Constructable]
-		public DungeonBossChest() : this( 5 )
+		public DungeonBossChest() : this( TimeSpan.FromMinutes(30), Difficulty.Easy, DungeonInstanceType.MinSpawnDensity, Complexity.Simple )
 		{
 		}
 
 		[Constructable]
-		public DungeonBossChest( int level ) : base( 0x281F )
+		public DungeonBossChest( TimeSpan timeLimit, Difficulty difficulty, int density, Complexity complexity ) : base( 0x281F )
 		{
-			Level = level;
+			m_TimeLimit = timeLimit;
+			m_Difficulty = difficulty;
+			m_SpawnDensity = DungeonInstanceType.ClampSpawnDensity( density );
+			m_Complexity = complexity;
+
 			Name = "treasure chest";
 			Movable = false;
 			Weight = 5.0;
@@ -47,32 +62,28 @@ namespace Server.Engines.Instancing
 			Hue = boss.Hue;
 		}
 
-		private void TryFill( Mobile from )
-		{
-			if ( m_Filled || from == null )
-				return;
-
-			m_Filled = true;
-
-			ContainerFunctions.FillTheContainer( m_Level, this, from );
-			InvalidateProperties();
-		}
-
 		public override void Open( Mobile from )
 		{
-			Nullify();
-			TryFill( from );
+			if ( false == from is PlayerMobile ) return;
+
+			if ( !m_Opened )
+			{
+				m_Opened = true;
+				DungeonRewards.AddMagicItems( this, (PlayerMobile)from, TimeLimit, DungeonDifficulty, SpawnDensity, Complexity );
+				InvalidateProperties();
+			}
+
 			from.SendSound( 0x48, GetWorldLocation() );
 			base.Open( from );
 		}
 
-		public override bool DisplaysContent { get { return m_Filled; } }
+		public override bool DisplaysContent { get { return m_Opened; } }
 
 		public override void AddNameProperties( ObjectPropertyList list )
 		{
 			base.AddNameProperties( list );
 
-			if ( !m_Filled )
+			if ( !m_Opened )
 				list.Add( "Filled with treasure" );
 		}
 
@@ -84,16 +95,22 @@ namespace Server.Engines.Instancing
 		{
 			base.Serialize( writer );
 			writer.Write( (int) 0 ); // version
-			writer.Write( (int) m_Level );
-			writer.Write( (bool) m_Filled );
+			writer.Write( (bool) m_Opened );
+			writer.Write( (TimeSpan) m_TimeLimit );
+			writer.Write( (int) m_Difficulty );
+			writer.Write( (int) m_SpawnDensity );
+			writer.Write( (int) m_Complexity );
 		}
 
 		public override void Deserialize( GenericReader reader )
 		{
 			base.Deserialize( reader );
 			int version = reader.ReadInt();
-			m_Level = reader.ReadInt();
-			m_Filled = reader.ReadBool();
+			m_Opened = reader.ReadBool();
+			m_TimeLimit = reader.ReadTimeSpan();
+			m_Difficulty = (Difficulty) reader.ReadInt();
+			m_SpawnDensity = reader.ReadInt();
+			m_Complexity = (Complexity) reader.ReadInt();
 		}
 	}
 }

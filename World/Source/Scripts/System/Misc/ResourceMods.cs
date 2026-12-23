@@ -848,7 +848,7 @@ namespace Server
 			return rare;
 		}
 
-		public static void SetRandomResource( bool uncommon, bool rarity, Item item, CraftResource resource, bool nonStandard, Mobile from )
+		public static void SetRandomResource( bool uncommon, bool rarity, Item item, CraftResource resource, bool nonStandard, Mobile from, bool force = false )
 		{
 			if ( item is BaseBeverage )
 				return;
@@ -860,7 +860,7 @@ namespace Server
 				rarity = false;
 			}
 
-			if ( uncommon && Utility.Random( 4 ) > 0 )
+			if ( !force && uncommon && Utility.Random( 4 ) > 0 )
 				return;
 
 			if ( item.NotModAble )
