@@ -516,6 +516,7 @@ namespace Server.Engines.Instancing
 
 			run.State = new RuntimeDungeonState( run, map );
 			run.State.ThinElites( extras );
+			run.State.SpreadExtras( extras );
 			run.State.ApplyDifficulty();
 			run.State.TrackMonsters();
 			run.State.StartClock();

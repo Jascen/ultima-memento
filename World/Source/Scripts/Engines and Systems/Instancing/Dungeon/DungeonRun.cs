@@ -332,6 +332,21 @@ namespace Server.Engines.Instancing
 				}
 			}
 
+			// SPAWNERS ARE BUILT FOR A MONSTER OR TWO, SO THE EXTRAS WOULD PILE UP ON THEM
+			public void SpreadExtras( HashSet<Mobile> extras )
+			{
+				List<BaseCreature> monsters = new List<BaseCreature>();
+				foreach ( Mobile m in extras )
+				{
+					BaseCreature bc = m as BaseCreature;
+					if ( bc != null && !bc.Deleted && Object.ReferenceEquals( bc.Map, m_Map ) && IsCountedMonster( bc ) )
+						monsters.Add( bc );
+				}
+
+				if ( monsters.Count > 0 )
+					SpawnSpreader.Spread( m_Run.Definition, m_Map, monsters );
+			}
+
 			private static int GetPoints( BaseCreature bc )
 			{
 				return Math.Max( 1, Avatar.CoinRewardCalculator.GetKillCoinValue( bc ) );
