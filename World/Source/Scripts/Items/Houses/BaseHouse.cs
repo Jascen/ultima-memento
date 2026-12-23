@@ -971,6 +971,32 @@ namespace Server.Multis
 			return true;
 		}
 
+		/// <summary>
+		/// Items may be renamed from the player's backpack, or by an owner/co-owner of the house they are placed in.
+		/// </summary>
+		public static bool CheckRename( Mobile from, Item item )
+		{
+			if ( from == null || item == null || item.Deleted )
+				return false;
+
+			if ( from.AccessLevel >= AccessLevel.GameMaster )
+				return true;
+
+			if ( from.Backpack != null && item.IsChildOf( from.Backpack ) )
+				return true;
+
+			if ( false == ( item.RootParent is Mobile ) )
+			{
+				BaseHouse house = FindHouseAt( item );
+
+				if ( house != null && house.IsCoOwner( from ) )
+					return true;
+			}
+
+			from.SendMessage( "That must be in your backpack or in a house you own to rename it." );
+			return false;
+		}
+
 		public static BaseHouse FindHouseAt( Mobile m )
 		{
 			if ( m == null || m.Deleted )

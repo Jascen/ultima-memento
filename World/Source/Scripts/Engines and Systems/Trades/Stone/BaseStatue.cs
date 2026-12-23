@@ -5,6 +5,7 @@ using Server.Network;
 using Server.Mobiles;
 using Server.Engines.Craft;
 using Server.Prompts;
+using Server.Multis;
 using Server.Misc;
 
 namespace Server.Items
@@ -56,6 +57,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Carving.");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -71,6 +75,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Statue ) )
+					return;
+
 				m_Statue.Name = text;
 				from.SendMessage("The name has been changed"); 
 			}

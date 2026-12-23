@@ -1,5 +1,6 @@
 using System;
 using Server.Prompts;
+using Server.Multis;
 using Server.Network;
 
 namespace Server.Items
@@ -78,6 +79,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -93,6 +97,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -131,6 +138,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -146,6 +156,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -184,6 +197,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -199,6 +215,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -237,6 +256,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -252,6 +274,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -290,6 +315,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -305,6 +333,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -343,6 +374,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -358,6 +392,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -396,6 +433,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -411,6 +451,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -449,6 +492,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -464,6 +510,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -502,6 +551,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -517,6 +569,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -555,6 +610,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -570,6 +628,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -608,6 +669,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -623,6 +687,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -661,6 +728,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -676,6 +746,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -714,6 +787,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -729,6 +805,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -767,6 +846,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -782,6 +864,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -820,6 +905,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -835,6 +923,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -873,6 +964,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -888,6 +982,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -926,6 +1023,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -941,6 +1041,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -979,6 +1082,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -994,6 +1100,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -1032,6 +1141,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -1047,6 +1159,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -1085,6 +1200,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -1100,6 +1218,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -1138,6 +1259,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -1153,6 +1277,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}
@@ -1191,6 +1318,9 @@ namespace Server.Items
 
 		public override void OnDoubleClick( Mobile from )
 		{
+			if ( !BaseHouse.CheckRename( from, this ) )
+				return;
+
 			from.SendMessage("Please Enter The New Name For This Sign");
 			from.Prompt = new RenamePrompt( this );
 		}
@@ -1206,6 +1336,9 @@ namespace Server.Items
 
 			public override void OnResponse( Mobile from, string text )
 			{
+				if ( !BaseHouse.CheckRename( from, m_Sign ) )
+					return;
+
 				m_Sign.Name = text;
 				from.SendMessage("The Name has been changed"); 
 			}

@@ -6,11 +6,11 @@ namespace Server.Misc
 	{
 		// Chronological index: 0 = oldest release, 11 = current release.
 		// When shipping a new version, increment RELEASE_COUNT and add a new case at the end.
-		public const int RELEASE_COUNT = 16;
+		public const int RELEASE_COUNT = 17;
 
 		public static string Version()
 		{
-			return "Version: 2.6.0";
+			return "Version: 3.0.0";
 		}
 
 		public static string GetRelease(int page)
@@ -1318,7 +1318,6 @@ namespace Server.Misc
 
 				// Version 2.6.0
 				case 15:
-				default:
 					builder.Append(Version());
 					builder.Append("<br>Changes<br>");
 					builder.Append("- Craft - Librarian Shoppe no longer creates Orders that require Arcane Scrolls<br>");
@@ -1417,6 +1416,16 @@ namespace Server.Misc
 					builder.Append("- Spell - Recasting Endure Heat and Endure Cold no longer stacks indefinitely<br>");
 					builder.Append("- Spell - Recasting Rock Flesh and Sneak no longer permanently applies the benefit<br>");
 					builder.Append("- Spell - Mass Dispel no longer rolls twice to dispel the same creature<br>");
+					break;
+					
+				// Version 3.0.0
+				case 16:
+				default:
+					builder.Append(Version());
+					builder.Append("<br>Changes<br>");
+
+					builder.Append("<br>Fixes<br>");
+					builder.Append("- Item - Fix issue locked-down items could be renamed by others<br>");
 					break;
 			}
 		}
