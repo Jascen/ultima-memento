@@ -1429,6 +1429,7 @@ namespace Server.Misc
 					builder.Append("<br>Fixes<br>");
 					builder.Append("- Item - Fix issue locked-down items could be renamed by others<br>");
 					builder.Append("- Item - Redundantly decoding coded parchments no longer mislabels them as plain<br>");
+					builder.Append("- Item - NPC-decoded maps now properly expire<br>");
 					builder.Append("- Spell - Fix issue where Honorable Execution buff lasted indefinitely<br>");
 					builder.Append("- Spell - Evasion now uses the correct buff icon<br>");
 					break;

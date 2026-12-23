@@ -155,7 +155,7 @@ namespace Server.Mobiles
 
                         from.SendMessage(String.Format("You pay {0} gold.", toConsume));
                         Effects.PlaySound(from.Location, from.Map, 0x249);
-						tmap.Decoder = from;
+						tmap.SetDecoded( from );
                     }
                     else
                     {

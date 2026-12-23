@@ -643,11 +643,16 @@ namespace Server.Items
 			}
 
 			from.LocalOverheadMessage( MessageType.Regular, 0x3B2, 503019 ); // You successfully decode a treasure map!
-            Found = DateTime.Now;
+			SetDecoded( from );
+			DisplayTo( from );
+		}
+
+		public void SetDecoded( Mobile from )
+		{
+			Found = DateTime.Now;
 			Decoder = from;
 			LootType = LootType.Blessed;
-			DisplayTo( from );
-            StartTimer();
+			StartTimer();
 		}
 
 		public override void DisplayTo( Mobile from )
@@ -925,7 +930,7 @@ namespace Server.Items
                 {
                     LootType = LootType.Blessed;
                 }
-                if (version <= 1)
+                if (version <= 1 || m_Found == DateTime.MinValue) // NPC decoded maps used to be saved without a found date
                 {
                     m_Found = DateTime.Now;
                 }
@@ -1059,7 +1064,7 @@ namespace Server.Scripts.Commands
 			Mobile m = e.Mobile;
 			TreasureMap map = new TreasureMap( 6, m.Map, m.Location, m.X, m.Y );
 			(m.Backpack).DropItem( map );
-			map.Decoder = m;
+			map.SetDecoded( m );
 			m.SendMessage( "A treasure map was added to you pack." );
         }
     }
