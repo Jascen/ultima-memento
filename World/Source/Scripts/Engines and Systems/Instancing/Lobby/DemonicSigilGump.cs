@@ -17,7 +17,8 @@ namespace Server.Engines.Instancing
 			DensityBase = 300
 		}
 
-		private const int SliderWidth = 550;
+		private const int SliderWidth = 355;
+		private const int SliderLabelWidth = 195;
 		private const int SliderSpacing = 60;
 
 		private readonly DemonicSigil m_Sigil;
@@ -38,19 +39,16 @@ namespace Server.Engines.Instancing
 
 			int x = 10;
 			int y = 10;
-			TextDefinition.AddHtmlText( this, x, y, 270, 20, "Demonic Sigil", HtmlColors.COOL_BLUE );
+			TextDefinition.AddHtmlText( this, x, y, 380, 20, String.Format( "Demonic Sigil: {0}", GetDungeonTitle( sigil ) ), HtmlColors.COOL_BLUE );
 
 			DungeonComplexity complexity = DungeonComplexity.Find( sigil.Definition );
 			if ( complexity != null )
-				TextDefinition.AddHtmlText( this, x + 280, y, 270, 20, String.Format( "<RIGHT>Complexity: {0}</RIGHT>", complexity.Complexity ), HtmlColors.COOL_BLUE );
+				TextDefinition.AddHtmlText( this, x + 390, y, 160, 20, String.Format( "<RIGHT>Complexity: {0}</RIGHT>", complexity.Complexity ), HtmlColors.COOL_BLUE );
 			x += 10;
-			y += 20;
-
-			TextDefinition.AddHtmlText( this, x, y, 540, 40, String.Format( "This sigil opens the way to {0}. Defeat its master before your time runs out.", sigil.Definition != null ? sigil.Definition.Name : "a lost dungeon" ), HtmlColors.COOL_BLUE );
-			y += 40;
+			y += 35;
 
 			AddRewards( x, y, DungeonMaster.TimeLimits[m_TimeIndex] );
-			y += 102;
+			y += 115;
 
 			AddSlider( x, y, "Time Limit", "How long you have to defeat its master before the dungeon crumbles", Buttons.TimeLimitBase, DungeonMaster.TimeLimits.Length, m_TimeIndex );
 			y += SliderSpacing;
@@ -92,10 +90,9 @@ namespace Server.Engines.Instancing
 
 		private void AddSlider( int x, int y, string label, string tooltip, Buttons baseValue, int ticks, int selected )
 		{
-			TextDefinition.AddHtmlText( this, x, y, 300, 20, String.Format( "{0}: {1}", label, GetTickLabel( baseValue, selected ) ), HtmlColors.COOL_BLUE );
+			TextDefinition.AddHtmlText( this, x, y + 10, SliderLabelWidth, 20, String.Format( "{0}: {1}", label, GetTickLabel( baseValue, selected ) ), HtmlColors.COOL_BLUE );
 			AddTooltip( tooltip );
-			x += 10;
-			y += 20;
+			x += SliderLabelWidth;
 
 			int space = (int)( (double)( SliderWidth - 14 ) / ( ticks - 1 ) );
 			AddImageTiled( x, y + 18, SliderWidth, 3, 2700 );
@@ -117,6 +114,15 @@ namespace Server.Engines.Instancing
 
 				AddTooltip( String.Format( "{0}: {1}", label, GetTickLabel( baseValue, i ) ) );
 			}
+		}
+
+		private static string GetDungeonTitle( DemonicSigil sigil )
+		{
+			if ( sigil.Definition == null )
+				return "A Lost Dungeon";
+
+			string name = sigil.Definition.Name;
+			return name.StartsWith( "the " ) ? name.Substring( 4 ) : name;
 		}
 
 		private static string GetTickLabel( Buttons baseValue, int tick )
