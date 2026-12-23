@@ -9626,6 +9626,10 @@ namespace Server.Mobiles
 
 		public virtual bool Rummage()
 		{
+			// DUNGEON INSTANCES DELETE MONSTERS AND THEIR CORPSES, SO A STOLEN ITEM WOULD BE LOST FOR GOOD
+			if ( Server.Engines.Instancing.DungeonInstanceType.Instance.IsPoolMap( Map ) )
+				return false;
+
 			Corpse toRummage = null;
 
 			foreach ( Item item in this.GetItemsInRange( 2 ) )
