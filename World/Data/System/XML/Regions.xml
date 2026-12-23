@@ -142,7 +142,7 @@
 			<rect x="5801" y="319" width="63" height="66" />
 		</region>
 		<region type="DungeonRegion" priority="50" name="the Crypt">
-			<entrance x="2103" y="361" z="0" map="SerpentIsland" />
+			<entrance x="5239" y="3125" z="7" map="Lodor" />
 			<rect x="5222" y="3057" width="33" height="72" />
 				<spawning>
 					<object id="2030" type="HiddenTrap" minSpawnTime="PT1S" maxSpawnTime="PT1S" amount="3" />
@@ -282,7 +282,7 @@
 				</spawning>
 		</region>
 		<region type="DungeonRegion" priority="50" name="the Vault of the Black Knight">
-			<entrance x="1580" y="304" z="0" map="SerpentIsland" />
+			<entrance x="6624" y="569" z="0" map="Lodor" />
 			<rect x="6181" y="21" width="491" height="583" />
 				<spawning>
 					<object id="2762" type="HiddenTrap" minSpawnTime="PT1S" maxSpawnTime="PT1S" amount="178" />
@@ -599,7 +599,7 @@
 				</spawning>
 		</region>
 		<region type="BardDungeonRegion" priority="50" name="the Catacombs">
-			<entrance x="5579" y="1924" z="0" map="Lodor" />
+			<entrance x="6580" y="2021" z="75" map="Lodor" />
 			<rect x="6481" y="1889" width="163" height="156" />
 				<spawning>
 					<object id="2772" type="HiddenTrap" minSpawnTime="PT1S" maxSpawnTime="PT1S" amount="14" />
@@ -607,7 +607,7 @@
 				</spawning>
 		</region>
 		<region type="BardDungeonRegion" priority="50" name="the Lower Catacombs">
-			<entrance x="5579" y="1924" z="0" map="Lodor" />
+			<entrance x="6272" y="2682" z="12" map="Lodor" />
 			<rect x="6131" y="2656" width="148" height="100" />
 			<rect x="6201" y="2642" width="78" height="42" />
 				<spawning>
@@ -616,14 +616,14 @@
 				</spawning>
 		</region>
 		<region type="BardDungeonRegion" priority="50" name="the Sewers">
-			<entrance x="6479" y="926" z="22" map="Lodor" />
+			<entrance x="6496" y="1651" z="27" map="Lodor" />
 			<rect x="6477" y="1526" width="211" height="260" />
 				<spawning>
 					<object id="2774" type="HiddenChest" minSpawnTime="PT1S" maxSpawnTime="PT1S" amount="17" />
 				</spawning>
 		</region>
 		<region type="BardDungeonRegion" priority="50" name="the Mines">
-			<entrance x="1037" y="2168" z="-3" map="SavagedEmpire" />
+			<entrance x="6098" y="2323" z="0" map="Lodor" />
 			<rect x="6026" y="2314" width="90" height="60" />
 		</region>
 		<region type="BardDungeonRegion" priority="50" name="the Cellar">
@@ -820,7 +820,6 @@
 			<rect x="3183" y="3603" width="212" height="225" />
 		</region>
 		<region type="CaveRegion" priority="65" name="the Ambrosian Cavern">
-			<entrance x="5605" y="3833" z="0" map="Sosaria" />
 			<rect x="3219" y="3865" width="129" height="84" />
 		</region>
 		<region type="CaveRegion" priority="65" name="the Britain Mines">
@@ -1018,7 +1017,7 @@
 				</spawning>
 		</region>
 		<region type="DungeonRegion" priority="50" name="the Frozen Dungeon">
-			<entrance x="5879" y="242" z="-2" map="Lodor" />
+			<entrance x="5539" y="2797" z="0" map="Sosaria" />
 			<rect x="3668" y="3648" width="80" height="79" />
 			<rect x="5149" y="2706" width="460" height="297" />
 			<rect x="5609" y="2893" width="4" height="3" />
@@ -1151,14 +1150,14 @@
 			<rect x="2371" y="3217" width="134" height="116" />
 		</region>
 		<region type="DungeonRegion" priority="50" name="the Forgotten Tombs">
-			<entrance x="275" y="3297" z="20" map="SavagedEmpire" />
+			<entrance x="2379" y="3530" z="0" map="Sosaria" />
 			<rect x="2359" y="3460" width="142" height="130" />
 		</region>
 		<region type="DungeonRegion" priority="50" name="the Magma Vaults">
 			<rect x="2313" y="3657" width="183" height="170" />
 		</region>
 		<region type="DungeonRegion" priority="50" name="the Dark Tombs">
-			<entrance x="6942" y="1696" z="0" map="Lodor" />
+			<entrance x="7001" y="58" z="0" map="Sosaria" />
 			<rect x="6989" y="5" width="158" height="151" />
 		</region>
 		<region type="DungeonRegion" priority="50" name="the Shrouded Grave">
@@ -1812,7 +1811,7 @@
 				</spawning>
 		</region>
 		<region type="DungeonRegion" priority="50" name="the Tombs">
-			<entrance x="5553" y="1664" z="102" map="Lodor" />
+			<entrance x="155" y="2720" z="-1" map="SavagedEmpire" />
 			<rect x="1" y="2496" width="180" height="334" />
 				<spawning>
 					<object id="2088" type="HiddenTrap" minSpawnTime="PT1S" maxSpawnTime="PT1S" amount="31" />
@@ -1823,7 +1822,7 @@
 			<rect x="2" y="2073" width="168" height="368" />
 		</region>
 		<region type="DungeonRegion" priority="50" name="the Crypt">
-			<entrance x="2103" y="361" z="0" map="SerpentIsland" />
+			<entrance x="457" y="2521" z="22" map="SavagedEmpire" />
 			<rect x="363" y="2443" width="148" height="132" />
 				<spawning>
 					<object id="2092" type="HiddenTrap" minSpawnTime="PT1S" maxSpawnTime="PT1S" amount="10" />
@@ -1885,7 +1884,7 @@
 				</spawning>
 		</region>
 		<region type="DungeonRegion" priority="50" name="Dungeon Rock">
-			<entrance x="367" y="1421" z="66" map="Sosaria" />
+			<entrance x="673" y="2363" z="-27" map="SavagedEmpire" />
 			<rect x="597" y="2163" width="175" height="217" />
 				<spawning>
 					<object id="2108" type="HiddenTrap" minSpawnTime="PT1S" maxSpawnTime="PT1S" amount="20" />
@@ -1963,7 +1962,7 @@
 				</spawning>
 		</region>
 		<region type="DungeonRegion" priority="50" name="the Undersea Castle">
-			<entrance x="598" y="2766" z="-28" map="SavagedEmpire" />
+			<entrance x="613" y="3878" z="87" map="SavagedEmpire" />
 			<rect x="605" y="3768" width="223" height="324" />
 			<rect x="901" y="3249" width="50" height="68" />
 				<spawning>
@@ -1980,7 +1979,7 @@
 				</spawning>
 		</region>
 		<region type="DungeonRegion" priority="50" name="the Catacombs of Azerok">
-			<entrance x="5579" y="1924" z="0" map="Lodor" />
+			<entrance x="739" y="3362" z="47" map="SavagedEmpire" />
 			<rect x="619" y="3259" width="216" height="221" />
 				<spawning>
 					<object id="2130" type="HiddenTrap" minSpawnTime="PT1S" maxSpawnTime="PT1S" amount="40" />
