@@ -42,6 +42,10 @@ namespace Server.Engines.Instancing
 		private static bool m_DensityRaisesKills = true;
 		public static bool DensityRaisesKills { get { return m_DensityRaisesKills; } set { m_DensityRaisesKills = value; } }
 
+		// WHETHER THE MONSTERS STILL STANDING VANISH WHEN THE BOSS RISES; THEY ALWAYS DO WHEN IT FALLS
+		private static bool m_ClearOnBoss = false;
+		public static bool ClearOnBoss { get { return m_ClearOnBoss; } set { m_ClearOnBoss = value; } }
+
 		public override string Key { get { return "Dungeon"; } }
 		public override int PoolBaseIndex { get { return 72; } }
 		public override int PoolSize { get { return CloneBases.Length * ClonesPerBaseMap; } }
@@ -576,6 +580,7 @@ namespace Server.Engines.Instancing
 				writer.Write( (int) 0 ); // version
 
 				writer.Write( (bool) m_DensityRaisesKills );
+				writer.Write( (bool) m_ClearOnBoss );
 				writer.Write( (int) live.Count );
 				foreach ( Instance inst in live )
 				{
@@ -608,6 +613,7 @@ namespace Server.Engines.Instancing
 
 					reader.ReadInt(); // version
 					m_DensityRaisesKills = reader.ReadBool();
+					m_ClearOnBoss = reader.ReadBool();
 					int count = reader.ReadInt();
 
 					for ( int i = 0; i < count; i++ )

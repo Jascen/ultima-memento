@@ -67,8 +67,11 @@ namespace Server.Engines.Instancing
 				case "densitykills":
 					SetDensityKills( from, rest.ToLower() );
 					break;
+				case "clearonboss":
+					SetClearOnBoss( from, rest.ToLower() );
+					break;
 				default:
-					from.SendMessage( "[dungeoninstance status | list [filter] | audit [index|filter] | placeentrance | spawnall | clearall | boss | densitykills [on|off]" );
+					from.SendMessage( "[dungeoninstance status | list [filter] | audit [index|filter] | placeentrance | spawnall | clearall | boss | densitykills [on|off] | clearonboss [on|off]" );
 					break;
 			}
 		}
@@ -94,6 +97,29 @@ namespace Server.Engines.Instancing
 			}
 
 			from.SendMessage( "Spawn density raises the kills needed to wake a boss: {0}.", DungeonInstanceType.DensityRaisesKills ? "on" : "off" );
+		}
+
+		// WHETHER THE REMAINING MONSTERS VANISH WHEN THE BOSS RISES
+		private static void SetClearOnBoss( Mobile from, string value )
+		{
+			if ( from.AccessLevel < AccessLevel.Administrator )
+			{
+				from.SendMessage( "Only an administrator can use that." );
+				return;
+			}
+
+			if ( value == "on" || value == "off" )
+			{
+				DungeonInstanceType.ClearOnBoss = value == "on";
+				from.SendMessage( "This applies to every run whose boss has not risen yet." );
+			}
+			else if ( value.Length > 0 )
+			{
+				from.SendMessage( "[dungeoninstance clearonboss [on|off]" );
+				return;
+			}
+
+			from.SendMessage( "Remaining monsters are removed when the boss rises: {0}.", DungeonInstanceType.ClearOnBoss ? "on" : "off" );
 		}
 
 		private static void ListDefinitions( Mobile from, string filter )

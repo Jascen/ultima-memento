@@ -710,6 +710,32 @@ namespace Server.Engines.Instancing
 					boss.Combatant = target;
 
 				Broadcast( 0x22, String.Format( "{0} {1} has risen to defend this place!", boss.Name, boss.Title ) );
+
+				if ( ClearOnBoss )
+					ClearMonsters();
+			}
+
+			// DEFERRED: AN AREA ATTACK MAY STILL BE WORKING THROUGH THEM
+			private void ClearMonsters()
+			{
+				Timer.DelayCall( TimeSpan.Zero, delegate
+				{
+					if ( m_Deleted )
+						return;
+
+					List<BaseCreature> monsters = new List<BaseCreature>();
+					foreach ( Mobile m in World.Mobiles.Values )
+					{
+						BaseCreature bc = m as BaseCreature;
+						if ( bc != null && Object.ReferenceEquals( bc.Map, m_Map ) && !Object.ReferenceEquals( bc, m_Boss ) && IsCountedMonster( bc ) )
+							monsters.Add( bc );
+					}
+
+					foreach ( BaseCreature bc in monsters )
+						bc.Delete();
+
+					PruneMonsters();
+				} );
 			}
 
 			private void OnBossSlain( BaseCreature boss )
@@ -727,12 +753,8 @@ namespace Server.Engines.Instancing
 				chest.SetOwner( boss );
 				ChampionRewards.AddBossRewards( chest, boss, 0,
 					DungeonRewards.GetBossItemDropChance( limit, difficulty, density, complexity ), DungeonRewards.GetArtifactDropChance( limit, difficulty, density, complexity ) );
-				chest.MoveToWorld( boss.Location, m_Map );
-
-				Effects.SendLocationParticles( EffectItem.Create( boss.Location, m_Map, EffectItem.DefaultDuration ), 0x376A, 9, 32, 5008 );
-				Effects.PlaySound( boss.Location, m_Map, 0x1F7 );
-
 				// THE QUEST VILLAIN'S SHOWER OF COINS AND GEMS, KEPT INSIDE THE DUNGEON AND THINNED BY THE GOLD PERCENT
+				List<Point3D> piles = new List<Point3D>();
 				int goldPercent = DungeonRewards.GetGoldPercent( limit, difficulty, density, complexity );
 				int radius = 7 + Level;
 				for ( int x = -radius; x <= radius; x++ )
@@ -741,17 +763,39 @@ namespace Server.Engines.Instancing
 					{
 						Point3D p = new Point3D( boss.X + x, boss.Y + y, boss.Z );
 						if ( x * x + y * y <= radius * radius && m_Run.Definition.Contains( p ) && Utility.Random( 100 ) < goldPercent )
-							new GoodiesTimer( m_Map, p.X, p.Y ).Start();
+							piles.Add( p );
 					}
 				}
 
-				if ( m_Run.Timed )
-					Broadcast( 0x3B2, String.Format( "{0} {1} has fallen with {2} to spare! Its treasure is yours.", boss.Name, boss.Title, FormatTime( m_StoppedAt ) ) );
+				Effects.SendLocationParticles( EffectItem.Create( boss.Location, m_Map, EffectItem.DefaultDuration ), 0x376A, 9, 32, 5008 );
+				Effects.PlaySound( boss.Location, m_Map, 0x1F7 );
+
+				// A RUN FROM THE DUNGEON MASTER'S HALL SENDS ITS TREASURE TO HIS VAULT; ANY OTHER LEAVES IT WHERE THE BOSS FELL
+				DungeonMaster master = DungeonInstanceType.Instance.GetDungeonMaster( m_Map );
+				string spoils;
+
+				if ( master != null )
+				{
+					DungeonLobbyInstanceType.StockVault( master.Map, chest, piles.Count );
+					spoils = "Its treasure awaits you in the Dungeon Master's vault.";
+				}
 				else
-					Broadcast( 0x3B2, String.Format( "{0} {1} has fallen! Its treasure is yours.", boss.Name, boss.Title ) );
+				{
+					chest.MoveToWorld( boss.Location, m_Map );
+					for ( int i = 0; i < piles.Count; i++ )
+						new GoodiesTimer( m_Map, piles[i].X, piles[i].Y ).Start();
+
+					spoils = "Its treasure is yours.";
+				}
+
+				if ( m_Run.Timed )
+					Broadcast( 0x3B2, String.Format( "{0} {1} has fallen with {2} to spare! {3}", boss.Name, boss.Title, FormatTime( m_StoppedAt ), spoils ) );
+				else
+					Broadcast( 0x3B2, String.Format( "{0} {1} has fallen! {2}", boss.Name, boss.Title, spoils ) );
 
 				OpenWayBack( boss.Location );
 				Remark( DungeonMaster.Remark.BossFalls, true );
+				ClearMonsters();
 			}
 
 			public void StartClock()
