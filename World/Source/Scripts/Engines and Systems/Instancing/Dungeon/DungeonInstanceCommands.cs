@@ -64,10 +64,36 @@ namespace Server.Engines.Instancing
 					if ( !Dungeon.SummonBoss( from ) )
 						from.SendMessage( "Stand in a dungeon instance whose boss has not woken yet." );
 					break;
+				case "densitykills":
+					SetDensityKills( from, rest.ToLower() );
+					break;
 				default:
-					from.SendMessage( "[dungeoninstance status | list [filter] | audit [index|filter] | placeentrance | spawnall | clearall | boss" );
+					from.SendMessage( "[dungeoninstance status | list [filter] | audit [index|filter] | placeentrance | spawnall | clearall | boss | densitykills [on|off]" );
 					break;
 			}
+		}
+
+		// WHETHER A DENSER RUN NEEDS MORE KILLS TO WAKE ITS BOSS
+		private static void SetDensityKills( Mobile from, string value )
+		{
+			if ( from.AccessLevel < AccessLevel.Administrator )
+			{
+				from.SendMessage( "Only an administrator can use that." );
+				return;
+			}
+
+			if ( value == "on" || value == "off" )
+			{
+				DungeonInstanceType.DensityRaisesKills = value == "on";
+				from.SendMessage( "This applies to new runs; runs already under way keep their threshold." );
+			}
+			else if ( value.Length > 0 )
+			{
+				from.SendMessage( "[dungeoninstance densitykills [on|off]" );
+				return;
+			}
+
+			from.SendMessage( "Spawn density raises the kills needed to wake a boss: {0}.", DungeonInstanceType.DensityRaisesKills ? "on" : "off" );
 		}
 
 		private static void ListDefinitions( Mobile from, string filter )

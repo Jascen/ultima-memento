@@ -370,10 +370,17 @@ namespace Server.Engines.Instancing
 				TopUp();
 
 				// A SPRAWLING DUNGEON ASKS NO MORE THAN ITS COMPLEXITY GROUP'S CAP
-				long required = (long)TotalPoints * BossThresholdPercent / 100;
+				int density = DensityRaisesKills ? m_Run.SpawnDensity : MinSpawnDensity;
+
+				// ELITES ARE AT THEIR OVERWORLD COUNT ALREADY; ONLY THE REST SHRINKS TO THE DENSITY ASKED FOR
+				long weighted = 0;
+				foreach ( KeyValuePair<Mobile, int> kvp in m_Monsters )
+					weighted += (long)kvp.Value * ( m_Elites.ContainsKey( kvp.Key.GetType() ) ? m_Run.SpawnDensity : density );
+
+				long required = weighted * BossThresholdPercent / ( 100 * m_Run.SpawnDensity );
 				DungeonComplexity complexity = DungeonComplexity.Find( m_Run.Definition );
 				if ( complexity != null )
-					required = Math.Min( required, complexity.GetCap( m_Run.SpawnDensity ) );
+					required = Math.Min( required, complexity.GetCap( density ) );
 
 				m_RequiredPoints = (int)Math.Max( 1, required );
 				ChooseBossType();

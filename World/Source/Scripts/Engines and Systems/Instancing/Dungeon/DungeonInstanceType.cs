@@ -38,6 +38,10 @@ namespace Server.Engines.Instancing
 			return Math.Max( MinSpawnDensity, Math.Min( MaxSpawnDensity, density ) );
 		}
 
+		// WHEN OFF, EVERY RUN ASKS FOR THE KILLS IT WOULD AT THE LOWEST DENSITY; RUNS ALREADY BUILT KEEP THEIR THRESHOLD
+		private static bool m_DensityRaisesKills = true;
+		public static bool DensityRaisesKills { get { return m_DensityRaisesKills; } set { m_DensityRaisesKills = value; } }
+
 		public override string Key { get { return "Dungeon"; } }
 		public override int PoolBaseIndex { get { return 72; } }
 		public override int PoolSize { get { return CloneBases.Length * ClonesPerBaseMap; } }
@@ -571,6 +575,7 @@ namespace Server.Engines.Instancing
 			{
 				writer.Write( (int) 0 ); // version
 
+				writer.Write( (bool) m_DensityRaisesKills );
 				writer.Write( (int) live.Count );
 				foreach ( Instance inst in live )
 				{
@@ -602,6 +607,7 @@ namespace Server.Engines.Instancing
 						return;
 
 					reader.ReadInt(); // version
+					m_DensityRaisesKills = reader.ReadBool();
 					int count = reader.ReadInt();
 
 					for ( int i = 0; i < count; i++ )
