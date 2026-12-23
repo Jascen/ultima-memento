@@ -194,7 +194,7 @@ namespace Server.Spells.Research
 					if ( SpellHelper.CanRevealCaster( m ) )
 						m_Caster.RevealingAction();
 					
-					m_Caster.DoHarmful( m );
+					m_Caster.DoHarmful( m, true );
 
 					int damage = m_Damage;
 
@@ -267,7 +267,7 @@ namespace Server.Spells.Research
 								if ( SpellHelper.CanRevealCaster( m ) )
 									caster.RevealingAction();
 
-								caster.DoHarmful( m );
+								caster.DoHarmful( m, true );
 
 								int damage = m_Item.m_Damage;
 

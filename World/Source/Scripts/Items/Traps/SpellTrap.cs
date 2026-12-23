@@ -149,7 +149,7 @@ namespace Server.Items
 						}
 
 						if ( m is BaseCreature )
-							owner.DoHarmful( m );
+							owner.DoHarmful( m, true );
 					}
 					this.Delete();
 				}

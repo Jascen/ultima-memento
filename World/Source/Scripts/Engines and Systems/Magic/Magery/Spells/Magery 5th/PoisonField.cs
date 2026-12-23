@@ -187,7 +187,7 @@ namespace Server.Spells.Fifth
 			{
 				if ( Visible && !Server.Spells.SpellHelper.isFriend( m_Caster, m ) )
 				{
-					m_Caster.DoHarmful( m );
+					m_Caster.DoHarmful( m, true );
 
 					ApplyPoisonTo( m );
 					m.PlaySound( 0x474 );
@@ -257,7 +257,7 @@ namespace Server.Spells.Fifth
 							{
 								Mobile m = (Mobile)m_Queue.Dequeue();
 
-								caster.DoHarmful( m );
+								caster.DoHarmful( m, true );
 
 								m_Item.ApplyPoisonTo( m );
 								m.PlaySound( 0x474 );

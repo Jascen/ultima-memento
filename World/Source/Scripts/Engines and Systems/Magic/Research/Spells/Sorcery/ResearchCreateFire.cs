@@ -94,7 +94,7 @@ namespace Server.Items
 					int dmg = Utility.RandomMinMax( dmg_min, dmg_max );
 					m.FixedParticles( 0x3709, 10, 30, 5052, 0, 0, EffectLayer.LeftFoot );
 					m.PlaySound( 0x208 );
-					if ( owner != null ){ AOS.Damage( m, owner, dmg, 0, 100, 0, 0, 0 ); owner.DoHarmful( m ); }
+					if ( owner != null ){ AOS.Damage( m, owner, dmg, 0, 100, 0, 0, 0 ); owner.DoHarmful( m, true ); }
 					m_NextFire = (DateTime.Now + TimeSpan.FromSeconds( 2.0 ));
 				}
 			}

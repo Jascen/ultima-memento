@@ -128,7 +128,7 @@ namespace Server.Items
 				if ( poison != null && !victim.Deleted )
 				{
 					if ( owner != null )
-						owner.DoHarmful( victim );
+						owner.DoHarmful( victim, true );
 
 					victim.ApplyPoison( owner, poison.Poison );
 					return;

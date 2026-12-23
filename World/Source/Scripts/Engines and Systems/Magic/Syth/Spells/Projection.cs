@@ -157,7 +157,7 @@ namespace Server.Mobiles
 		public override void OnGaveMeleeAttack( Mobile defender )
 		{
 			base.OnGaveMeleeAttack( defender );
-			if ( m_Caster != null ){ m_Caster.DoHarmful( defender ); }
+			if ( m_Caster != null ){ m_Caster.DoHarmful( defender, true ); }
 		}
 
 		private Item SythProjectionItem( Item item )

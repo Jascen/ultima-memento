@@ -131,7 +131,7 @@ namespace Server.Items
 							if ( m_LitBy == null || (SpellHelper.ValidIndirectTarget( m_LitBy, victim ) && m_LitBy.CanBeHarmful( victim, false )) )
 							{
 								if ( m_LitBy != null )
-									m_LitBy.DoHarmful( victim );
+									m_LitBy.DoHarmful( victim, true );
 
 								AOS.Damage( victim, m_LitBy, Utility.Random( 3 ) + 4, 0, 100, 0, 0, 0 );
 							}
@@ -220,7 +220,7 @@ namespace Server.Items
 			if ( ItemID == 0x398C && m_LitBy == null || (SpellHelper.ValidIndirectTarget( m_LitBy, m ) && m_LitBy.CanBeHarmful( m, false )) )
 			{
 				if ( m_LitBy != null )
-					m_LitBy.DoHarmful( m );
+					m_LitBy.DoHarmful( m, true );
 
 				AOS.Damage( m, m_LitBy, 2, 0, 100, 0, 0, 0 );
 				m.PlaySound( 0x208 );
@@ -254,7 +254,7 @@ namespace Server.Items
 				if ( victim.Location == Location && victim.Map == Map && (m_LitBy == null || ( SpellHelper.ValidIndirectTarget( m_LitBy, victim ) && m_LitBy.CanBeHarmful( victim, false ) )) )
 				{
 					if ( m_LitBy != null )
-						m_LitBy.DoHarmful( victim );
+						m_LitBy.DoHarmful( victim, true );
 
 					AOS.Damage( victim, m_LitBy, Utility.Random( 3 ) + 4, 0, 100, 0, 0, 0 );
 					++i;

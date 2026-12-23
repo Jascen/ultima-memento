@@ -166,7 +166,7 @@ namespace Server.Spells.Sixth
 					if ( SpellHelper.CanRevealCaster( m ) )
 						m_Caster.RevealingAction();
 
-					m_Caster.DoHarmful( m );
+					m_Caster.DoHarmful( m, true );
 
 					double duration;
 

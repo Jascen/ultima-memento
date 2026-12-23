@@ -277,7 +277,7 @@ namespace Server.Items
 					Mobile m = (Mobile)o;
 
 					if ( from != null )
-						from.DoHarmful( m );
+						from.DoHarmful( m, true );
 
 					int damage = Utility.RandomMinMax( min, max );
 	

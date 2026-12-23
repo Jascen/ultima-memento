@@ -123,7 +123,7 @@ namespace Server.Items
 						int itHurts = (int)( (Utility.RandomMinMax(StrMin,StrMax) * ( 100 - m.PhysicalResistance ) ) / 100 ) + 10;
 						m.Damage( itHurts, owner );
 						if ( m is BaseCreature )
-							owner.DoHarmful( m );
+							owner.DoHarmful( m, true );
 
 						if ( m_HasSecondaryEffect && owner != null )
 							TrapPotionEffects.ApplySecondary( m_SecondaryEffect, owner, m, Location, Map );

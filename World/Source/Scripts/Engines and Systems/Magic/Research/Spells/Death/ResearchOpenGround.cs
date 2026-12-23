@@ -269,7 +269,7 @@ namespace Server.Items
 			}
 
 			Effects.PlaySound( m.Location, m.Map, Utility.RandomList( 0x5D2,0x5D3 ) );
-			owner.DoHarmful( m );
+			owner.DoHarmful( m, true );
 			Server.Mobiles.BaseCreature.TeleportPets( m, b, map );
 			m.MoveToWorld( p, map );
 			m.LocalOverheadMessage(MessageType.Emote, 0x916, true, "You fall into a deep pit!");

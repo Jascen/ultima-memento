@@ -78,7 +78,7 @@ namespace Server.Items
 				}
 				else if ( this.Name == "hot magma" && !(m is MagmaElemental) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.SendLocationParticles( EffectItem.Create( m.Location, m.Map, EffectItem.DefaultDuration ), 0x3709, 10, 30, 5052 );
 					Effects.PlaySound( m.Location, m.Map, 0x225 );
 					AOS.Damage( m, owner, Hurt( owner, 24, 48 ), 	0, 		100, 	0, 		0, 		0 );
@@ -86,14 +86,14 @@ namespace Server.Items
 				}
 				else if ( this.Name == "quick silver" )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.PlaySound( m.Location, m.Map, 0x4D1 );
 					AOS.Damage( m, owner, Hurt( owner, 24, 48 ), 	50, 	0, 		0, 		0, 		50 );
 					//												Ph,		Fr,		Cd,		Ps,		Eg
 				}
 				else if ( this.Name == "holy water" && ( SilverSlayer.Slays(m) || ExorcismSlayer.Slays(m) ) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.SendLocationParticles( EffectItem.Create( m.Location, m.Map, EffectItem.DefaultDuration ), 0x3709, 10, 30, 5052 );
 					Effects.PlaySound( m.Location, m.Map, 0x225 );
 					AOS.Damage( m, owner, Hurt( owner, 40, 60 ), 20, 	20, 	20, 		20, 		20 );
@@ -101,7 +101,7 @@ namespace Server.Items
 				}
 				else if ( this.Name == "glowing goo" && !(m is GlowBeetleRiding) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.SendLocationParticles( EffectItem.Create( m.Location, m.Map, EffectItem.DefaultDuration ), 0x36B0, 1, 14, 63, 7, 9915, 0 );
 					int eSound = 0x229;
 					if ( m.Body == 0x190 && m is PlayerMobile ){ eSound = 0x43F; }
@@ -112,7 +112,7 @@ namespace Server.Items
 				}
 				else if ( this.Name == "scorching ooze" && !(m is Lavapede) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.SendLocationParticles( EffectItem.Create( m.Location, m.Map, EffectItem.DefaultDuration ), 0x36B0, 1, 14, 63, 7, 9915, 0 );
 					int eSound = 0x229;
 					if ( m.Body == 0x190 && m is PlayerMobile ){ eSound = 0x43F; }
@@ -123,70 +123,70 @@ namespace Server.Items
 				}
 				else if ( this.Name == "blue slime" && !(m is SlimeDevil) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.PlaySound( m.Location, m.Map, 0x4D1 );
 					AOS.Damage( m, owner, Hurt( owner, 24, 48 ), 	0, 		0, 		100, 	0, 		0 );
 					//												Ph,		Fr,		Cd,		Ps,		Eg
 				}
 				else if ( this.Name == "swamp muck" && !(m is SwampThing) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.PlaySound( m.Location, m.Map, 0x4D1 );
 					AOS.Damage( m, owner, Hurt( owner, 24, 48 ), 	50, 	0, 		0, 		50, 	0 );
 					//												Ph,		Fr,		Cd,		Ps,		Eg
 				}
 				else if ( this.Name == "poisonous slime" && !(m is AbyssCrawler) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.PlaySound( m.Location, m.Map, 0x4D1 );
 					AOS.Damage( m, owner, Hurt( owner, 24, 48 ), 	0, 		0, 		0, 		100, 	0 );
 					//												Ph,		Fr,		Cd,		Ps,		Eg
 				}
 				else if ( this.Name == "poison spit" && !(m is Neptar) && !(m is NeptarWizard) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.PlaySound( m.Location, m.Map, 0x4D1 );
 					AOS.Damage( m, owner, Hurt( owner, 24, 48 ), 	0, 		0, 		0, 		100, 	0 );
 					//												Ph,		Fr,		Cd,		Ps,		Eg
 				}
 				else if ( this.Name == "poison spittle" && !(m is Lurker) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.PlaySound( m.Location, m.Map, 0x4D1 );
 					AOS.Damage( m, owner, Hurt( owner, 24, 48 ), 	0, 		0, 		0, 		100, 	0 );
 					//												Ph,		Fr,		Cd,		Ps,		Eg
 				}
 				else if ( this.Name == "fungal slime" && !(m is Fungal) && !(m is FungalMage) && !(m is CreepingFungus) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.PlaySound( m.Location, m.Map, 0x4D1 );
 					AOS.Damage( m, owner, Hurt( owner, 24, 48 ), 	50, 	0, 		0, 		50, 	0 );
 					//												Ph,		Fr,		Cd,		Ps,		Eg
 				}
 				else if ( this.Name == "spider ooze" && !(m is ZombieSpider) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.PlaySound( m.Location, m.Map, 0x4D1 );
 					AOS.Damage( m, owner, Hurt( owner, 24, 48 ), 	50, 	0, 		0, 		50, 	0 );
 					//												Ph,		Fr,		Cd,		Ps,		Eg
 				}
 				else if ( this.Name == "acidic slime" && !(m is ToxicElemental) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.PlaySound( m.Location, m.Map, 0x231 );
 					AOS.Damage( m, owner, Hurt( owner, 24, 48 ), 	50, 	0, 		0, 		50, 	0 );
 					//												Ph,		Fr,		Cd,		Ps,		Eg
 				}
 				else if ( this.Name == "acidic ichor" && !(m is AntaurKing) && !(m is AntaurProgenitor) && !(m is AntaurSoldier) && !(m is AntaurWorker) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.PlaySound( m.Location, m.Map, 0x231 );
 					AOS.Damage( m, owner, Hurt( owner, 24, 48 ), 	50, 	0, 		0, 		50, 	0 );
 					//												Ph,		Fr,		Cd,		Ps,		Eg
 				}
 				else if ( this.Name == "thick blood" && !(m is BloodElemental) && !(m is BloodDemon ) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.SendLocationParticles( EffectItem.Create( m.Location, m.Map, EffectItem.DefaultDuration ), 0x36B0, 1, 14, 0x25, 7, 9915, 0 );
 					int eSound = 0x229;
 					if ( m.Body == 0x190 && m is PlayerMobile ){ eSound = 0x43F; }
@@ -197,7 +197,7 @@ namespace Server.Items
 				}
 				else if ( this.Name == "infected blood" && !(m is Infected ) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.SendLocationParticles( EffectItem.Create( m.Location, m.Map, EffectItem.DefaultDuration ), 0x36B0, 1, 14, 0x25, 7, 9915, 0 );
 					int eSound = 0x229;
 					if ( m.Body == 0x190 && m is PlayerMobile ){ eSound = 0x43F; }
@@ -208,7 +208,7 @@ namespace Server.Items
 				}
 				else if ( this.Name == "alien blood" && !(m is Xenomorph ) && !(m is Xenomutant ) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.SendLocationParticles( EffectItem.Create( m.Location, m.Map, EffectItem.DefaultDuration ), 0x36B0, 1, 14, 0x25, 7, 9915, 0 );
 					int eSound = 0x229;
 					if ( m.Body == 0x190 && m is PlayerMobile ){ eSound = 0x43F; }
@@ -219,7 +219,7 @@ namespace Server.Items
 				}
 				else if ( this.Name == "green blood" && !(m is ZombieGiant ) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.SendLocationParticles( EffectItem.Create( m.Location, m.Map, EffectItem.DefaultDuration ), 0x36B0, 1, 14, 0x25, 7, 9915, 0 );
 					int eSound = 0x229;
 					if ( m.Body == 0x190 && m is PlayerMobile ){ eSound = 0x43F; }
@@ -230,7 +230,7 @@ namespace Server.Items
 				}
 				else if ( this.Name == "toxic blood" && !(m is Mutant ) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.SendLocationParticles( EffectItem.Create( m.Location, m.Map, EffectItem.DefaultDuration ), 0x36B0, 1, 14, 0x25, 7, 9915, 0 );
 					int eSound = 0x229;
 					if ( m.Body == 0x190 && m is PlayerMobile ){ eSound = 0x43F; }
@@ -241,14 +241,14 @@ namespace Server.Items
 				}
 				else if ( this.Name == "freezing water" && !(m is WaterElemental) && !(m is WaterWeird) && !(m is DeepWaterElemental) && !(m is Dagon) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.PlaySound( m.Location, m.Map, 0x4D1 );
 					AOS.Damage( m, owner, Hurt( owner, 20, 40 ), 	0, 		0, 		100, 	0, 		0 );
 					//												Ph,		Fr,		Cd,		Ps,		Eg
 				}
 				else if ( this.Name == "deep water" && !(m is WaterElemental) && !(m is WaterWeird) && !(m is DeepWaterElemental) && !(m is Dagon) )
 				{
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.PlaySound( m.Location, m.Map, 0x4D1 );
 					AOS.Damage( m, owner, Hurt( owner, 40, 60 ), 	0, 		0, 		100, 	0, 		0 );
 					//												Ph,		Fr,		Cd,		Ps,		Eg
@@ -273,7 +273,7 @@ namespace Server.Items
 						m.ApplyPoison( owner, pois );
 					}
 
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.PlaySound( m.Location, m.Map, 0x4D1 );
 					AOS.Damage( m, owner, Hurt( owner, pMin, pMax ), 	0, 		0, 		0, 		100, 	0 );
 					//													Ph,		Fr,		Cd,		Ps,		Eg
@@ -282,7 +282,7 @@ namespace Server.Items
 				{
 					int liqMin = Server.Items.BaseLiquid.GetLiquidBonus( owner );
 					int liqMax = liqMin * 2;
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.SendLocationEffect( m.Location, m.Map, 0x3709, 30, 10 );
 					m.PlaySound( 0x208 );
 					AOS.Damage( m, owner, Hurt( owner, liqMin, liqMax ), 	20, 	80, 	0, 		0, 		0 );
@@ -292,7 +292,7 @@ namespace Server.Items
 				{
 					int liqMin = Server.Items.BaseLiquid.GetLiquidBonus( owner );
 					int liqMax = liqMin * 2;
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.SendLocationEffect( m.Location, m.Map, Utility.RandomList( 0x3967, 0x3979 ), 30, 10 );
 					m.PlaySound( 0x5C3 );
 					AOS.Damage( m, owner, Hurt( owner, liqMin, liqMax ), 	20, 	0, 		0, 		0, 		80 );
@@ -302,7 +302,7 @@ namespace Server.Items
 				{
 					int liqMin = Server.Items.BaseLiquid.GetLiquidBonus( owner );
 					int liqMax = liqMin * 2;
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.SendLocationEffect( m.Location, m.Map, 0x1A84, 30, 10, 0x9C1, 0 );
 					m.PlaySound( 0x10B );
 					AOS.Damage( m, owner, Hurt( owner, liqMin, liqMax ), 	20, 	0, 		80, 	0, 		0 );
@@ -312,7 +312,7 @@ namespace Server.Items
 				{
 					int liqMin = Server.Items.BaseLiquid.GetLiquidBonus( owner );
 					int liqMax = liqMin * 2;
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					Effects.SendLocationEffect( m.Location, m.Map, 0x3400, 60 );
 					Effects.PlaySound( m.Location, m.Map, 0x108 );
 					AOS.Damage( m, owner, Hurt( owner, liqMin, liqMax ), 	20, 	0, 		0, 		80, 	0 );
@@ -322,7 +322,7 @@ namespace Server.Items
 				{
 					int liqMin = Server.Items.BaseLiquid.GetLiquidBonus( owner );
 					int liqMax = liqMin * 2;
-					owner.DoHarmful( m );
+					owner.DoHarmful( m, true );
 					m.FixedParticles( 0x37C4, 1, 8, 9916, 39, 3, EffectLayer.Head );
 					m.FixedParticles( 0x37C4, 1, 8, 9502, 39, 4, EffectLayer.Head );
 					m.PlaySound( 0x210 );

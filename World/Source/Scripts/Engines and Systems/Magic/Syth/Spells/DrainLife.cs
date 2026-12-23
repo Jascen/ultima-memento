@@ -159,7 +159,7 @@ namespace Server.Spells.Syth
 					Effects.SendLocationEffect( blast5, m_m.Map, 0x3400, 60, 0xB76, 0 );
 					Effects.PlaySound( m_m.Location, m_m.Map, 0x108 );
 
-					m_Caster.DoHarmful( m_m );
+					m_Caster.DoHarmful( m_m, true );
 					m_Caster.RevealingAction();
 					m_Caster.Hits = m_Caster.Hits + drain;
 					AOS.Damage( m_m, m_Caster, drain, true, 100, 0, 0, 0, 0 );

@@ -110,7 +110,7 @@ namespace Server.Spells.Syth
 				{
 					m_Time = 0;
 					AOS.Damage( m_m, m_Caster, Utility.RandomMinMax( m_Min, m_Max ), true, 100, 0, 0, 0, 0 );
-					m_Caster.DoHarmful( m_m );
+					m_Caster.DoHarmful( m_m, true );
 					m_Caster.RevealingAction();
 					Point3D grip = new Point3D( m_m.X+1, m_m.Y+1, m_m.Z+10 );
 					Effects.SendLocationParticles(EffectItem.Create(grip, m_m.Map, EffectItem.DefaultDuration), 0x4CE3, 9, 32, 0x8BF-1, 0, 5022, 0);

@@ -299,7 +299,7 @@ namespace Server.Items
 			{
 				if ( Visible && m_From != null )
 				{
-					m_From.DoHarmful( m );
+					m_From.DoHarmful( m, true );
 
 					AOS.Damage( m, m_From, GetDamage(), 0, 0, 100, 0, 0 );
 					m.PlaySound( 0x108 );
@@ -350,7 +350,7 @@ namespace Server.Items
 						if ( (m.Z + 16) > m_Item.Z && (m_Item.Z + 12) > m.Z && (!Core.AOS || m != from) && SpellHelper.ValidIndirectTarget( from, m ) && from.CanBeHarmful( m, false ) )
 						{
 							if ( from != null )
-								from.DoHarmful( m );
+								from.DoHarmful( m, true );
 							
 							AOS.Damage( m, from, m_Item.GetDamage(), 0, 0, 100, 0, 0 );
 							m.PlaySound( 0x108 );

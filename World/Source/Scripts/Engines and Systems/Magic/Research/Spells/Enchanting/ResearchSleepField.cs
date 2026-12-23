@@ -189,7 +189,7 @@ namespace Server.Spells.Research
 					if ( SpellHelper.CanRevealCaster( m ) )
 						m_Caster.RevealingAction();
 
-					m_Caster.DoHarmful( m );
+					m_Caster.DoHarmful( m, true );
 
 					TimeSpan duration = TimeSpan.FromSeconds( (DamagingSkill( m_Caster ) / 4) );
 
