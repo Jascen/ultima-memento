@@ -28,7 +28,7 @@ namespace Server.Engines.Instancing
 			EventSink.Login += delegate( LoginEventArgs e ) { QueueFate( e.Mobile ); };
 		}
 
-		// EVERY SPAWN IN A RUN IS ITS DENSITY TIMES ITS OVERWORLD COUNT
+		// EVERY SPAWN IN A RUN IS ITS DENSITY TIMES ITS OVERWORLD COUNT, EXCEPT THE DUNGEON'S ELITES, WHICH KEEP THEIR OVERWORLD COUNT
 		public const int MinSpawnDensity = 1;
 		public const int DefaultSpawnDensity = 2;
 		public const int MaxSpawnDensity = 4;
@@ -392,6 +392,13 @@ namespace Server.Engines.Instancing
 			return run != null && run.State != null ? run.State.RequiredPoints : 0;
 		}
 
+		// FOR THE AUDIT: WHAT A LIVE RUN COUNTS AS ELITE AND WHICH EXTRAS IT REMOVED
+		public string GetEliteReport( Instance inst )
+		{
+			DungeonRun run = GetRun( inst );
+			return run != null && run.State != null ? run.State.EliteReport : "none";
+		}
+
 		public bool CleanupInstance( Serial instanceKey )
 		{
 			Instance inst = GetByKey( instanceKey );
@@ -479,6 +486,7 @@ namespace Server.Engines.Instancing
 			DungeonRun run = GetRun( inst );
 			List<SpawnEntry> entries = new List<SpawnEntry>();
 			List<BaseRegion> regions = CopyRegions( run, map, entries );
+			HashSet<Mobile> extras = new HashSet<Mobile>();
 
 			// EVERYTHING SPAWNS ONCE, UP FRONT, AND NOTHING RESPAWNS
 			foreach ( SpawnEntry entry in entries )
@@ -491,6 +499,8 @@ namespace Server.Engines.Instancing
 
 				foreach ( SpawnEntry entry in region.Spawns )
 				{
+					AddExtras( entry.SpawnedObjects, entry.Max / run.SpawnDensity, extras );
+
 					foreach ( ISpawnable spawned in entry.SpawnedObjects )
 						spawned.Spawner = null;
 
@@ -500,11 +510,12 @@ namespace Server.Engines.Instancing
 				region.Spawns = null;
 			}
 
-			CloneWorldContent( map, run.Definition, run.SpawnDensity );
+			CloneWorldContent( map, run.Definition, run.SpawnDensity, extras );
 			DungeonSigil.Place( map, run.Definition );
 			EnsureExitAtLanding( map, run.Definition.Landing );
 
 			run.State = new RuntimeDungeonState( run, map );
+			run.State.ThinElites( extras );
 			run.State.ApplyDifficulty();
 			run.State.TrackMonsters();
 			run.State.StartClock();

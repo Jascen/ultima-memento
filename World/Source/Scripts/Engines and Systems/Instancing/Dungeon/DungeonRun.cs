@@ -43,6 +43,10 @@ namespace Server.Engines.Instancing
 			private const int BossThresholdPercent = 70;
 			private const int MinMonsters = 25;
 
+			// AN ELITE IS IN THE TOP SHARE OF A DUNGEON'S MONSTERS AND WELL ABOVE THEIR AVERAGE WORTH
+			private const int EliteTopPercent = 20;
+			private const int EliteAveragePercent = 150;
+
 			private static readonly int[] OmenPercents = new int[] { 20, 40, 60, 80 };
 
 			private static readonly string[] Omens = new string[]
@@ -72,6 +76,8 @@ namespace Server.Engines.Instancing
 			private readonly Map m_Map;
 			private readonly HashSet<Serial> m_Scaled = new HashSet<Serial>();
 			private readonly Dictionary<Mobile, int> m_Monsters = new Dictionary<Mobile, int>();
+			private readonly Dictionary<Type, int> m_Elites = new Dictionary<Type, int>(); // ELITE KINDS AND HOW MANY EXTRAS WERE REMOVED
+			private double m_EliteCutoff;
 			private List<BaseRegion> m_Regions = new List<BaseRegion>();
 			private int m_KilledPoints;
 			private int m_RequiredPoints;
@@ -244,6 +250,88 @@ namespace Server.Engines.Instancing
 				}
 			}
 
+			public string EliteReport
+			{
+				get
+				{
+					List<string> kinds = new List<string>();
+					int removed = 0;
+					foreach ( KeyValuePair<Type, int> kvp in m_Elites )
+					{
+						kinds.Add( String.Format( "{0} (-{1})", kvp.Key.Name, kvp.Value ) );
+						removed += kvp.Value;
+					}
+					kinds.Sort( StringComparer.Ordinal );
+
+					return String.Format( "cutoff {0:0.0} points before difficulty, {1} extras removed: {2}", m_EliteCutoff, removed, kinds.Count > 0 ? String.Join( ", ", kinds.ToArray() ) : "no elites" );
+				}
+			}
+
+			// DENSITY DOES NOT MULTIPLY ELITES. RUNS BEFORE DIFFICULTY, WHICH WOULD SKEW WHAT EACH MONSTER IS WORTH
+			public void ThinElites( HashSet<Mobile> extras )
+			{
+				Dictionary<Type, List<BaseCreature>> kinds = new Dictionary<Type, List<BaseCreature>>();
+				int count = 0;
+
+				foreach ( Mobile m in World.Mobiles.Values )
+				{
+					BaseCreature bc = m as BaseCreature;
+					if ( bc == null || !Object.ReferenceEquals( bc.Map, m_Map ) || !IsCountedMonster( bc ) )
+						continue;
+
+					List<BaseCreature> kind;
+					if ( !kinds.TryGetValue( bc.GetType(), out kind ) )
+						kinds[bc.GetType()] = kind = new List<BaseCreature>();
+
+					kind.Add( bc );
+					count++;
+				}
+
+				if ( count == 0 )
+					return;
+
+				// STATS ARE PARTLY RANDOM, SO A KIND IS JUDGED BY ITS AVERAGE
+				Dictionary<Type, double> worth = new Dictionary<Type, double>();
+				List<double> ranked = new List<double>();
+				double total = 0.0;
+
+				foreach ( KeyValuePair<Type, List<BaseCreature>> kvp in kinds )
+				{
+					double sum = 0.0;
+					foreach ( BaseCreature bc in kvp.Value )
+						sum += GetPoints( bc );
+
+					double average = sum / kvp.Value.Count;
+					worth[kvp.Key] = average;
+					total += sum;
+
+					for ( int i = 0; i < kvp.Value.Count; i++ )
+						ranked.Add( average );
+				}
+
+				ranked.Sort();
+				m_EliteCutoff = Math.Max( ranked[count * ( 100 - EliteTopPercent ) / 100], total / count * EliteAveragePercent / 100.0 );
+
+				foreach ( KeyValuePair<Type, List<BaseCreature>> kvp in kinds )
+				{
+					if ( worth[kvp.Key] < m_EliteCutoff )
+						continue;
+
+					int removed = 0;
+					foreach ( BaseCreature bc in kvp.Value )
+					{
+						if ( !extras.Contains( bc ) )
+							continue;
+
+						bc.SpawnerID = 0;
+						bc.Delete();
+						removed++;
+					}
+
+					m_Elites[kvp.Key] = removed;
+				}
+			}
+
 			private static int GetPoints( BaseCreature bc )
 			{
 				return Math.Max( 1, Avatar.CoinRewardCalculator.GetKillCoinValue( bc ) );
@@ -276,13 +364,13 @@ namespace Server.Engines.Instancing
 				ChooseBossType();
 			}
 
-			// A DUNGEON THAT IS ALMOST EMPTY GETS MORE OF WHAT ALREADY LIVES THERE
+			// A DUNGEON THAT IS ALMOST EMPTY GETS MORE OF WHAT ALREADY LIVES THERE, BUT NO MORE ELITES
 			private void TopUp()
 			{
 				List<Type> kinds = new List<Type>();
 				foreach ( Mobile m in m_Monsters.Keys )
 				{
-					if ( m.GetType().GetConstructor( Type.EmptyTypes ) != null )
+					if ( m.GetType().GetConstructor( Type.EmptyTypes ) != null && !m_Elites.ContainsKey( m.GetType() ) )
 						kinds.Add( m.GetType() );
 				}
 
@@ -296,6 +384,11 @@ namespace Server.Engines.Instancing
 					bc.Home = p;
 					bc.RangeHome = 10;
 					bc.MoveToWorld( p, m_Map );
+					bc.OnAfterSpawn();
+
+					// SOME REGIONS REMOVE WHAT DOES NOT BELONG THERE
+					if ( bc.Deleted )
+						continue;
 
 					m_Scaled.Add( bc.Serial );
 					BaseCreature.BeefUp( bc, m_Run.Difficulty, false );

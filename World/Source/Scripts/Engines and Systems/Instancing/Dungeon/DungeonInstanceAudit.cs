@@ -109,6 +109,8 @@ namespace Server.Engines.Instancing
 				return false;
 			}
 
+			w.WriteLine( "  elites: {0}", DungeonInstanceType.Instance.GetEliteReport( inst ) );
+
 			Map map = inst.LiveMap;
 			bool clean;
 

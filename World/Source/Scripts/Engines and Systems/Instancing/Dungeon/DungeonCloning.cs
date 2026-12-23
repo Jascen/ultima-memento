@@ -124,7 +124,7 @@ namespace Server.Engines.Instancing
 		};
 
 		// EVERYTHING FIXED IN PLACE, WITH ITEM REFERENCES REMAPPED TO THE COPIES
-		private static void CloneWorldContent( Map map, DungeonInstanceDefinition definition, int density )
+		private static void CloneWorldContent( Map map, DungeonInstanceDefinition definition, int density, HashSet<Mobile> extras )
 		{
 			Dictionary<Item, Item> clones = new Dictionary<Item, Item>();
 			List<Item> sources = new List<Item>();
@@ -149,12 +149,35 @@ namespace Server.Engines.Instancing
 				clone.MoveToWorld( kvp.Key.Location, map );
 
 				if ( clone is PremiumSpawner )
+				{
+					PremiumSpawner source = (PremiumSpawner)kvp.Key;
+					int[] counts = new int[] { source.Count, source.CountA, source.CountB, source.CountC, source.CountD, source.CountE };
+
 					((PremiumSpawner)clone).Respawn();
+
+					List<IEntity>[] spawned = ((PremiumSpawner)clone).SpawnedByList;
+					for ( int i = 0; i < spawned.Length; i++ )
+						AddExtras( spawned[i], counts[i], extras );
+				}
 				else if ( clone is Spawner )
+				{
 					((Spawner)clone).Respawn();
+					AddExtras( ((Spawner)clone).Spawned, ((Spawner)kvp.Key).Count, extras );
+				}
 			}
 
 			CloneDecoratedTeleporters( map, definition );
+		}
+
+		// WHAT A SPAWNER PUT OUT BEYOND ITS OVERWORLD COUNT IS THERE ONLY FOR THE DENSITY
+		private static void AddExtras<T>( List<T> spawned, int overworldCount, HashSet<Mobile> extras )
+		{
+			for ( int i = Math.Max( 0, overworldCount ); i < spawned.Count; i++ )
+			{
+				Mobile m = spawned[i] as Mobile;
+				if ( m != null )
+					extras.Add( m );
+			}
 		}
 
 		private static bool ShouldCloneWorldItem( Item item, DungeonInstanceDefinition definition )

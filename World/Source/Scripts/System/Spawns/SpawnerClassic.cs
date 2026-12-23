@@ -48,6 +48,9 @@ namespace Server.Mobiles
 			}
 		}
 
+		// WHAT IS OUT, OLDEST FIRST
+		public List<ISpawnable> Spawned { get { return m_Spawned; } }
+
 		public virtual int SpawnNamesCount { get { return m_SpawnNames.Count; } }
 
 		public override void OnAfterDuped( Item newItem )

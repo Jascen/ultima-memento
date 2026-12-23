@@ -134,6 +134,9 @@ namespace Server.Mobiles
 			}
 		}
 
+		// WHAT EACH OF THE SIX SPAWN LISTS HAS OUT, OLDEST FIRST: MAIN, THEN A TO E
+		public List<IEntity>[] SpawnedByList { get { return new List<IEntity>[] { m_Creatures, m_CreaturesA, m_CreaturesB, m_CreaturesC, m_CreaturesD, m_CreaturesE }; } }
+
 		public virtual int CreaturesNameCount { get { return m_CreaturesName.Count; } }
 		public virtual int CreaturesNameCountA { get { return m_CreaturesNameA.Count; } }
 		public virtual int CreaturesNameCountB { get { return m_CreaturesNameB.Count; } }
