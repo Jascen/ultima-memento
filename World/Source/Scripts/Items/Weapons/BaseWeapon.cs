@@ -1061,15 +1061,6 @@ namespace Server.Items
 			 */
 			int bonus = AosAttributes.GetValue( m, AosAttribute.WeaponSpeed );
 
-			if ( Spells.Chivalry.DivineFurySpell.UnderEffect( m ) )
-				bonus += 10;
-
-			// Bonus granted by successful use of Honorable Execution.
-			bonus += HonorableExecution.GetSwingBonus( m );
-
-			if( DualWield.Registry.Contains( m ) )
-				bonus += ((DualWield.DualWieldTimer)DualWield.Registry[m]).BonusSwingSpeed;
-
 			TransformContext context = TransformationSpellHelper.GetContext( m );
 
 			int discordanceEffect = 0;
@@ -1080,6 +1071,15 @@ namespace Server.Items
 
 			if ( bonus > 60 )
 				bonus = 60;
+
+			if ( Spells.Chivalry.DivineFurySpell.UnderEffect( m ) )
+				bonus += 10;
+
+			// Bonus granted by successful use of Honorable Execution.
+			bonus += HonorableExecution.GetSwingBonus( m );
+
+			if( DualWield.Registry.Contains( m ) )
+				bonus += ((DualWield.DualWieldTimer)DualWield.Registry[m]).BonusSwingSpeed;
 			
 			double ticks;
 
