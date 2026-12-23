@@ -446,6 +446,9 @@ namespace Server.Engines.Instancing
 			if ( bc.IsBonded || MobileUtilities.TryGetMasterPlayer( bc ) != null )
 				return;
 
+			// THE KILLING BLOW CHECKS FOR STOLEN COINS AFTER THIS
+			bc.Coins = 0;
+
 			RuntimeDungeonState state = GetState( bc.Map );
 			if ( state != null )
 				state.CreditKill( bc );
