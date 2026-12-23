@@ -504,7 +504,7 @@ namespace Server.Items
 			}
 			else
 			{
-				if ( ( e.Int >= ScrollIntelligence && ScrollIntelligence > 0 ) || e.Skills[SkillName.Inscribe].Value >= Utility.RandomMinMax( 30, 120 ) )
+				if ( ScrollIntelligence > 0 && ( e.Int >= ScrollIntelligence || e.Skills[SkillName.Inscribe].Value >= Utility.RandomMinMax( 30, 120 ) ) )
 				{
 					if ( ScrollIntelligence >= 80 ){ Name = "diabolically coded parchment"; }
 					else if ( ScrollIntelligence >= 70 ){ Name = "ingeniously coded parchment"; }
