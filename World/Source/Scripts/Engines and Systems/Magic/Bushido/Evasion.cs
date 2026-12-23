@@ -154,7 +154,7 @@ namespace Server.Spells.Bushido
 				seconds++;
 
 			BuffInfo.RemoveBuff( m, BuffIcon.Evasion );
-			BuffInfo.AddBuff( m, new BuffInfo( BuffIcon.Counter, 1064190, TimeSpan.FromSeconds( (int)seconds ), m ) );
+			BuffInfo.AddBuff( m, new BuffInfo( BuffIcon.Evasion, 1064190, TimeSpan.FromSeconds( (int)seconds ), m ) );
 
 			return TimeSpan.FromSeconds( (int)seconds );
 		}
