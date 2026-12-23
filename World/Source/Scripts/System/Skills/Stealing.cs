@@ -6,6 +6,7 @@ using Server.Targeting;
 using Server.Items;
 using Server.Network;
 using Server.Misc;
+using Server.Engines.Instancing;
 
 namespace Server.SkillHandlers
 {
@@ -27,6 +28,12 @@ namespace Server.SkillHandlers
 		public static bool IsInnocentTo( Mobile from, Mobile to )
 		{
 			return ( Notoriety.Compute( from, (Mobile)to ) == Notoriety.Innocent );
+		}
+
+		// MONSTERS IN DUNGEON INSTANCES GIVE NO LOOT, SO THERE IS NOTHING TO STEAL, AND ANYTHING THEY STOLE WOULD BE LOST FOR GOOD
+		private static bool IsInstanceMonster( BaseCreature bc )
+		{
+			return bc != null && DungeonInstanceType.Instance.IsPoolMap( bc.Map ) && MobileUtilities.TryGetMasterPlayer( bc ) == null;
 		}
 
 		private class StealingTarget : Target
@@ -311,6 +318,10 @@ namespace Server.SkillHandlers
 				{
 				}
 				else if ( root is Corpse )
+				{
+					m_Thief.SendLocalizedMessage( 502710 ); // You can't steal that!
+				}
+				else if ( IsInstanceMonster( root as BaseCreature ) || IsInstanceMonster( m_Thief as BaseCreature ) )
 				{
 					m_Thief.SendLocalizedMessage( 502710 ); // You can't steal that!
 				}

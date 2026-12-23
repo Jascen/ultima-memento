@@ -3314,6 +3314,10 @@ namespace Server.Misc
 		{
 			HideFromOthers( m, 5 );
 
+			// DUNGEON INSTANCES DELETE MONSTERS AND THEIR CORPSES, SO A STOLEN ITEM WOULD BE LOST FOR GOOD
+			if ( m != null && Server.Engines.Instancing.DungeonInstanceType.Instance.IsPoolMap( m.Map ) )
+				return;
+
 			if ( m != null && from != null && m.Hits > 0 && from is PlayerMobile && m.InRange( from, 2 ) && m.Map == from.Map )
 			{
 				if ( m.Skills[SkillName.Stealing].Value >= Utility.RandomMinMax( 1, 125 ) && m.Skills[SkillName.Snooping].Value >= Utility.RandomMinMax( 1, 100 ) )
