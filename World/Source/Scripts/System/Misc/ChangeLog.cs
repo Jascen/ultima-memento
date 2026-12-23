@@ -1424,6 +1424,7 @@ namespace Server.Misc
 					builder.Append(Version());
 					builder.Append("<br>Changes<br>");
 					builder.Append("- Combat - Indirect damaging spells and items no longer forcefully set combatants<br>");
+					builder.Append("- Spell - Honorable Execution now shows a buff<br>");
 
 					builder.Append("<br>Fixes<br>");
 					builder.Append("- Item - Fix issue locked-down items could be renamed by others<br>");

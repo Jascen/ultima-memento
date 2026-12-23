@@ -41,6 +41,8 @@ namespace Server.Spells.Bushido
 
 				if ( info.m_Timer != null )
 					info.m_Timer.Stop();
+
+				BuffInfo.RemoveBuff( attacker, BuffIcon.Honorable );
 			}
 
 			if ( !defender.Alive )
@@ -53,10 +55,13 @@ namespace Server.Spells.Bushido
 
 				int swingBonus = Math.Max( 1, (int)((bushido * bushido) / 720.0) );
 
+				var duration = TimeSpan.FromSeconds( 20.0 );
 				info = new HonorableExecutionInfo( attacker, swingBonus );
-				info.m_Timer = Timer.DelayCall( TimeSpan.FromSeconds( 20.0 ), new TimerStateCallback( EndEffect ), info );
+				info.m_Timer = Timer.DelayCall( duration, new TimerStateCallback( EndEffect ), info );
 
 				m_Table[attacker] = info;
+
+				BuffInfo.AddBuff( attacker, new BuffInfo( BuffIcon.Honorable, 1064192, 1060486, duration, attacker, swingBonus.ToString() ) ); // swing speed increase ~1_val~%
 			}
 			else
 			{
