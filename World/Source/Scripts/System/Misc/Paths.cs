@@ -1310,6 +1310,7 @@ namespace Server
 		private int m_Index;
 		private Point3D m_Next, m_LastGoalLoc;
 		private DateTime m_LastPathTime;
+		private int m_FailedPaths; // Consecutive failures to reach the same goal location
 		private MoveMethod m_Mover;
 
 		public MoveMethod Mover
@@ -1346,6 +1347,26 @@ namespace Server
 		}
 
 		private static TimeSpan RepathDelay = TimeSpan.FromSeconds( 2.0 );
+		private static TimeSpan MaxRepathDelay = TimeSpan.FromSeconds( 8.0 );
+
+		private TimeSpan GetRepathDelay( Point3D goal )
+		{
+			// Failed searches are the expensive ones, so back off (2s, 4s, 8s) while an unreachable goal stays put
+			if ( true )
+			{
+				if ( m_FailedPaths > 1 && goal == m_LastGoalLoc )
+				{
+					TimeSpan delay = RepathDelay;
+
+					for ( int i = 1; i < m_FailedPaths && delay < MaxRepathDelay; ++i )
+						delay += delay;
+
+					return delay < MaxRepathDelay ? delay : MaxRepathDelay;
+				}
+			}
+
+			return RepathDelay;
+		}
 
 		public void Advance( ref Point3D p, int index )
 		{
@@ -1381,7 +1402,7 @@ namespace Server
 
 			if ( m_Path == null )
 				repath = true;
-			else if ( (!m_Path.Success || goal != m_LastGoalLoc) && (m_LastPathTime + RepathDelay) <= DateTime.Now )
+			else if ( (!m_Path.Success || goal != m_LastGoalLoc) && (m_LastPathTime + GetRepathDelay( goal )) <= DateTime.Now )
 				repath = true;
 			else if ( m_Path.Success && Check( m_From.Location, m_LastGoalLoc, 0 ) )
 				repath = true;
@@ -1389,10 +1410,18 @@ namespace Server
 			if ( !repath )
 				return false;
 
+			if ( goal != m_LastGoalLoc )
+				m_FailedPaths = 0;
+
 			m_LastPathTime = DateTime.Now;
 			m_LastGoalLoc = goal;
 
 			m_Path = new MovementPath( m_From, goal );
+
+			if ( m_Path.Success )
+				m_FailedPaths = 0;
+			else
+				++m_FailedPaths;
 
 			m_Index = 0;
 			m_Next = m_From.Location;
