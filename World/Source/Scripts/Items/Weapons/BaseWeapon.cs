@@ -2457,7 +2457,7 @@ namespace Server.Items
 				bowyerBonus = 0.0;
 			}
 
-			if ( false == ( this is IPugilistGlove || this is ThrowingGloves ) )
+			if ( false == ( this is IPugilistGlove || this is IThrowingGloves ) )
 				tailorBonus = 0.0;
 
 			#endregion
