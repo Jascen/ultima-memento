@@ -9,7 +9,7 @@ using Server.Regions;
 
 namespace Server.Engines.Instancing
 {
-	// LEFT WHERE AN OUTDOOR DEMON SPAWNS; SEALED UNTIL THAT DEMON IS SLAIN
+	// LEFT WHERE AN OUTDOOR DEMON SPAWNS; SEALED UNTIL THAT DEMON IS SLAIN. ITS SERIAL KEYS THE ONE HALL IT LEADS TO
 	public class DemonRiftPortal : InstancePortal
 	{
 		public static double SpawnChance = 1.0;
@@ -29,7 +29,7 @@ namespace Server.Engines.Instancing
 		private Mobile m_Demon;
 		private bool m_Open;
 		private DateTime m_ClosesAt;
-		private readonly Dictionary<Serial, Serial> m_Entrants = new Dictionary<Serial, Serial>();
+		private bool m_Used; // SOMEONE HAS GONE THROUGH, SO ITS HALL HAS BEEN RAISED
 		private Timer m_Timer;
 		private int m_ShownMinutes;
 
@@ -41,6 +41,22 @@ namespace Server.Engines.Instancing
 
 		[CommandProperty( AccessLevel.GameMaster )]
 		public TimeSpan TimeUntilClose { get { return m_Open && m_ClosesAt > DateTime.Now ? m_ClosesAt - DateTime.Now : TimeSpan.Zero; } }
+
+		// A RIFT HELD OPEN BY ITS HALL DOES NOT KEEP NEW ONES FROM APPEARING
+		private static bool AtLimit
+		{
+			get
+			{
+				int waiting = 0;
+				foreach ( DemonRiftPortal rift in m_Active )
+				{
+					if ( !rift.m_Used )
+						waiting++;
+				}
+
+				return waiting >= MaxActive;
+			}
+		}
 
 		public DemonRiftPortal( Mobile demon ) : base( Utility.RandomList( 0x3EED, 0x53F0 ) )
 		{
@@ -73,7 +89,7 @@ namespace Server.Engines.Instancing
 
 		public static void OnCreatureSpawned( BaseCreature bc )
 		{
-			if ( m_Active.Count >= MaxActive || Utility.RandomDouble() >= SpawnChance || !IsRiftDemon( bc ) )
+			if ( AtLimit || Utility.RandomDouble() >= SpawnChance || !IsRiftDemon( bc ) )
 				return;
 
 			// THE SPAWNER MAY STILL MOVE THE CREATURE
@@ -82,7 +98,7 @@ namespace Server.Engines.Instancing
 
 		private static void TryOpenFor( BaseCreature bc )
 		{
-			if ( bc.Deleted || !bc.Alive || m_Active.Count >= MaxActive || !IsOverworld( bc.Map, bc.Location ) || HasRiftNear( bc.Map, bc.Location ) )
+			if ( bc.Deleted || !bc.Alive || AtLimit || !IsOverworld( bc.Map, bc.Location ) || HasRiftNear( bc.Map, bc.Location ) )
 				return;
 
 			var portal = new DemonRiftPortal( bc );
@@ -171,13 +187,13 @@ namespace Server.Engines.Instancing
 			{
 				Delete();
 			}
-			else if ( m_Open && DateTime.Now >= m_ClosesAt )
+			else if ( m_Used ? !DungeonLobbyInstanceType.Instance.HasHall( this ) : m_Open && DateTime.Now >= m_ClosesAt )
 			{
 				Effects.SendLocationParticles( EffectItem.Create( Location, Map, EffectItem.DefaultDuration ), 0x3728, 8, 20, 0x497, 0, 5042, 0 );
 				Effects.PlaySound( Location, Map, 0x1FE );
 				Delete();
 			}
-			else if ( m_Open )
+			else if ( m_Open && !m_Used )
 			{
 				int minutes = MinutesUntilClose;
 				if ( minutes == m_ShownMinutes )
@@ -208,23 +224,25 @@ namespace Server.Engines.Instancing
 			PublicOverheadMessage( MessageType.Regular, 0x21, false, "With its master slain, the rift tears open!" );
 		}
 
-		// EACH PLAYER GETS ONE TRIP, THOUGH THEY MAY RETURN TO THE HALL THEY JOINED WHILE IT STANDS
+		// ONE RIFT, ONE HALL: IT CARRIES ANYONE TO THE SAME HALL WHILE THAT STANDS, AND CLOSES WITH IT
 		protected override bool Use( Mobile from )
 		{
-			Serial hall = DungeonLobbyInstanceType.Instance.OwnerKey( from );
-			Serial joined;
-
 			if ( !from.Alive )
 				from.SendMessage( "The rift will not carry the dead." );
 			else if ( !m_Open )
 				from.SendMessage( "The rift is sealed. It will not open while the demon that came through it still lives." );
 			else if ( from.Criminal || Server.Spells.SpellHelper.CheckCombat( from ) )
 				from.SendMessage( "You are too agitated to step into the rift." );
-			else if ( m_Entrants.TryGetValue( from.Serial, out joined ) && ( joined != hall || !DungeonLobbyInstanceType.Instance.IsLive( hall ) ) )
-				from.SendMessage( "The rift has already carried you once. It will not do so again." );
-			else if ( DungeonLobbyInstanceType.Instance.Enter( from, Map, Location ) )
+			else if ( m_Used && !DungeonLobbyInstanceType.Instance.HasHall( this ) )
+				from.SendMessage( "The hall beyond has crumbled, and the rift is closing." );
+			else if ( DungeonLobbyInstanceType.Instance.Enter( from, this ) )
 			{
-				m_Entrants[from.Serial] = hall;
+				if ( !m_Used )
+				{
+					m_Used = true;
+					InvalidateProperties();
+				}
+
 				Effects.PlaySound( Location, Map, 0x1FE );
 				return true;
 			}
@@ -236,7 +254,9 @@ namespace Server.Engines.Instancing
 		{
 			base.AddNameProperties( list );
 
-			if ( m_Open )
+			if ( m_Used )
+				list.Add( 1070722, "Open while its hall stands" );
+			else if ( m_Open )
 				list.Add( 1070722, String.Format( "Closes in {0} minutes", MinutesUntilClose ) );
 			else
 				list.Add( 1070722, "Sealed until its demon is slain" );
@@ -255,18 +275,13 @@ namespace Server.Engines.Instancing
 		public override void Serialize( GenericWriter writer )
 		{
 			base.Serialize( writer );
-			writer.Write( (int) 1 ); // version
+			writer.Write( (int) 2 ); // version
 
 			writer.Write( (Mobile) m_Demon );
 			writer.Write( (bool) m_Open );
 			writer.Write( (DateTime) m_ClosesAt );
 
-			writer.Write( (int) m_Entrants.Count );
-			foreach ( KeyValuePair<Serial, Serial> kvp in m_Entrants )
-			{
-				writer.Write( (int) kvp.Key );
-				writer.Write( (int) kvp.Value );
-			}
+			writer.Write( (bool) m_Used );
 		}
 
 		public override void Deserialize( GenericReader reader )
@@ -278,9 +293,17 @@ namespace Server.Engines.Instancing
 			m_Open = reader.ReadBool();
 			m_ClosesAt = reader.ReadDateTime();
 
-			int count = reader.ReadInt();
-			for ( int i = 0; i < count; i++ )
-				m_Entrants[(Serial)reader.ReadInt()] = (Serial)reader.ReadInt();
+			if ( version >= 2 )
+			{
+				m_Used = reader.ReadBool();
+			}
+			else
+			{
+				// OLDER RIFTS LISTED WHO HAD GONE THROUGH AND TO WHICH PARTY'S HALL
+				int count = reader.ReadInt();
+				for ( int i = 0; i < count * 2; i++ )
+					reader.ReadInt();
+			}
 
 			m_Active.Add( this );
 			StartTimer();
