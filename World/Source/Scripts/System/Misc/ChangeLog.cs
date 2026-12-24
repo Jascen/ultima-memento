@@ -1436,6 +1436,7 @@ namespace Server.Misc
 					builder.Append("- Spell - Increased default spell success rate when exactly at required skill<br>");
 					builder.Append("        - Mystic (0% -> 20%)<br>");
 					builder.Append("        - Death Knight, Holy Man (0% -> 24%)<br>");
+					builder.Append("        - Animal Form (0% -> 25%)<br>");
 					builder.Append("        - Bard, Shinobi (0% -> 29%)<br>");
 					builder.Append("- Spell - Animal Form changes<br>");
 					builder.Append("        - New Bear form (82.5 skill): up to +20 STR<br>");

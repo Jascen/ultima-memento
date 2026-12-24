@@ -144,9 +144,8 @@ namespace Server.Spells.Ninjitsu
 		{
 			double ninjitsu = m.Skills.Ninjitsu.Value;
 
-            return ninjitsu < entry.ReqSkill + 37.5 
-				? (ninjitsu - entry.ReqSkill) / 37.5
-				: 1;
+			// 25% at the required skill, up to 100% at 37.5 above it
+			return Math.Min(1.0, (ninjitsu - entry.ReqSkill + 12.5) / 50.0);
         }
 
         public static MorphResult Morph(Mobile m, int entryID)
