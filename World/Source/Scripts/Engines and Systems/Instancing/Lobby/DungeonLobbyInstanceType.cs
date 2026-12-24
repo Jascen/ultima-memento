@@ -77,13 +77,18 @@ namespace Server.Engines.Instancing
 			return item is DungeonBossChest || item.Movable;
 		}
 
+		private static Rectangle2D VaultArea
+		{
+			get { return new Rectangle2D( new Point2D( CenterX + VaultWest + 1, CenterY - VaultHalf + 1 ), new Point2D( CenterX + VaultEast, CenterY + VaultHalf ) ); }
+		}
+
 		private static List<Item> GetVaultLoot( Map map )
 		{
 			List<Item> loot = new List<Item>();
 			if ( map == null )
 				return loot;
 
-			IPooledEnumerable eable = map.GetItemsInBounds( new Rectangle2D( new Point2D( CenterX + VaultWest + 1, CenterY - VaultHalf + 1 ), new Point2D( CenterX + VaultEast, CenterY + VaultHalf ) ) );
+			IPooledEnumerable eable = map.GetItemsInBounds( VaultArea );
 			foreach ( Item item in eable )
 			{
 				if ( item.Parent == null && IsVaultLoot( item ) )
@@ -96,7 +101,36 @@ namespace Server.Engines.Instancing
 
 		public static bool VaultHasLoot( Map map )
 		{
-			return GetVaultLoot( map ).Count > 0;
+			foreach ( Item item in GetVaultLoot( map ) )
+			{
+				DungeonBossChest chest = item as DungeonBossChest;
+				if ( chest == null || chest.HasTreasure )
+					return true;
+			}
+
+			return false;
+		}
+
+		// THE CHEST AND THE COIN AROUND IT ARE ONLY FOR THOSE WHO WON THEM
+		public override bool CheckAccessibility( Item item, Mobile from )
+		{
+			if ( item.Parent != null || !VaultArea.Contains( item.Location ) || !IsVaultLoot( item ) )
+				return true;
+
+			Instance inst = GetLiveInstance( item.Map );
+			DungeonMaster master = inst != null ? inst.Data as DungeonMaster : null;
+			return master == null || master.MayLoot( from );
+		}
+
+		// WHOEVER A MEMBER BRINGS INTO THEIR PARTY SHARES THE RUN FROM THEN ON
+		public void OnPartyJoined( Mobile leader, Mobile joined )
+		{
+			foreach ( Instance inst in LiveInstances )
+			{
+				DungeonMaster master = inst.Data as DungeonMaster;
+				if ( master != null )
+					master.OnPartyJoined( leader, joined );
+			}
 		}
 
 		// A NEW DUNGEON TAKES THE PLACE OF THE LAST ONE'S SPOILS
