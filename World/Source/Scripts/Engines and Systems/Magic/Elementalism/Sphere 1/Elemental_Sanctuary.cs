@@ -33,6 +33,10 @@ namespace Server.Spells.Elementalism
 			{
 				Caster.SendLocalizedMessage( 502359, "", 0x22 ); // Thou art too encumbered to move.
 			}
+			else if ( Server.Engines.Instancing.InstanceManager.BlocksTravel( Caster.Map ) )
+			{
+				Caster.SendMessage( "The magic of this place will not let you reach the Lyceum." );
+			}
 			else if ( Caster.Region.IsPartOf( typeof( PublicRegion ) ) )
 			{
 				Caster.SendMessage( "You cannot cast this here." ); 
