@@ -6252,6 +6252,9 @@ namespace Server.Mobiles
 				if ( m_ControlMaster == value || this == value )
 					return;
 
+				if ( value == null )
+					Server.Engines.Instancing.DungeonInstanceType.Instance.OnPetReleased( this );
+
 				RemoveFollowers();
 				m_ControlMaster = value;
 				AddFollowers();
