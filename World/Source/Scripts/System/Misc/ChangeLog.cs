@@ -1427,6 +1427,7 @@ namespace Server.Misc
 					builder.Append("- Item - Throwing gloves are now equipped when doubleclicked<br>");
 					builder.Append("- Spell - Honorable Execution now shows a buff<br>");
 					builder.Append("- Spell - Backstab's base damage has been doubled<br>");
+					builder.Append("- Spell - Mystic spells now fail immediately when your skill is too low<br>");
 					builder.Append("- Spell - Mystic Shuriken rework<br>");
 					builder.Append("        - Reduced: mana cost (40 -> 15), tithe (45 -> 20), skill req (60 -> 30), base damage (40 -> 20)<br>");
 					builder.Append("        - No longer blocks movement during cast<br>");

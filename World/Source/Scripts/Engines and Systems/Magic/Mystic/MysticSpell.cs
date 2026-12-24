@@ -14,6 +14,7 @@ namespace Server.Spells.Mystic
 		public override SkillName DamageSkill { get { return SkillName.FistFighting; } }
 		public override int CastRecoveryBase { get { return 2; } }
 		public abstract int MysticSpellCircle{ get; }
+		public virtual bool RequiresSkill{ get{ return true; } }
 
 		public MysticSpell( Mobile caster, Item scroll, SpellInfo info ) : base( caster, scroll, info )
 		{
@@ -40,6 +41,12 @@ namespace Server.Spells.Mystic
 			if ( Caster.TithingPoints < RequiredTithing )
 			{
 				Caster.SendLocalizedMessage( 1060173, RequiredTithing.ToString() ); // You must have at least ~1_TITHE_REQUIREMENT~ Tithing Points to use this ability,
+				return false;
+			}
+			else if ( RequiresSkill && !IsItemCast && Caster.Skills[CastSkill].Value < RequiredSkill )
+			{
+				string args = String.Format( "{0}\t{1}\t ", RequiredSkill.ToString( "F1" ), CastSkill.ToString() );
+				Caster.SendLocalizedMessage( 1063013, args ); // You need at least ~1_SKILL_REQUIREMENT~ ~2_SKILL_NAME~ skill to use that ability.
 				return false;
 			}
 			else if ( !MonkNotIllegal( Caster ) && !( this is CreateRobe ) )
@@ -119,6 +126,12 @@ namespace Server.Spells.Mystic
 			if ( Caster.TithingPoints < requiredTithing )
 			{
 				Caster.SendLocalizedMessage( 1060173, RequiredTithing.ToString() ); // You must have at least ~1_TITHE_REQUIREMENT~ Tithing Points to use this ability,
+				return false;
+			}
+			else if ( RequiresSkill && !IsItemCast && Caster.Skills[CastSkill].Value < RequiredSkill )
+			{
+				string args = String.Format( "{0}\t{1}\t ", RequiredSkill.ToString( "F1" ), CastSkill.ToString() );
+				Caster.SendLocalizedMessage( 1063013, args ); // You need at least ~1_SKILL_REQUIREMENT~ ~2_SKILL_NAME~ skill to use that ability.
 				return false;
 			}
 			else if ( !MonkNotIllegal( Caster ) && !( this is CreateRobe ) )
