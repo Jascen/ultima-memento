@@ -68,6 +68,13 @@ namespace Server.Engines.Instancing
 				return false;
 			}
 
+			// ONE SIGIL, ONE RUN: UNTIL THE NEXT CHECK REMOVES IT, A SPENT PORTAL WOULD OTHERWISE START ANOTHER
+			if ( IsSpent )
+			{
+				from.SendMessage( "The portal flickers; the dungeon beyond it is gone." );
+				return false;
+			}
+
 			DungeonInstanceType.DungeonInstanceDefinition def = DungeonInstanceType.Instance.FindDefinition( m_DungeonName );
 			if ( def == null || m_Master == null || m_Master.Deleted )
 			{
@@ -82,6 +89,8 @@ namespace Server.Engines.Instancing
 			return true;
 		}
 
+		private bool IsSpent { get { return m_Used && !DungeonInstanceType.Instance.HasInstance( Serial ); } }
+
 		private void StartTimer()
 		{
 			m_Timer = Timer.DelayCall( TimeSpan.FromSeconds( 5.0 ), TimeSpan.FromSeconds( 5.0 ), new TimerCallback( Check ) );
@@ -90,7 +99,7 @@ namespace Server.Engines.Instancing
 		// ONCE THE DUNGEON BEHIND IT IS GONE, THE PORTAL GOES TOO
 		private void Check()
 		{
-			if ( !m_Used || DungeonInstanceType.Instance.HasInstance( Serial ) )
+			if ( !IsSpent )
 				return;
 
 			Effects.SendLocationParticles( EffectItem.Create( Location, Map, EffectItem.DefaultDuration ), 0x3728, 8, 20, 0x21, 0, 5042, 0 );
