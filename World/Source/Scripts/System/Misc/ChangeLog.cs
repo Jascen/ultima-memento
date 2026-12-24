@@ -1432,6 +1432,10 @@ namespace Server.Misc
 					builder.Append("        - No longer blocks movement during cast<br>");
 					builder.Append("        - 100% physical damage -> 100% energy damage<br>");
 					builder.Append("        - Now scales with Weapon Damage Increase attribute<br>");
+					builder.Append("- Spell - Increased default spell success rate when exactly at required skill<br>");
+					builder.Append("        - Mystic (0% -> 20%)<br>");
+					builder.Append("        - Death Knight, Holy Man (0% -> 24%)<br>");
+					builder.Append("        - Bard, Shinobi (0% -> 29%)<br>");
 
 					builder.Append("<br>Fixes<br>");
 					builder.Append("- Item - Fix issue locked-down items could be renamed by others<br>");

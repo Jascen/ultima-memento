@@ -121,7 +121,7 @@ namespace Server.Spells.Shinobi
 
 		public override void GetCastSkills( out double min, out double max )
 		{
-			min = RequiredSkill;
+			min = RequiredSkill - 12.5;
 			max = RequiredSkill + 30.0;
 		}
 	}
