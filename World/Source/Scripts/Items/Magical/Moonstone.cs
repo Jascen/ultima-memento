@@ -30,6 +30,8 @@ namespace Server.Items
 		{
 			if ( !IsChildOf( from.Backpack ) )
 				from.SendLocalizedMessage( 1060640 ); // The item must be in your backpack to use it.
+			else if ( Server.Engines.Instancing.InstanceManager.BlocksTravel( from.Map ) )
+				from.SendMessage( "This magical gate doesn't seem to do anything." );
 			else if ( from is PlayerMobile && from.Land == Land.Kuldar && !( Server.Misc.PlayerSettings.GetKeys( from, "VordoKey" ) ) )
 				from.SendMessage( "This magical gate doesn't seem to do anything." );
 			else if ( !Worlds.AllowEscape( from, from.Map, from.Location, from.X, from.Y ) && from.Land != Land.Kuldar )

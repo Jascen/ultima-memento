@@ -24,7 +24,11 @@ namespace Server.Items
 		{
 			if ( m is PlayerMobile )
 			{
-				if ( m is PlayerMobile && m.Land == Land.Kuldar && !( Server.Misc.PlayerSettings.GetKeys( m, "VordoKey" ) ) )
+				if ( Server.Engines.Instancing.InstanceManager.BlocksTravel( m.Map ) )
+				{
+					m.SendMessage( "This magical gate doesn't seem to do anything." );
+				}
+				else if ( m is PlayerMobile && m.Land == Land.Kuldar && !( Server.Misc.PlayerSettings.GetKeys( m, "VordoKey" ) ) )
 				{
 					m.SendMessage( "This magical gate doesn't seem to do anything." );
 				}
