@@ -56,7 +56,7 @@ namespace Server.Items
 		{
 			base.AddNameProperties( list );
 			list.Add("Throwing: {0}", ThrowingGloves.GetAmmoName( GloveType ));
-			list.Add( 1049644, "Double click to change ammo type" );
+			list.Add( 1049644, "Double click while equipped to change ammo type" );
 			list.Add( 1070722, "Cannot be used with other weapons" );
 		}
 

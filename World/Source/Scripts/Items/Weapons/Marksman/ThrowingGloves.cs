@@ -65,7 +65,7 @@ namespace Server.Items
 		{
 			base.AddNameProperties( list );
 			list.Add("Throwing: {0}", ThrowingGloves.GetAmmoName( GloveType ));
-			list.Add( 1049644, "Double click to change ammo type" );
+			list.Add( 1049644, "Double click while equipped to change ammo type" );
 			list.Add( 1070722, "Cannot be used with other weapons" );
 		}
 
@@ -181,13 +181,20 @@ namespace Server.Items
 
 		public static void ChangeGloveType<TGlove>( Mobile from, TGlove gloves ) where TGlove : Item, IThrowingGloves
 		{
-			if ( !gloves.IsChildOf( from.Backpack ) ) 
+			if ( gloves.Parent != from )
 			{
-				from.SendMessage( "This must be in your backpack to change the weapon type." );
+				// Not worn, so equip them like any other weapon
+				if ( gloves.RootParentEntity == from )
+					from.EquipOrReplace( gloves );
+
 				return;
 			}
 
 			gloves.GloveType = NextWeaponType( from, gloves.GloveType );
+
+			// Abilities depend on the glove type, so an open ability bar must be redrawn
+			if ( from.HasGump( typeof( Server.Gumps.SpecialAttackGump ) ) )
+				WeaponAbility.ClearCurrentAbility( from );
 
 			from.SendMessage(68, "You have changed the gloves to throw " + gloves.GloveType + ".");
 		}
