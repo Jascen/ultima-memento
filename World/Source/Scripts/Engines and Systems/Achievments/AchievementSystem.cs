@@ -387,7 +387,7 @@ namespace Scripts.Mythik.Systems.Achievements
 			Categories.Add(new AchievementCategory(5000, 0, "Feats of Strength"));
 			Achievements.Add(new HunterAchievement(5001, 5000, DEMON_SKULL, true, null, 1, "Domo Arigato", "Destroyed the mechanical being of Exodus, the demonic automaton", 5, typeof(Exodus)));
 			Achievements.Add(new HunterAchievement(5002, 5000, DEMON_SKULL, true, null, 1, "Like Thor, but better", "You've bested Jormungandr, the mighty Serpent of Midgard", 5, typeof(Jormungandr)));
-			Achievements.Add(AddExplicit(ExplicitAchievementType.ExoticTaste, 5003, 5000, FROG, "Taste of the Wild", "Wtf? No, you can't eat that!", 5));
+			AddExplicit(ExplicitAchievementType.ExoticTaste, 5003, 5000, FROG, "Taste of the Wild", "Wtf? No, you can't eat that!", 5);
 			#endregion Feats of Strength - 5000 to 5999
 
 			AddDungeonRuns();
