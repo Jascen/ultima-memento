@@ -325,10 +325,10 @@ namespace Server.Items
 							case DecorateCommand.Up:		Up( item, from );			break;
 							case DecorateCommand.Down:		Down( item, from );			break;
 							case DecorateCommand.Turn:		Turn( item, from );			break;
-							case DecorateCommand.North:		North( item, from, house );	break;
-							case DecorateCommand.East:		East( item, from, house );	break;
-							case DecorateCommand.South:		South( item, from, house );	break;
-							case DecorateCommand.West:		West( item, from, house );	break;
+							case DecorateCommand.North:		Shift( item, from, house,  0, -1, "north" );	break;
+							case DecorateCommand.East:		Shift( item, from, house,  1,  0, "east"  );	break;
+							case DecorateCommand.South:		Shift( item, from, house,  0,  1, "south" );	break;
+							case DecorateCommand.West:		Shift( item, from, house, -1,  0, "west"  );	break;
 							case DecorateCommand.Deed:		Deed( item, from );			break;
 						}
 					}
@@ -1997,180 +1997,98 @@ namespace Server.Items
 					from.SendLocalizedMessage( 1042275 ); // You cannot lower it down any further.
 			}
 
-			private static void North( Item item, Mobile from, BaseHouse house )
+			private static void Shift( Item item, Mobile from, BaseHouse house, int dx, int dy, string dirName )
 			{
-				Point3D m_PointDest = new Point3D( item.X, item.Y - 1, item.Z );
+				if ( isRemodeling( item, from ) )
+				{
+					ShiftRemodeling( item, from, house, dx, dy );
+					return;
+				}
 
-				if ( isLawn( item, from ) )
-                {
-					if ( !ValidRegion( m_PointDest, from.Map, from ) )
-					{
-						from.SendMessage("You cannot move that over there!");
-					}
-					else if ( m_PointDest.Y > from.Location.Y + Server.Remodeling.Remodeling.Front || m_PointDest.Y < from.Location.Y - Server.Remodeling.Remodeling.Back )
-					{
-						from.SendMessage("You may have to get closer to move that within your land!");
-					}
-					else if ( m_PointDest.X > from.Location.X + Server.Remodeling.Remodeling.Right || m_PointDest.X < from.Location.X - Server.Remodeling.Remodeling.Left )
-					{
-						from.SendMessage("You may have to get closer to move that within your land!");
-					}
-					else
-					{
-						item.Y = (item.Y - 1);
-					}
-                }
-				else if ( isShanty( item, from ) )
-                {
-					if ( !ShantyRegion( m_PointDest, from.Map ) )
-					{
-						from.SendMessage("You cannot move that over there!");
-					}
-					else
-					{
-						item.Y = (item.Y - 1);
-					}
-                }
-				else if( item is BaseDoor )
-					from.SendMessage("You cannot move doors around with this.");
-				else if ( !SpellHelper.CheckMulti( m_PointDest, from.Map ) )
-					from.SendMessage("You cannot move it north any further.");
-				else if (house.IsInside(new Point3D(item.X, item.Y - 1, item.Z), item.ItemData.Height))
-					item.Y = (item.Y - 1);
+				Point3D dest = new Point3D( item.X + dx, item.Y + dy, item.Z );
+
+				if ( item is BaseDoor )
+					from.SendMessage( "You cannot move doors around with this." );
+				else if ( SpellHelper.CheckMulti( dest, from.Map ) && house.IsInside( dest, item.ItemData.Height ) )
+					item.Location = dest;
 				else
-					from.SendMessage("You cannot move it north any further.");
+					from.SendMessage( "You cannot move it " + dirName + " any further." );
 			}
 
-			private static void East( Item item, Mobile from, BaseHouse house  )
+			/// <summary>
+			/// Moves a remodeling decoration one tile, in, out or around the house, if every one of its tiles
+			/// can go there.
+			/// </summary>
+			private static void ShiftRemodeling( Item item, Mobile from, BaseHouse house, int dx, int dy )
 			{
-				Point3D m_PointDest = new Point3D( item.X + 1, item.Y, item.Z );
+				RemodelingPiece piece = item as RemodelingPiece;
+				Item anchor = piece != null ? piece.ParentItem : item;
 
-				if ( isLawn( item, from ) )
-                {
-					if ( !ValidRegion( m_PointDest, from.Map, from ) )
-					{
-						from.SendMessage("You cannot move that over there!");
-					}
-					else if ( m_PointDest.Y > from.Location.Y + Server.Remodeling.Remodeling.Front || m_PointDest.Y < from.Location.Y - Server.Remodeling.Remodeling.Back )
-					{
-						from.SendMessage("You may have to get closer to move that within your land!");
-					}
-					else if ( m_PointDest.X > from.Location.X + Server.Remodeling.Remodeling.Right || m_PointDest.X < from.Location.X - Server.Remodeling.Remodeling.Left )
-					{
-						from.SendMessage("You may have to get closer to move that within your land!");
-					}
-					else
-					{
-						item.X = (item.X + 1);
-					}
-                }
-				else if ( isShanty( item, from ) )
-                {
-					if ( !ShantyRegion( m_PointDest, from.Map ) )
-					{
-						from.SendMessage("You cannot move that over there!");
-					}
-					else
-					{
-						item.X = (item.X + 1);
-					}
-                }
-				else if( item is BaseDoor )
-					from.SendMessage("You cannot move doors around with this.");
-				else if ( !SpellHelper.CheckMulti( m_PointDest, from.Map ) )
-					from.SendMessage("You cannot move it east any further.");
-				else if (house.IsInside(new Point3D(item.X + 1, item.Y, item.Z), item.ItemData.Height))
-					item.X = (item.X + 1);
+				// The server refunds decorations standing where its settings do not allow them
+				Point3D anchorDest = new Point3D( anchor.X + dx, anchor.Y + dy, anchor.Z );
+				bool indoors = BaseHouse.FindHouseAt( anchorDest, anchor.Map, anchor.ItemData.Height ) != null;
+				bool canMove = indoors ? MySettings.S_ShantysAllowed : MySettings.S_LawnsAllowed;
+				bool inReach = true;
+
+				if ( piece != null )
+				{
+					foreach ( RemodelingPiece tile in piece.ParentItem.Pieces )
+						CheckRemodelingMove( tile, from, house, dx, dy, ref canMove, ref inReach );
+				}
 				else
-					from.SendMessage("You cannot move it east any further.");
+				{
+					CheckRemodelingMove( item, from, house, dx, dy, ref canMove, ref inReach );
+				}
+
+				if ( !canMove )
+					from.SendMessage( "You cannot move that over there!" );
+				else if ( !inReach )
+					from.SendMessage( "You may have to get closer to move that within your land!" );
+				else
+					item.Location = new Point3D( item.X + dx, item.Y + dy, item.Z ); // Brings the other tiles along
 			}
 
-			private static void South(Item item, Mobile from, BaseHouse house)
+			/// <summary>
+			/// Clears canMove if the tile would enter another house or land that does not allow housing, and
+			/// inReach if it would be on the lawn too far from the player.
+			/// </summary>
+			private static void CheckRemodelingMove( Item tile, Mobile from, BaseHouse house, int dx, int dy, ref bool canMove, ref bool inReach )
 			{
-				Point3D m_PointDest = new Point3D( item.X, item.Y + 1, item.Z );
+				Point3D dest = new Point3D( tile.X + dx, tile.Y + dy, tile.Z );
 
-				if ( isLawn( item, from ) )
-                {
-					if ( !ValidRegion( m_PointDest, from.Map, from ) )
-					{
-						from.SendMessage("You cannot move that over there!");
-					}
-					else if ( m_PointDest.Y > from.Location.Y + Server.Remodeling.Remodeling.Front || m_PointDest.Y < from.Location.Y - Server.Remodeling.Remodeling.Back )
-					{
-						from.SendMessage("You may have to get closer to move that within your land!");
-					}
-					else if ( m_PointDest.X > from.Location.X + Server.Remodeling.Remodeling.Right || m_PointDest.X < from.Location.X - Server.Remodeling.Remodeling.Left )
-					{
-						from.SendMessage("You may have to get closer to move that within your land!");
-					}
-					else
-					{
-						item.Y = (item.Y + 1);
-					}
-                }
-				else if ( isShanty( item, from ) )
-                {
-					if ( !ShantyRegion( m_PointDest, from.Map ) )
-					{
-						from.SendMessage("You cannot move that over there!");
-					}
-					else
-					{
-						item.Y = (item.Y + 1);
-					}
-                }
-				else if( item is BaseDoor )
-					from.SendMessage("You cannot move doors around with this.");
-				else if ( !SpellHelper.CheckMulti( m_PointDest, from.Map ) )
-					from.SendMessage("You cannot move it south any further.");
-				else if (house.IsInside(new Point3D(item.X, item.Y + 1, item.Z), item.ItemData.Height))
-					item.Y = (item.Y + 1);
-				else
-					from.SendMessage("You cannot move it south any further.");
+				BaseHouse destHouse = BaseHouse.FindHouseAt( dest, tile.Map, tile.ItemData.Height );
+				if ( destHouse != null && destHouse != house )
+				{
+					canMove = false;
+					return;
+				}
+
+				Region region = Region.Find( dest, tile.Map );
+				HouseRegion houseRegion = region as HouseRegion;
+				if ( houseRegion != null )
+				{
+					if ( houseRegion.House != house )
+						canMove = false;
+
+					return;
+				}
+
+				if ( !region.IsDefault && !string.IsNullOrEmpty( region.Name ) && !region.AllowHousing( from, dest ) )
+				{
+					canMove = false;
+					return;
+				}
+
+				// Large decorations can already extend out of reach, so moving towards the player is always fine
+				bool approaching = dx * ( from.X - tile.X ) + dy * ( from.Y - tile.Y ) > 0;
+				if ( !approaching && !IsInReach( dest, from ) )
+					inReach = false;
 			}
 
-			private static void West(Item item, Mobile from, BaseHouse house)
+			private static bool IsInReach( Point3D loc, Mobile from )
 			{
-				Point3D m_PointDest = new Point3D( item.X - 1, item.Y, item.Z );
-
-				if ( isLawn( item, from ) )
-                {
-					if ( !ValidRegion( m_PointDest, from.Map, from ) )
-					{
-						from.SendMessage("You cannot move that over there!");
-					}
-					else if ( m_PointDest.Y > from.Location.Y + Server.Remodeling.Remodeling.Front || m_PointDest.Y < from.Location.Y - Server.Remodeling.Remodeling.Back )
-					{
-						from.SendMessage("You may have to get closer to move that within your land!");
-					}
-					else if ( m_PointDest.X > from.Location.X + Server.Remodeling.Remodeling.Right || m_PointDest.X < from.Location.X - Server.Remodeling.Remodeling.Left )
-					{
-						from.SendMessage("You may have to get closer to move that within your land!");
-					}
-					else
-					{
-						item.X = (item.X - 1);
-					}
-                }
-				else if ( isShanty( item, from ) )
-                {
-					if ( !ShantyRegion( m_PointDest, from.Map ) )
-					{
-						from.SendMessage("You cannot move that over there!");
-					}
-					else
-					{
-						item.X = (item.X - 1);
-					}
-                }
-				else if( item is BaseDoor )
-					from.SendMessage("You cannot move doors around with this.");
-				else if ( !SpellHelper.CheckMulti( m_PointDest, from.Map ) )
-					from.SendMessage("You cannot move it west any further.");
-				else if (house.IsInside(new Point3D(item.X - 1, item.Y, item.Z), item.ItemData.Height))
-					item.X = (item.X - 1);
-				else
-					from.SendMessage("You cannot move it west any further.");
+				return loc.Y <= from.Y + Server.Remodeling.Remodeling.Front && loc.Y >= from.Y - Server.Remodeling.Remodeling.Back
+					&& loc.X <= from.X + Server.Remodeling.Remodeling.Right && loc.X >= from.X - Server.Remodeling.Remodeling.Left;
 			}
 
 			/// <summary>
@@ -2262,88 +2180,6 @@ namespace Server.Items
 					m.Location = dest;
 				else
 					from.SendMessage( "You cannot move it " + dirName + " any further." );
-			}
-
-			private static bool ValidRegion( Point3D loc, Map map, Mobile from )
-			{
-				int x = loc.X;
-				int y = loc.Y;
-				int z = loc.Z;
-
-				Point3D chk_n = new Point3D( x, y-1, z );
-				Point3D chk_s = new Point3D( x, y+1, z );
-				Point3D chk_e = new Point3D( x+1, y, z );
-				Point3D chk_w = new Point3D( x-1, y, z );
-
-				bool test_n = false;
-				bool test_s = false;
-				bool test_e = false;
-				bool test_w = false;
-
-				Region reg_n = Region.Find( chk_n, map );
-				Region reg_s = Region.Find( chk_s, map );
-				Region reg_e = Region.Find( chk_e, map );
-				Region reg_w = Region.Find( chk_w, map );
-
-				if ( reg_n is HouseRegion )
-					test_n = false;
-				else if ( reg_n.IsDefault || reg_n.Name == null || reg_n.Name == "" )
-					test_n = true;
-				else if ( reg_n.Name != null && reg_n.Name != "" && reg_n.AllowHousing( from, loc ) )
-					test_n = true;
-
-				if ( reg_s is HouseRegion )
-					test_s = false;
-				else if ( reg_s.IsDefault || reg_s.Name == null || reg_s.Name == "" )
-					test_s = true;
-				else if ( reg_s.Name != null && reg_s.Name != "" && reg_s.AllowHousing( from, loc ) )
-					test_s = true;
-
-				if ( reg_e is HouseRegion )
-					test_e = false;
-				else if ( reg_e.IsDefault || reg_e.Name == null || reg_e.Name == "" )
-					test_e = true;
-				else if ( reg_e.Name != null && reg_e.Name != "" && reg_e.AllowHousing( from, loc ) )
-					test_e = true;
-
-				if ( reg_w is HouseRegion )
-					test_w = false;
-				else if ( reg_w.IsDefault || reg_w.Name == null || reg_w.Name == "" )
-					test_w = true;
-				else if ( reg_w.Name != null && reg_w.Name != "" && reg_w.AllowHousing( from, loc ) )
-					test_w = true;
-
-				if ( test_n || test_s || test_e || test_w )
-					return true;
-
-				if ( !ValidatePlacement( loc, from ) )
-					return false;
-
-				return false;
-			}
-
-			private static bool ShantyRegion( Point3D loc, Map map )
-			{
-				Region reg = Region.Find( loc, map );
-
-				if ( reg is HouseRegion )
-					return true;
-
-				return false;
-			}
-
-			private static bool ValidatePlacement( Point3D loc, Mobile from )
-			{
-				if ( from.Map == Map.Underworld && from.X > 1625 && from.Y > 0 )
-					return false;
-
-				else if ( loc.Y > from.Location.Y + Server.Remodeling.Remodeling.Front || loc.Y < from.Location.Y - Server.Remodeling.Remodeling.Back )
-					return false;
-
-				else if ( loc.X > from.Location.X + Server.Remodeling.Remodeling.Right || loc.X < from.Location.X - Server.Remodeling.Remodeling.Left )
-					return false;
-
-				return true;
 			}
 		}
 	}
