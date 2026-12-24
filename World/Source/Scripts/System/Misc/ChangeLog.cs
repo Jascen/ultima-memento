@@ -1426,6 +1426,7 @@ namespace Server.Misc
 					builder.Append("- Combat - Indirect damaging spells and items no longer forcefully set combatants<br>");
 					builder.Append("- Item - Throwing gloves are now equipped when doubleclicked<br>");
 					builder.Append("- Spell - Honorable Execution now shows a buff<br>");
+					builder.Append("- Spell - Backstab's base damage has been doubled<br>");
 
 					builder.Append("<br>Fixes<br>");
 					builder.Append("- Item - Fix issue locked-down items could be renamed by others<br>");

@@ -18,7 +18,7 @@ namespace Server.Spells.Ninjitsu
 		{
 			double ninjitsu = attacker.Skills[SkillName.Ninjitsu].Value;
 
-			return 1.0 + (ninjitsu / 360) + Tracking.GetStalkingBonus( attacker, defender ) / 100;
+			return 1.0 + (ninjitsu / 180) + Tracking.GetStalkingBonus( attacker, defender ) / 100;
 		}
 
 		public override bool IgnoreArmor( Mobile attacker, Mobile defender )
