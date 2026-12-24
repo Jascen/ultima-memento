@@ -1,3 +1,4 @@
+using Server.Engines.Instancing;
 using Server.Gumps;
 
 namespace Server.Mobiles
@@ -5,10 +6,19 @@ namespace Server.Mobiles
 	[PropertyObject]
 	public class PlayerPreferenceContext
 	{
+		private const int DefaultDungeonTimeIndex = 1;
+
+		private Difficulty _dungeonDifficulty;
+		private int _dungeonSpawnDensity;
+		private int _dungeonTimeIndex;
+
 		public PlayerPreferenceContext()
 		{
 			CharacterWepAbNames = true;
 			ColorlessFabricBreakdown = true;
+			DungeonDifficulty = Difficulty.Normal;
+			DungeonSpawnDensity = DungeonInstanceType.DefaultSpawnDensity;
+			DungeonTimeIndex = DefaultDungeonTimeIndex;
 			ModernLockpickingEnabled = true;
 			ModernRemoveTrapEnabled = true;
 			ModernTrackingEnabled = true;
@@ -93,6 +103,19 @@ namespace Server.Mobiles
 				RemodelingAutoCollapseGrid = reader.ReadBool();
 				RemodelingShowNames = reader.ReadBool();
 			}
+
+			if (13 < version)
+			{
+				DungeonDifficulty = (Difficulty)reader.ReadInt();
+				DungeonSpawnDensity = reader.ReadInt();
+				DungeonTimeIndex = reader.ReadInt();
+			}
+			else
+			{
+				DungeonDifficulty = Difficulty.Normal;
+				DungeonSpawnDensity = DungeonInstanceType.DefaultSpawnDensity;
+				DungeonTimeIndex = DefaultDungeonTimeIndex;
+			}
 		}
 
 		[CommandProperty(AccessLevel.GameMaster)]
@@ -133,6 +156,27 @@ namespace Server.Mobiles
 
 		[CommandProperty(AccessLevel.GameMaster)]
 		public bool DoubleClickToTalk { get; set; }
+
+		[CommandProperty(AccessLevel.GameMaster)]
+		public Difficulty DungeonDifficulty
+		{
+			get { return _dungeonDifficulty; }
+			set { _dungeonDifficulty = DungeonInstanceType.ClampDifficulty(value); }
+		}
+
+		[CommandProperty(AccessLevel.GameMaster)]
+		public int DungeonSpawnDensity
+		{
+			get { return _dungeonSpawnDensity; }
+			set { _dungeonSpawnDensity = DungeonInstanceType.ClampSpawnDensity(value); }
+		}
+
+		[CommandProperty(AccessLevel.GameMaster)]
+		public int DungeonTimeIndex
+		{
+			get { return _dungeonTimeIndex; }
+			set { _dungeonTimeIndex = DungeonMaster.ClampTimeIndex(value); }
+		}
 
 		[CommandProperty(AccessLevel.GameMaster)]
 		public bool IgnoreVendorGoldSafeguard { get; set; }
@@ -220,7 +264,7 @@ namespace Server.Mobiles
 
 		public void Serialize(GenericWriter writer)
 		{
-			writer.Write(13);
+			writer.Write(14);
 
 			writer.Write(DoubleClickID);
 			writer.Write(SuppressVendorTooltip);
@@ -270,6 +314,10 @@ namespace Server.Mobiles
 
 			writer.Write(RemodelingAutoCollapseGrid);
 			writer.Write(RemodelingShowNames);
+
+			writer.Write((int)DungeonDifficulty);
+			writer.Write(DungeonSpawnDensity);
+			writer.Write(DungeonTimeIndex);
 		}
 	}
 }

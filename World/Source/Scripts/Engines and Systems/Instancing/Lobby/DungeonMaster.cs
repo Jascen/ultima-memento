@@ -63,6 +63,11 @@ namespace Server.Engines.Instancing
 			ReturnPoint = hall.ReturnPoint;
 		}
 
+		public static int ClampTimeIndex( int timeIndex )
+		{
+			return Math.Max( 0, Math.Min( TimeLimits.Length - 1, timeIndex ) );
+		}
+
 		public static string GetTimeLimitLabel( TimeSpan limit )
 		{
 			return limit > TimeSpan.Zero ? String.Format( "{0} minutes", (int)limit.TotalMinutes ) : "Untimed";
@@ -308,12 +313,9 @@ namespace Server.Engines.Instancing
 				return false;
 			}
 
-			if ( !sigil.Chosen )
-			{
-				SayTo( from, "Not so fast. Hold the sigil and tell me how you would face it." );
-				from.SendGump( new DemonicSigilGump( from, sigil, Difficulty.Normal, DungeonInstanceType.DefaultSpawnDensity, 1 ) );
+			PlayerMobile player = from as PlayerMobile;
+			if ( player == null )
 				return false;
-			}
 
 			if ( !MayClearVault( from ) )
 			{
@@ -344,9 +346,9 @@ namespace Server.Engines.Instancing
 			m_VaultOwners = null;
 			m_Party = new DungeonParty( from );
 
-			Difficulty difficulty = sigil.ChosenDifficulty;
-			int density = sigil.ChosenDensity;
-			TimeSpan timeLimit = sigil.ChosenTimeLimit;
+			Difficulty difficulty = player.Preferences.DungeonDifficulty;
+			int density = player.Preferences.DungeonSpawnDensity;
+			TimeSpan timeLimit = TimeLimits[player.Preferences.DungeonTimeIndex];
 			sigil.Delete();
 
 			// A HALL TAKES ANOTHER SIGIL ONCE ITS LAST DUNGEON IS GONE; THAT DUNGEON WAS CLEANED UP BEFORE IT WAS MARKED SPENT

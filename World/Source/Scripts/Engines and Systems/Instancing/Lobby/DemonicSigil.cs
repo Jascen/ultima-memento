@@ -1,5 +1,6 @@
 using System;
 using Server.Engines.Instancing;
+using Server.Mobiles;
 using Server.Utilities;
 
 namespace Server.Items
@@ -22,10 +23,6 @@ namespace Server.Items
 
 		private DateTime m_Created;
 		private DungeonInstanceType.DungeonInstanceDefinition m_Definition;
-		private bool m_Chosen;
-		private Difficulty m_Difficulty;
-		private int m_SpawnDensity;
-		private int m_TimeIndex;
 
 		[CommandProperty( AccessLevel.GameMaster )]
 		public string DungeonName
@@ -44,11 +41,6 @@ namespace Server.Items
 
 		[CommandProperty( AccessLevel.GameMaster )]
 		public DateTime Created { get { return m_Created; } set { m_Created = value; InvalidateProperties(); } }
-
-		public bool Chosen { get { return m_Chosen; } }
-		public Difficulty ChosenDifficulty { get { return m_Difficulty; } }
-		public int ChosenDensity { get { return m_SpawnDensity; } }
-		public TimeSpan ChosenTimeLimit { get { return DungeonMaster.TimeLimits[m_TimeIndex]; } }
 
 		[Constructable]
 		public DemonicSigil( string dungeonName ) : this( DungeonInstanceType.Instance.FindDefinition( dungeonName ) )
@@ -97,23 +89,11 @@ namespace Server.Items
 			get { return m_Definition; }
 		}
 
-		public void Choose( Difficulty difficulty, int density, int timeIndex )
-		{
-			m_Chosen = true;
-			m_Difficulty = DungeonInstanceType.ClampDifficulty( difficulty );
-			m_SpawnDensity = DungeonInstanceType.ClampSpawnDensity( density );
-			m_TimeIndex = Math.Max( 0, Math.Min( DungeonMaster.TimeLimits.Length - 1, timeIndex ) );
-			InvalidateProperties();
-		}
-
 		public override void AddNameProperties( ObjectPropertyList list )
 		{
 			base.AddNameProperties( list );
 
-			if ( m_Chosen )
-				list.Add( 1049644, String.Format( "{0}, {1} density, {2}", m_Difficulty, DungeonMaster.GetDensityLabel( m_SpawnDensity ), DungeonMaster.GetTimeLimitLabel( ChosenTimeLimit ).ToLower() ) );
-			else
-				list.Add( 1049644, "Bring it through a demonic rift" );
+			list.Add( 1049644, "Bring it through a demonic rift" );
 
 			DungeonInstanceType.DungeonInstanceDefinition def = Definition;
 			list.Add( 1070722, def != null ? String.Format( "Opens the way to: {0}", def.Name ) : "Its power has faded" );
@@ -174,20 +154,17 @@ namespace Server.Items
 				return;
 			}
 
-			from.CloseGump( typeof( DemonicSigilGump ) );
-			from.SendGump( new DemonicSigilGump( from, this, m_Chosen ? m_Difficulty : Difficulty.Normal, m_Chosen ? m_SpawnDensity : DungeonInstanceType.DefaultSpawnDensity, m_Chosen ? m_TimeIndex : 1 ) );
+			PlayerMobile player = from as PlayerMobile;
+			if ( player != null )
+				player.SendGump( new DemonicSigilGump( player, this ) );
 		}
 
 		public override void Serialize( GenericWriter writer )
 		{
 			base.Serialize( writer );
-			writer.Write( (int) 1 ); // version
+			writer.Write( (int) 2 ); // version
 
 			writer.Write( (string) DungeonName );
-			writer.Write( (bool) m_Chosen );
-			writer.Write( (int) m_Difficulty );
-			writer.Write( (int) m_SpawnDensity );
-			writer.Write( (int) m_TimeIndex );
 			writer.Write( (DateTime) m_Created );
 		}
 
@@ -198,10 +175,6 @@ namespace Server.Items
 
 			string dungeonName = reader.ReadString();
 			m_Definition = dungeonName != null ? DungeonInstanceType.Instance.FindDefinition( dungeonName ) : null;
-			m_Chosen = reader.ReadBool();
-			m_Difficulty = (Difficulty)reader.ReadInt();
-			m_SpawnDensity = reader.ReadInt();
-			m_TimeIndex = reader.ReadInt();
 			m_Created = reader.ReadDateTime();
 		}
 	}

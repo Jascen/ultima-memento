@@ -1,6 +1,7 @@
 using System;
 using Server.Items;
 using Server.Gumps;
+using Server.Mobiles;
 using Server.Network;
 using Server.Targeting;
 
@@ -26,12 +27,13 @@ namespace Server.Engines.Instancing
 		private readonly int m_SpawnDensity;
 		private readonly int m_TimeIndex;
 
-		public DemonicSigilGump( Mobile from, DemonicSigil sigil, Difficulty difficulty, int density, int timeIndex ) : base( 50, 50 )
+		// ALWAYS SHOWS THE PLAYER'S PREFERENCES; MOVING A SLIDER CHANGES THEM
+		public DemonicSigilGump( PlayerMobile from, DemonicSigil sigil ) : base( 50, 50 )
 		{
 			m_Sigil = sigil;
-			m_Difficulty = DungeonInstanceType.ClampDifficulty( difficulty );
-			m_SpawnDensity = DungeonInstanceType.ClampSpawnDensity( density );
-			m_TimeIndex = Math.Max( 0, Math.Min( DungeonMaster.TimeLimits.Length - 1, timeIndex ) );
+			m_Difficulty = from.Preferences.DungeonDifficulty;
+			m_SpawnDensity = from.Preferences.DungeonSpawnDensity;
+			m_TimeIndex = from.Preferences.DungeonTimeIndex;
 
 			from.CloseGump( typeof( DemonicSigilGump ) );
 
@@ -138,7 +140,7 @@ namespace Server.Engines.Instancing
 
 		public override void OnResponse( NetState state, RelayInfo info )
 		{
-			Mobile from = state.Mobile;
+			PlayerMobile from = state.Mobile as PlayerMobile;
 			if ( from == null || info.ButtonID == 0 || m_Sigil == null || m_Sigil.Deleted || !m_Sigil.IsChildOf( from.Backpack ) )
 				return;
 
@@ -153,22 +155,19 @@ namespace Server.Engines.Instancing
 					return;
 				}
 
-				m_Sigil.Choose( m_Difficulty, m_SpawnDensity, m_TimeIndex );
 				from.SendMessage( "Target the pedestal to place the sigil upon it." );
 				from.Target = new PedestalTarget( m_Sigil );
+				return;
 			}
-			else if ( id >= (int)Buttons.DensityBase )
-			{
-				from.SendGump( new DemonicSigilGump( from, m_Sigil, m_Difficulty, DungeonInstanceType.MinSpawnDensity + id - (int)Buttons.DensityBase, m_TimeIndex ) );
-			}
+
+			if ( id >= (int)Buttons.DensityBase )
+				from.Preferences.DungeonSpawnDensity = DungeonInstanceType.MinSpawnDensity + id - (int)Buttons.DensityBase;
 			else if ( id >= (int)Buttons.TimeLimitBase )
-			{
-				from.SendGump( new DemonicSigilGump( from, m_Sigil, m_Difficulty, m_SpawnDensity, id - (int)Buttons.TimeLimitBase ) );
-			}
+				from.Preferences.DungeonTimeIndex = id - (int)Buttons.TimeLimitBase;
 			else if ( id >= (int)Buttons.DifficultyBase )
-			{
-				from.SendGump( new DemonicSigilGump( from, m_Sigil, (Difficulty)( id - (int)Buttons.DifficultyBase ), m_SpawnDensity, m_TimeIndex ) );
-			}
+				from.Preferences.DungeonDifficulty = (Difficulty)( id - (int)Buttons.DifficultyBase );
+
+			from.SendGump( new DemonicSigilGump( from, m_Sigil ) );
 		}
 	}
 
