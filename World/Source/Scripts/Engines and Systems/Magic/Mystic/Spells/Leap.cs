@@ -36,6 +36,9 @@ namespace Server.Spells.Mystic
 
 		public override bool CheckCast()
 		{
+			if ( !base.CheckCast() )
+				return false;
+
 			if ( Server.Misc.WeightOverloading.IsOverloaded( Caster ) )
 			{
 				Caster.SendLocalizedMessage( 502359, "", 0x22 ); // Thou art too encumbered to move.

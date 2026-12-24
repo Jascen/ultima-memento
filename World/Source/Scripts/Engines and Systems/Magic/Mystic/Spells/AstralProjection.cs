@@ -41,6 +41,9 @@ namespace Server.Spells.Mystic
 
         public override bool CheckCast()
         {
+			if ( !base.CheckCast() )
+				return false;
+
             if (Caster.Mounted)
             {
                 Caster.SendLocalizedMessage(1042561); //Please dismount first.
