@@ -38,6 +38,9 @@ namespace Server.Spells.Shinobi
 
 		public override bool CheckCast()
 		{
+			if ( !base.CheckCast() )
+				return false;
+
 			if ( !Caster.CanBeginAction( typeof( IncognitoSpell ) ) )
 			{
 				Caster.SendMessage( "You are already in a disguise!" );
