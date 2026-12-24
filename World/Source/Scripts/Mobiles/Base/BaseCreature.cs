@@ -8286,7 +8286,8 @@ namespace Server.Mobiles
 				this.PublicOverheadMessage( MessageType.Regular, 0, false, string.Format ( bSay ) ); 
 			}
 
-			Mobile slayer = this.FindMostRecentDamager(true);
+			// CHANGING BODY WHILE STILL AT FULL HEALTH CLEARS THE DAMAGE RECORD, AS A KRAKEN KILLED IN ONE BLOW CAN DO
+			Mobile slayer = this.FindMostRecentDamager(true) ?? player;
 			int Heat = Server.Difficult.GetDifficulty( this.Location, this.Map );
 
 			if ( IsTempEnemy )
