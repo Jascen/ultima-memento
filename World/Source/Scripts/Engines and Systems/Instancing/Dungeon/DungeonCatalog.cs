@@ -19,6 +19,7 @@ namespace Server.Engines.Instancing
 			"the Ancient Elven Mine",
 			"the Castle of Dracula",
 			"the Undersea Castle",
+			"the City of the Dead", // Ambrosia would be unlocked
 
 			// Vordo. Could keep one but Players may not find the 2nd floor of dungeon
 			"Vordo's Dungeon",
