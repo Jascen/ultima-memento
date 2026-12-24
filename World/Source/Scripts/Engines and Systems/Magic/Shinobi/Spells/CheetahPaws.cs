@@ -80,8 +80,8 @@ namespace Server.Spells.Shinobi
 
 				Caster.BeginAction( typeof( CheetahPaws ) );
 
-				int TotalTime = (int)( Caster.Skills[SkillName.Ninjitsu].Value * 5 );
-				if ( TotalTime < 600 ){ TotalTime = 600; }
+				int TotalTime = 600 + (int)( ( Caster.Skills[SkillName.Ninjitsu].Value - RequiredSkill ) * 22.5 );
+				TotalTime = Math.Max( 600, Math.Min( 1500, TotalTime ) ); // 10 minutes at the required skill, up to 25 minutes at 120
 
 				m_Timers[Caster] = Timer.DelayCall(TimeSpan.FromSeconds( TotalTime ), () => RemoveEffect(Caster));
 				FastPlayer.Refresh(Caster as PlayerMobile);

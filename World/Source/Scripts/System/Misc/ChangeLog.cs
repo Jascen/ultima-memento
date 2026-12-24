@@ -1446,6 +1446,7 @@ namespace Server.Misc
 					builder.Append("- Spell - Evasion now uses the correct buff icon<br>");
 					builder.Append("- Spell - Dropping animal form no longer forcefully removes speed benefits<br>");
 					builder.Append("- Spell - Monkey leap and deception now correctly fail quicker<br>");
+					builder.Append("- Spell - Cheetah paws can now actually last more than 10 minutes<br>");
 					break;
 			}
 		}
