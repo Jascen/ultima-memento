@@ -81,6 +81,11 @@ namespace Server.Engines.Instancing
 				type.OnCreatureDeath( bc, corpse );
 		}
 
+		public static void OnPartyJoined( Mobile leader, Mobile joined )
+		{
+			DungeonLobbyInstanceType.Instance.OnPartyJoined( leader, joined );
+		}
+
 		private static void OnWorldLoad()
 		{
 			foreach ( InstanceType type in m_Types )

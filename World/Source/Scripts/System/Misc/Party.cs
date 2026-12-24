@@ -424,6 +424,7 @@ namespace Server.Engines.PartySystem
 			{
 				m_Members.Add( new PartyMemberInfo( m ) );
 				m.Party = this;
+				Server.Engines.Instancing.InstanceManager.OnPartyJoined( m_Leader, m );
 
 				Packet memberList = Packet.Acquire( new PartyMemberList( this ) );
 				Packet attrs = Packet.Acquire( new MobileAttributesN( m ) );

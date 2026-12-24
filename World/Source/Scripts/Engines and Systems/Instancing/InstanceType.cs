@@ -443,6 +443,12 @@ namespace Server.Engines.Instancing
 		{
 		}
 
+		// WHETHER A PLAYER MAY USE OR TAKE SOMETHING LYING HERE
+		public virtual bool CheckAccessibility( Item item, Mobile from )
+		{
+			return true;
+		}
+
 		public virtual bool TryGetRandomPlayablePoint( Map map, out Point3D p )
 		{
 			p = Point3D.Zero;

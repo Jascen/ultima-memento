@@ -810,6 +810,7 @@ namespace Server.Engines.Instancing
 
 				if ( master != null )
 				{
+					master.LockVault();
 					DungeonLobbyInstanceType.StockVault( master.Map, chest, piles.Count );
 					spoils = "Its treasure awaits you in the Dungeon Master's vault.";
 				}

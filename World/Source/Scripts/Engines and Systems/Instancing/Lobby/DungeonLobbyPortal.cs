@@ -86,6 +86,7 @@ namespace Server.Engines.Instancing
 				return false;
 
 			m_Used = true;
+			m_Master.OnPortalUsed( from );
 			return true;
 		}
 
