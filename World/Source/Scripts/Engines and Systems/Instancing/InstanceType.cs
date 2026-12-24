@@ -23,6 +23,9 @@ namespace Server.Engines.Instancing
 
 		// PERSISTENT TYPES PARK IDLE INSTANCES AND SAVE THEM; THE REST ARE FREED
 		public virtual bool Persistent { get { return false; } }
+
+		// A PARKED INSTANCE COMES BACK LATER, SO IT CAN GIVE UP ITS MAP; ANY OTHER WOULD BE LOST, SO A FULL POOL TURNS NEWCOMERS AWAY
+		protected virtual bool ReclaimsIdleMaps { get { return Persistent; } }
 		public virtual string SavePath { get { return String.Format( "Saves/Instancing/{0}.bin", Key ); } }
 
 		// A SMALL BOX, NOT THE WHOLE MAP: REGIONS ALLOCATE EVERY SECTOR THEY COVER
@@ -202,6 +205,9 @@ namespace Server.Engines.Instancing
 				if ( !m_Live.ContainsKey( idx ) && CanHost( inst, Map.Maps[idx] ) )
 					return idx;
 			}
+
+			if ( !ReclaimsIdleMaps )
+				return -1;
 
 			Instance victim = null;
 			foreach ( Instance live in m_Live.Values )
