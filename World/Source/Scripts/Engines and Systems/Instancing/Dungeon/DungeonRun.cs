@@ -42,7 +42,7 @@ namespace Server.Engines.Instancing
 		{
 			private const int BossThresholdPercent = 70;
 			private const int MinMonsters = 25;
-			private const int BossKinds = 3;
+			private const int StrongKinds = 3;
 
 			// AN ELITE IS IN THE TOP SHARE OF A DUNGEON'S MONSTERS AND WELL ABOVE THEIR AVERAGE WORTH
 			private const int EliteTopPercent = 20;
@@ -221,18 +221,10 @@ namespace Server.Engines.Instancing
 				return bc != null && MobileUtilities.TryGetMasterPlayer( bc ) == null;
 			}
 
-			// THEY HEAL INSTEAD OF DYING UNLESS THEIR QUEST'S ITEM IS NEAR, SO NO RUN MAY DEPEND ON KILLING ONE
-			private static readonly Type[] QuestVillains = new Type[]
-			{
-				typeof( TitanStratos ), typeof( TitanLithos ), typeof( TitanPyros ), typeof( TitanHydros ),
-				typeof( BaneOfAnarchy ), typeof( BaneOfInsanity ), typeof( BaneOfWantoness ),
-				typeof( SerpentOfChaos ), typeof( SerpentOfOrder ), typeof( Shadowlord )
-			};
-
-			// WHAT COUNTS TOWARD WAKING THE BOSS, AND WHAT THE BOSS MAY BE MODELLED ON
+			// WHAT COUNTS TOWARD WAKING THE BOSS, AND WHAT THE BOSS MAY BE MODELLED ON. ONLY A RUN SAVED BEFORE THEY WERE KEPT OUT HOLDS A VILLAIN
 			private static bool IsCountedMonster( BaseCreature bc )
 			{
-				return IsMonster( bc ) && Array.IndexOf( QuestVillains, bc.GetType() ) < 0;
+				return IsMonster( bc ) && !IsQuestVillain( bc.GetType() );
 			}
 
 			private static bool IsMonster( BaseCreature bc )
@@ -295,6 +287,41 @@ namespace Server.Engines.Instancing
 
 					return String.Format( "cutoff {0:0.0} points before difficulty, {1} extras removed: {2}", m_EliteCutoff, removed, kinds.Count > 0 ? String.Join( ", ", kinds.ToArray() ) : "no elites" );
 				}
+			}
+
+			// ONE OF THE STRONGEST KINDS THAT LIVE HERE TAKES EACH QUEST VILLAIN'S PLACE. RUNS BEFORE DIFFICULTY, LIKE THE THINNING BELOW
+			public void FillVacancies( List<Point3D> vacancies )
+			{
+				if ( vacancies.Count == 0 )
+					return;
+
+				Dictionary<Mobile, int> monsters = new Dictionary<Mobile, int>();
+				foreach ( Mobile m in World.Mobiles.Values )
+				{
+					BaseCreature bc = m as BaseCreature;
+					if ( bc != null && Object.ReferenceEquals( bc.Map, m_Map ) && IsCountedMonster( bc ) )
+						monsters[bc] = GetPoints( bc );
+				}
+
+				List<Type> kinds = StrongestKinds( monsters );
+
+				foreach ( Point3D vacancy in vacancies )
+				{
+					Point3D p = vacancy;
+					if ( m_Map.CanFit( p.X, p.Y, p.Z, 16, false, false ) || m_Run.Definition.TryGetRandomStandable( m_Map, out p ) )
+						Settle( kinds.Count > 0 ? kinds[Utility.Random( kinds.Count )] : typeof( Daemon ), p );
+				}
+			}
+
+			// NULL WHERE A REGION REMOVES WHAT DOES NOT BELONG THERE
+			private BaseCreature Settle( Type kind, Point3D p )
+			{
+				BaseCreature bc = (BaseCreature)Activator.CreateInstance( kind );
+				bc.Home = p;
+				bc.RangeHome = 10;
+				bc.MoveToWorld( p, m_Map );
+				bc.OnAfterSpawn();
+				return bc.Deleted ? null : bc;
 			}
 
 			// DENSITY DOES NOT MULTIPLY ELITES. RUNS BEFORE DIFFICULTY, WHICH WOULD SKEW WHAT EACH MONSTER IS WORTH
@@ -432,14 +459,8 @@ namespace Server.Engines.Instancing
 					if ( !m_Run.Definition.TryGetRandomStandable( m_Map, out p ) )
 						return;
 
-					BaseCreature bc = (BaseCreature)Activator.CreateInstance( kinds[Utility.Random( kinds.Count )] );
-					bc.Home = p;
-					bc.RangeHome = 10;
-					bc.MoveToWorld( p, m_Map );
-					bc.OnAfterSpawn();
-
-					// SOME REGIONS REMOVE WHAT DOES NOT BELONG THERE
-					if ( bc.Deleted )
+					BaseCreature bc = Settle( kinds[Utility.Random( kinds.Count )], p );
+					if ( bc == null )
 						continue;
 
 					Scale( bc );
@@ -563,8 +584,15 @@ namespace Server.Engines.Instancing
 			// THE BOSS IS MODELLED ON ONE OF THE STRONGER KINDS THAT LIVE HERE, NOT ALWAYS THE STRONGEST
 			private void ChooseBossType()
 			{
+				List<Type> kinds = StrongestKinds( m_Monsters );
+				if ( kinds.Count > 0 )
+					m_BossType = kinds[Utility.Random( kinds.Count )];
+			}
+
+			private static List<Type> StrongestKinds( Dictionary<Mobile, int> monsters )
+			{
 				Dictionary<Type, int> worth = new Dictionary<Type, int>();
-				foreach ( KeyValuePair<Mobile, int> kvp in m_Monsters )
+				foreach ( KeyValuePair<Mobile, int> kvp in monsters )
 				{
 					BaseCreature bc = (BaseCreature)kvp.Key;
 					Type type = bc.GetType();
@@ -577,8 +605,7 @@ namespace Server.Engines.Instancing
 				List<Type> kinds = new List<Type>( worth.Keys );
 				kinds.Sort( delegate( Type a, Type b ) { return worth[b].CompareTo( worth[a] ); } );
 
-				if ( kinds.Count > 0 )
-					m_BossType = kinds[Utility.Random( Math.Min( BossKinds, kinds.Count ) )];
+				return kinds.GetRange( 0, Math.Min( StrongKinds, kinds.Count ) );
 			}
 
 			private void CheckBoss( Point3D near, bool hasNear )

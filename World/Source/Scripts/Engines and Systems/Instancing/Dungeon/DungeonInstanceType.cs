@@ -526,11 +526,13 @@ namespace Server.Engines.Instancing
 				region.Spawns = null;
 			}
 
-			CloneWorldContent( map, run.Definition, run.SpawnDensity, extras );
+			List<Point3D> vacancies = new List<Point3D>();
+			CloneWorldContent( map, run.Definition, run.SpawnDensity, extras, vacancies );
 			DungeonSigil.Place( map, run.Definition );
 			EnsureExitAtLanding( map, run.Definition.Landing );
 
 			run.State = new RuntimeDungeonState( run, map );
+			run.State.FillVacancies( vacancies );
 			run.State.ThinElites( extras );
 			run.State.SpreadExtras( extras );
 			run.State.ApplyDifficulty();
