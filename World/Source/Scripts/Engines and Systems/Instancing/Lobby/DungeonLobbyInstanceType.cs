@@ -7,7 +7,7 @@ using Server.Timers;
 
 namespace Server.Engines.Instancing
 {
-	// A STONE HALL BUILT FROM ITEMS ON A BLACK STRETCH OF SERPENT ISLAND, ONE PER PARTY
+	// A STONE HALL BUILT FROM ITEMS ON A BLACK STRETCH OF SERPENT ISLAND, ONE PER RIFT
 	public class DungeonLobbyInstanceType : InstanceType
 	{
 		public static readonly DungeonLobbyInstanceType Instance = new DungeonLobbyInstanceType();
@@ -107,15 +107,9 @@ namespace Server.Engines.Instancing
 				loot[i].Delete();
 		}
 
-		public override Serial OwnerKey( Mobile m )
+		public bool HasHall( DemonRiftPortal rift )
 		{
-			return PartyKey( m );
-		}
-
-		public bool IsLive( Serial key )
-		{
-			Instance inst = GetByKey( key );
-			return inst != null && inst.IsLive;
+			return GetByKey( rift.Serial ) != null;
 		}
 
 		// A HALL IS KEPT WHILE THE DUNGEON BEHIND ITS PORTAL RUNS
@@ -126,15 +120,16 @@ namespace Server.Engines.Instancing
 			return HasPlayersInside( inst ) || ( portal != null && !portal.Deleted && DungeonInstanceType.Instance.HasInstance( portal.Serial ) );
 		}
 
-		public bool Enter( Mobile from, Map returnMap, Point3D returnPoint )
+		// THE HALL BELONGS TO THE RIFT, NOT TO WHOEVER ENTERED IT: A CHARACTER REBORN UNDER A NEW SERIAL STILL FINDS THE SAME ONE
+		public bool Enter( Mobile from, DemonRiftPortal rift )
 		{
-			Instance inst = GetByKey( OwnerKey( from ) );
+			Instance inst = GetByKey( rift.Serial );
 			bool created = inst == null;
 
 			if ( created )
 			{
-				inst = GetOrCreate( from );
-				inst.SetReturn( returnMap, returnPoint );
+				inst = GetOrCreateByKey( rift.Serial );
+				inst.SetReturn( rift.Map, rift.Location );
 			}
 
 			if ( !SendToInstance( from, inst ) )
