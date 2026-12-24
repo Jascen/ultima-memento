@@ -58,6 +58,18 @@ namespace Server.Engines.Instancing
 			return Math.Min( 100, FLAT_BONUS + complexityBonus + difficultyBonus + timeBonus );
 		}
 
+		public static int GetRareItemDropChance( TimeSpan timeLimit, Difficulty difficulty, int density, Complexity complexity )
+		{
+			// 1% per Difficulty -- up to 6%
+			return (int)difficulty;
+		}
+
+		public static void AddRareItem( Container container, int chance )
+		{
+			if ( Utility.Random( 100 ) < chance )
+				container.DropItem( new TransmogrificationKit() );
+		}
+
 		public static int GetMagicItemCount( TimeSpan timeLimit, Difficulty difficulty, int density, Complexity complexity )
 		{
 			// 1 per Complexity, up to 4

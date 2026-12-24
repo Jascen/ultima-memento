@@ -46,8 +46,8 @@ namespace Scripts.Mythik.Systems.Achievements
 	/// </summary>
 	public class DungeonConquestCountAchievement : BaseAchievement
 	{
-		public DungeonConquestCountAchievement(int id, int catid, int itemIcon, BaseAchievement prereq, int total, string title, string desc, short rewardPoints)
-			: base(id, catid, itemIcon, false, prereq, title, desc, rewardPoints, total)
+		public DungeonConquestCountAchievement(int id, int catid, int itemIcon, BaseAchievement prereq, int total, string title, string desc, short rewardPoints, Func<PlayerMobile, Item> createReward = null)
+			: base(id, catid, itemIcon, false, prereq, title, desc, rewardPoints, total, createReward)
 		{
 			CustomEventSink.AchievementObtained += CustomEventSink_AchievementObtained;
 		}

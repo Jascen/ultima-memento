@@ -559,7 +559,7 @@ namespace Scripts.Mythik.Systems.Achievements
 				Console.WriteLine("[Achievements] No dungeon run achievement for {0}; add one to m_DungeonRunNames.", name);
 
 			// Different dungeons (6010 - 6019)
-			achieve = AddConquestCount(6010, RUNS, null, 10, "Dungeon Tourist", "Win a run in 10 different dungeons");
+			achieve = AddConquestCount(6010, RUNS, null, 10, "Dungeon Tourist", "Win a run in 10 different dungeons", player => new TransmogrificationKit());
 			achieve = AddConquestCount(6011, RUNS, achieve, 25, "Frequent Flayer", "Win a run in 25 different dungeons");
 			achieve = AddConquestCount(6012, RUNS, achieve, 50, "Been There, Slain That", "Win a run in 50 different dungeons");
 			AddConquestCount(6013, RUNS, achieve, dungeonCount, "No Stone Unturned", "Win a run in every dungeon");
@@ -574,9 +574,9 @@ namespace Scripts.Mythik.Systems.Achievements
 			return achievement;
 		}
 
-		private static DungeonConquestCountAchievement AddConquestCount(int achievementId, int categoryId, BaseAchievement prerequisite, int amount, string title, string description)
+		private static DungeonConquestCountAchievement AddConquestCount(int achievementId, int categoryId, BaseAchievement prerequisite, int amount, string title, string description, Func<PlayerMobile, Item> createReward = null)
 		{
-			var achievement = new DungeonConquestCountAchievement(achievementId, categoryId, 0x1856, prerequisite, amount, title, description, 5);
+			var achievement = new DungeonConquestCountAchievement(achievementId, categoryId, 0x1856, prerequisite, amount, title, description, 5, createReward);
 
 			Achievements.Add(achievement);
 

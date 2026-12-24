@@ -827,6 +827,7 @@ namespace Server.Engines.Instancing
 				chest.SetOwner( boss );
 				ChampionRewards.AddBossRewards( chest, boss, 0,
 					DungeonRewards.GetBossItemDropChance( limit, difficulty, density, complexity ), DungeonRewards.GetArtifactDropChance( limit, difficulty, density, complexity ) );
+				DungeonRewards.AddRareItem( chest, DungeonRewards.GetRareItemDropChance( limit, difficulty, density, complexity ) );
 				// THE QUEST VILLAIN'S SHOWER OF COINS AND GEMS, KEPT INSIDE THE DUNGEON AND THINNED BY THE GOLD PERCENT
 				List<Point3D> piles = new List<Point3D>();
 				int goldPercent = DungeonRewards.GetGoldPercent( limit, difficulty, density, complexity );

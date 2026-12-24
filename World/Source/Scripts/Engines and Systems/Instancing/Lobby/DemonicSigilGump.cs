@@ -77,8 +77,9 @@ namespace Server.Engines.Instancing
 			AddReward( x, y, 10329, "Gold", DungeonRewards.GetGoldPercent( limit, m_Difficulty, m_SpawnDensity, complexity ) );
 			AddReward( x + 50, y, 10344, "A powerful item", DungeonRewards.GetBossItemDropChance( limit, m_Difficulty, m_SpawnDensity, complexity ) );
 			AddReward( x + 100, y, 10339, "Artifact", DungeonRewards.GetArtifactDropChance( limit, m_Difficulty, m_SpawnDensity, complexity ) );
-			AddReward( x + 150, y, 10331, "Magical items", DungeonRewards.GetMagicItemCount( limit, m_Difficulty, m_SpawnDensity, complexity ), false );
-			AddReward( x + 200, y, 10349, "Maximum properties per magical item", LootPackEntry.GetMaxEnchantProperties( DungeonRewards.GetMagicItemEnchantPower( limit, m_Difficulty, m_SpawnDensity, complexity ) ), false );
+			AddReward( x + 150, y, 10350, "Rare item", DungeonRewards.GetRareItemDropChance( limit, m_Difficulty, m_SpawnDensity, complexity ) );
+			AddReward( x + 200, y, 10331, "Magical items", DungeonRewards.GetMagicItemCount( limit, m_Difficulty, m_SpawnDensity, complexity ), false );
+			AddReward( x + 250, y, 10349, "Maximum properties per magical item", LootPackEntry.GetMaxEnchantProperties( DungeonRewards.GetMagicItemEnchantPower( limit, m_Difficulty, m_SpawnDensity, complexity ) ), false );
 		}
 
 		private void AddReward( int x, int y, int image, string tooltip, int value, bool isPercent = true )
