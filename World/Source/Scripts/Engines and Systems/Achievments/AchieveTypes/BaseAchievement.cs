@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Server;
+using Server.Mobiles;
+using System;
 
 namespace Scripts.Mythik.Systems.Achievements
 {
@@ -7,7 +9,7 @@ namespace Scripts.Mythik.Systems.Achievements
     /// </summary>
     public abstract class BaseAchievement
     {
-        public BaseAchievement(int id, int catid, int itemIcon, bool hiddenTillComplete, BaseAchievement prereq, string title, string desc, short rewardPoints, int total, params Type[] rewards)
+        public BaseAchievement(int id, int catid, int itemIcon, bool hiddenTillComplete, BaseAchievement prereq, string title, string desc, short rewardPoints, int total, Func<PlayerMobile, Item> createReward = null)
         {
             ID = id;
             CategoryID = catid;
@@ -15,7 +17,7 @@ namespace Scripts.Mythik.Systems.Achievements
             Desc = desc;
             RewardPoints = rewardPoints;
             CompletionTotal = total;
-            RewardItems = rewards;
+            CreateReward = createReward;
             HiddenTillComplete = hiddenTillComplete;
             ItemIcon = itemIcon;
             PreReq = prereq;
@@ -46,7 +48,10 @@ namespace Scripts.Mythik.Systems.Achievements
         /// Number of Points rewarded for completion
         /// </summary>
         public short RewardPoints { get; set; }
-        public Type[] RewardItems { get; set; }
+        /// <summary>
+        /// Creates the item given to the player on completion, or null when there is none
+        /// </summary>
+        public Func<PlayerMobile, Item> CreateReward { get; set; }
         public int CompletionTotal { get; set; }
         public bool HiddenTillComplete { get; set; }
         public BaseAchievement PreReq { get; set; }

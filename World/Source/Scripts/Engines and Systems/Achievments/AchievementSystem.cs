@@ -884,28 +884,25 @@ namespace Scripts.Mythik.Systems.Achievements
 
 				AddPoints(player, ach.RewardPoints);
 
-				if (ach.RewardItems != null && ach.RewardItems.Length > 0)
+				if (ach.CreateReward != null)
 				{
-					bool success = false;
-					foreach (var itemType in ach.RewardItems)
+					try
 					{
-						try
+						var item = ach.CreateReward(player);
+						if (item != null)
 						{
-							var item = (Item)Activator.CreateInstance(itemType);
 							if (!WeightOverloading.IsOverloaded(player))
 								player.Backpack.DropItem(item);
 							else
 								player.BankBox.DropItem(item);
-							success = true;
-						}
-						catch (Exception ex)
-						{
-							Console.WriteLine("Failed to create achievement reward ({0}). {1}", itemType, ex.Message);
+
+							player.SendAsciiMessage("You have recieved an award for completing this achievment!");
 						}
 					}
-
-					if (success)
-						player.SendAsciiMessage("You have recieved an award for completing this achievment!");
+					catch (Exception ex)
+					{
+						Console.WriteLine("Failed to create achievement reward ({0}). {1}", ach.Title, ex.Message);
+					}
 				}
 			}
 		}

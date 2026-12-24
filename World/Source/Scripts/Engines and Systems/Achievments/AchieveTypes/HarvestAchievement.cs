@@ -8,8 +8,8 @@ namespace Scripts.Mythik.Systems.Achievements
     {
         private readonly Func<Item, bool> m_Predicate;
 
-        public HarvestAchievement(int id, int catid, int itemIcon, bool hiddenTillComplete, BaseAchievement prereq, int total, string title, string desc, short rewardPoints, Func<Item, bool> predicate, params Type[] rewards)
-            : base(id, catid, itemIcon, hiddenTillComplete, prereq, title, desc, rewardPoints, total, rewards)
+        public HarvestAchievement(int id, int catid, int itemIcon, bool hiddenTillComplete, BaseAchievement prereq, int total, string title, string desc, short rewardPoints, Func<Item, bool> predicate, Func<PlayerMobile, Item> createReward = null)
+            : base(id, catid, itemIcon, hiddenTillComplete, prereq, title, desc, rewardPoints, total, createReward)
         {
             m_Predicate = predicate;
             EventSink.ResourceHarvestSuccess += EventSink_ResourceHarvestSuccess;

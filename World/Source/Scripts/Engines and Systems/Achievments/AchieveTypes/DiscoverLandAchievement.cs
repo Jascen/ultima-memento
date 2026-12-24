@@ -9,8 +9,8 @@ namespace Scripts.Mythik.Systems.Achievements
     {
         public readonly Land Land;
 
-        public DiscoverLandAchievement(int id, int catid, int itemIcon, bool hiddenTillComplete, BaseAchievement prereq, string title, string desc, short rewardPoints, Land land, params Type[] rewards)
-            : base(id, catid, itemIcon, hiddenTillComplete, prereq, title, desc, rewardPoints, 1, rewards)
+        public DiscoverLandAchievement(int id, int catid, int itemIcon, bool hiddenTillComplete, BaseAchievement prereq, string title, string desc, short rewardPoints, Land land, Func<PlayerMobile, Item> createReward = null)
+            : base(id, catid, itemIcon, hiddenTillComplete, prereq, title, desc, rewardPoints, 1, createReward)
         {
             HideDesc = true;
             Land = land;

@@ -1,4 +1,5 @@
 using Server;
+using Server.Mobiles;
 using System;
 
 namespace Scripts.Mythik.Systems.Achievements
@@ -10,8 +11,8 @@ namespace Scripts.Mythik.Systems.Achievements
 	{
 		private readonly Func<DungeonRunCompletedArgs, bool> m_Predicate;
 
-		public DungeonRunAchievement(int id, int catid, int itemIcon, bool hiddenTillComplete, BaseAchievement prereq, int total, string title, string desc, short rewardPoints, Func<DungeonRunCompletedArgs, bool> predicate, params Type[] rewards)
-			: base(id, catid, itemIcon, hiddenTillComplete, prereq, title, desc, rewardPoints, total, rewards)
+		public DungeonRunAchievement(int id, int catid, int itemIcon, bool hiddenTillComplete, BaseAchievement prereq, int total, string title, string desc, short rewardPoints, Func<DungeonRunCompletedArgs, bool> predicate, Func<PlayerMobile, Item> createReward = null)
+			: base(id, catid, itemIcon, hiddenTillComplete, prereq, title, desc, rewardPoints, total, createReward)
 		{
 			m_Predicate = predicate;
 			CustomEventSink.DungeonRunCompleted += CustomEventSink_DungeonRunCompleted;

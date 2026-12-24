@@ -8,8 +8,8 @@ namespace Scripts.Mythik.Systems.Achievements
     {
         public readonly Type EnemyType;
 
-        public HunterAchievement(int id, int catid, int itemIcon, bool hiddenTillComplete, BaseAchievement prereq, int total, string title, string desc, short rewardPoints, Type targets, params Type[] rewards)
-            : base(id, catid, itemIcon, hiddenTillComplete, prereq, title, desc, rewardPoints, total, rewards)
+        public HunterAchievement(int id, int catid, int itemIcon, bool hiddenTillComplete, BaseAchievement prereq, int total, string title, string desc, short rewardPoints, Type targets, Func<PlayerMobile, Item> createReward = null)
+            : base(id, catid, itemIcon, hiddenTillComplete, prereq, title, desc, rewardPoints, total, createReward)
         {
             EnemyType = targets;
             EventSink.OnKilledBy += EventSink_OnKilledBy;

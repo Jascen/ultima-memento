@@ -12,8 +12,8 @@ namespace Scripts.Mythik.Systems.Achievements
     {
         private readonly SkillName m_Skill;
 
-        public SkillProgressAchievement(int id, int catid, int itemIcon, bool hiddenTillComplete, BaseAchievement prereq, int total, string title, string desc, SkillName skill, short rewardPoints, params Type[] rewards)
-            : base(id, catid, itemIcon, hiddenTillComplete, prereq, title, desc, rewardPoints, total, rewards)
+        public SkillProgressAchievement(int id, int catid, int itemIcon, bool hiddenTillComplete, BaseAchievement prereq, int total, string title, string desc, SkillName skill, short rewardPoints, Func<PlayerMobile, Item> createReward = null)
+            : base(id, catid, itemIcon, hiddenTillComplete, prereq, title, desc, rewardPoints, total, createReward)
         {
             m_Skill = skill;
 

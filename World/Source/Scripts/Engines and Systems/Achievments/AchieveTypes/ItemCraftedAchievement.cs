@@ -8,8 +8,8 @@ namespace Scripts.Mythik.Systems.Achievements
     {
         private readonly Type m_Item;
 
-        public ItemCraftedAchievement(int id, int catid, int itemIcon, bool hiddenTillComplete, BaseAchievement prereq, int total, string title, string desc, short rewardPoints, Type item, params Type[] rewards)
-            : base(id, catid, itemIcon, hiddenTillComplete, prereq, title, desc, rewardPoints, total, rewards)
+        public ItemCraftedAchievement(int id, int catid, int itemIcon, bool hiddenTillComplete, BaseAchievement prereq, int total, string title, string desc, short rewardPoints, Type item, Func<PlayerMobile, Item> createReward = null)
+            : base(id, catid, itemIcon, hiddenTillComplete, prereq, title, desc, rewardPoints, total, createReward)
         {
             m_Item = item;
             EventSink.CraftSuccess += EventSink_CraftSuccess; ;
