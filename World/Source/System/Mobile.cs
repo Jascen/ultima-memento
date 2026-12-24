@@ -8837,7 +8837,8 @@ namespace Server
 					return false;
 			}
 
-			return !item.Deleted && item.Map == m_Map && (item.Visible || m_AccessLevel > AccessLevel.Counselor);
+			// An instance map compares equal to the map it mirrors, but nothing on one can be seen from the other
+			return !item.Deleted && Object.ReferenceEquals( item.Map, m_Map ) && (item.Visible || m_AccessLevel > AccessLevel.Counselor);
 		}
 
 		public virtual bool CanSee( Mobile m )
@@ -8850,8 +8851,8 @@ namespace Server
 			if( this == m )
 				return true;
 
-			// Can't see anything on a different map
-			if( m.m_Map != m_Map )
+			// Can't see anything on a different map, including an instance of this one
+			if( !Object.ReferenceEquals( m.m_Map, m_Map ) )
 				return false;
 
 			// Hidden mobiles are only visible to staff of equal or higher rank (Developers and above see all)
