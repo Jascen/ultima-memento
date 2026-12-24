@@ -244,7 +244,7 @@ namespace Server.Engines.Instancing
 				return;
 
 			DungeonMaster master = Instance.GetDungeonMaster( map );
-			MoveWithCorpse( m, map, DungeonLobbyInstanceType.Instance.Landing, master.Map );
+			MoveWithCorpse( m, map, DungeonLobbyInstanceType.ResLanding, master.Map );
 
 			m.SendMessage( 0x22, "Your spirit and your body are drawn back to the Dungeon Master's hall." );
 			master.Speak( DungeonMaster.Remark.PlayerDied, m );
@@ -562,8 +562,21 @@ namespace Server.Engines.Instancing
 			if ( run != null && run.State != null )
 				run.State.Delete();
 
-			if ( liveMap != null )
-				ClearMap( liveMap, inst );
+			if ( liveMap == null )
+				return;
+
+			// THE FALLEN GO TO THE HALL'S ANKH; EVERYONE ELSE GOES WHERE THE HALL RECEIVES ITS GUESTS
+			DungeonMaster master = GetDungeonMaster( inst );
+			if ( master != null )
+			{
+				foreach ( Mobile m in new List<Mobile>( GetAllConnectedPlayers( liveMap ) ) )
+				{
+					if ( !m.Alive )
+						MoveWithCorpse( m, liveMap, DungeonLobbyInstanceType.ResLanding, master.Map );
+				}
+			}
+
+			ClearMap( liveMap, inst );
 		}
 
 		public override void OnSave()

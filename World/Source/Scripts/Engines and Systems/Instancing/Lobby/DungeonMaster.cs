@@ -205,7 +205,7 @@ namespace Server.Engines.Instancing
 		}
 
 		private const string SpentLine = "Your trial here is done. Lay another sigil upon the pedestal, or take the gate behind you home.";
-		private const string SpentVaultLine = "Your trial here is done, and your spoils lie in my vault to the east. Lay another sigil upon the pedestal, or take the gate behind you home.";
+		private const string SpentVaultLine = "Your trial here is done, and your spoils lie in my vault to the west. Lay another sigil upon the pedestal, or take the gate behind you home.";
 
 		private bool VaultHasSpoils { get { return DungeonLobbyInstanceType.VaultHasLoot( Map ); } }
 
@@ -339,7 +339,7 @@ namespace Server.Engines.Instancing
 		{
 			SayTo( from, "Your spoils still lie in my vault. Shall I clear it for the new trial?" );
 			from.SendGump( new ConfirmationGump( from, "Empty the Vault?",
-				"Your spoils from the last dungeon still lie in my vault to the east." + VaultWarning + "<br><br>Open the way with your new sigil anyway?",
+				"Your spoils from the last dungeon still lie in my vault to the west." + VaultWarning + "<br><br>Open the way with your new sigil anyway?",
 				delegate
 				{
 					if ( Deleted || sigil.Deleted || !sigil.IsChildOf( from.Backpack ) )
