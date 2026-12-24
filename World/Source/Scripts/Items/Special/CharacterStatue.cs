@@ -318,7 +318,7 @@ namespace Server.Mobiles
 			{
 				Item item = from.Items[ i ];
 
-				if ( item.Layer != Layer.Backpack && item.Layer != Layer.Mount && item.Layer != Layer.Bank )
+				if ( item.Layer != Layer.Backpack && Layer.FirstValid <= item.Layer && item.Layer <= Layer.LastUserValid )
 					AddItem( CloneItem( item ) );
 			}
 		}
