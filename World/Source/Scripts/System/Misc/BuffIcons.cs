@@ -51,6 +51,9 @@ namespace Server
 		private TextDefinition m_Args;
 		public TextDefinition Args { get { return m_Args; } }
 
+		/// <summary>Arguments for the secondary cliloc only. When null, it shares <see cref="Args"/> with the title.</summary>
+		public TextDefinition SecondaryArgs { get; set; }
+
 		#endregion
 
 		#region Constructors
@@ -383,7 +386,7 @@ namespace Server
 		DexGainCooldown, // 0x9bcd (39885)
 		IntGainCooldown, // 0x9bc0 (39872)
 		StrGainCooldown, // 0x9bce (39886)
-		AVAILABLE_1, // 0x9bc1 (39873)
+		TigerStrength, // 0x9bc1 (39873)
 		AVAILABLE_2, // 0x9bc7 (39879)
 		AVAILABLE_3, // 0x9bc2 (39874)
 		AVAILABLE_4, // 0x9bb7 (39863)
@@ -441,15 +444,15 @@ namespace Server
 
 	public sealed class AddBuffPacket : Packet
 	{
-		public AddBuffPacket( Mobile m, BuffInfo info ): this( m, info.ID, info.TitleCliloc, info.SecondaryCliloc, info.Args, (info.TimeStart != DateTime.MinValue) ? ((info.TimeStart + info.TimeLength) - DateTime.Now) : TimeSpan.Zero )
+		public AddBuffPacket( Mobile m, BuffInfo info ): this( m, info.ID, info.TitleCliloc, info.SecondaryCliloc, info.Args, (info.TimeStart != DateTime.MinValue) ? ((info.TimeStart + info.TimeLength) - DateTime.Now) : TimeSpan.Zero, info.SecondaryArgs )
 		{
 		}
 
-		public AddBuffPacket( Mobile mob, BuffIcon iconID, int titleCliloc, int secondaryCliloc, TextDefinition args, TimeSpan length ): base( 0xDF )
+		public AddBuffPacket( Mobile mob, BuffIcon iconID, int titleCliloc, int secondaryCliloc, TextDefinition args, TimeSpan length, TextDefinition secondaryArgs = null ): base( 0xDF )
 		{
 			bool hasArgs = (args != null);
 
-			this.EnsureCapacity( (hasArgs ? (48 + args.ToString().Length * 2): 44) );
+			this.EnsureCapacity( (hasArgs ? (48 + (args.ToString().Length + (secondaryArgs != null ? secondaryArgs.ToString().Length : 0)) * 2): 44) );
 			m_Stream.Write( (int)mob.Serial );
 
 			m_Stream.Write( (short)iconID );	// ID
@@ -485,7 +488,11 @@ namespace Server
 				m_Stream.WriteLittleUniNull( String.Format( "\t{0}", args.ToString() ) );
 
 				m_Stream.Write( (short)0x1 );	//Even more Unknown -> Possibly something saying 'hey, I have more data!'?
-				m_Stream.Fill( 2 );
+
+				if( secondaryArgs != null )
+					m_Stream.WriteLittleUniNull( secondaryArgs.ToString() );
+				else
+					m_Stream.Fill( 2 );
 			}
 		}
 	}
