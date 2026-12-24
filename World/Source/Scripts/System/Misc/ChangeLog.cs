@@ -1433,6 +1433,7 @@ namespace Server.Misc
 					builder.Append("- Item - NPC-decoded maps now properly expire<br>");
 					builder.Append("- Spell - Fix issue where Honorable Execution buff lasted indefinitely<br>");
 					builder.Append("- Spell - Evasion now uses the correct buff icon<br>");
+					builder.Append("- Spell - Dropping animal form no longer forcefully removes speed benefits<br>");
 					break;
 			}
 		}

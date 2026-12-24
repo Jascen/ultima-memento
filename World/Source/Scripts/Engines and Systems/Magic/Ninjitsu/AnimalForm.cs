@@ -229,7 +229,7 @@ namespace Server.Spells.Ninjitsu
 			m_Table.Remove(m);
 
 			if (context.SpeedBoost)
-				m.Send(SpeedControl.Disable);
+				FastPlayer.Refresh(m as PlayerMobile, true); // Another speed effect may still be active
 
 			SkillMod mod = context.Mod;
 
