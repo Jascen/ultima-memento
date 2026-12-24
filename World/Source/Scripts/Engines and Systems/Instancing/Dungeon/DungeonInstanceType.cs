@@ -478,7 +478,11 @@ namespace Server.Engines.Instancing
 
 			// DEFERRED: OVERRIDES STILL ADD LOOT TO THE CORPSE AFTER THIS
 			if ( corpse != null )
+			{
+				// HIDDEN AT ONCE SO NOBODY CAN OPEN IT BEFORE THE DELETE RUNS
+				corpse.Visible = false;
 				Timer.DelayCall( TimeSpan.Zero, delegate { corpse.Delete(); } );
+			}
 		}
 
 		public override bool TryGetRandomPlayablePoint( Map map, out Point3D p )
