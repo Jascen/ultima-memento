@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Server.Mobiles;
 using Server.Items;
 using Server.Commands;
+using Server.Engines.Instancing;
 using Server.Misc;
 using Scripts.Mythik.Systems.Achievements.Gumps;
 using System.Globalization;
@@ -389,12 +390,200 @@ namespace Scripts.Mythik.Systems.Achievements
 			Achievements.Add(AddExplicit(ExplicitAchievementType.ExoticTaste, 5003, 5000, FROG, "Taste of the Wild", "Wtf? No, you can't eat that!", 5));
 			#endregion Feats of Strength - 5000 to 5999
 
+			AddDungeonRuns();
+
 			CommandSystem.Register("feats", AccessLevel.Player, new CommandEventHandler(OpenGumpCommand));
 			CommandSystem.Register("achievement", AccessLevel.Player, new CommandEventHandler(OpenGumpCommand));
 			CommandSystem.Register("achievements", AccessLevel.Player, new CommandEventHandler(OpenGumpCommand));
 			EventSink.WorldSave += EventSink_WorldSave;
 			LoadData();
 		}
+
+		#region Dungeon Runs - 6000 to 6999
+
+		// IDs are saved with each player, so never renumber. Dungeons that cannot be visited are skipped
+		private static readonly Dictionary<int, string> m_DungeonRunNames = new Dictionary<int, string>
+			{
+				{ 6100, "the Ancient Prison" },
+				{ 6101, "the Ancient Pyramid" },
+				{ 6102, "the Ancient Sky Ship" },
+				{ 6103, "Argentrock Castle" },
+				{ 6104, "the Azure Castle" },
+				{ 6105, "the Blood Temple" },
+				{ 6106, "the Catacombs of Azerok" },
+				{ 6107, "the Cave of Banished Mages" },
+				{ 6108, "the Cave of Fire" },
+				{ 6109, "the Cave of Souls" },
+				{ 6110, "the Cave of the Zuluu" },
+				{ 6111, "the Caverns of Poseidon" },
+				{ 6112, "the City of Embers" },
+				{ 6113, "the City of the Dead" },
+				{ 6114, "the Corrupt Pass" },
+				{ 6115, "the Crypts of Dracula" },
+				{ 6116, "the Daemon's Crag" },
+				{ 6117, "Dardin's Pit" },
+				{ 6118, "the Depths of Carthax Lake" },
+				{ 6119, "the Dragon's Maw" },
+				{ 6120, "Dungeon Ankh" },
+				{ 6121, "Dungeon Bane" },
+				{ 6122, "Dungeon Clues" },
+				{ 6123, "Dungeon Covetous" },
+				{ 6124, "Dungeon Deceit" },
+				{ 6125, "Dungeon Despise" },
+				{ 6126, "Dungeon Destard" },
+				{ 6127, "Dungeon Doom" },
+				{ 6128, "Dungeon Exodus" },
+				{ 6129, "Dungeon Hate" },
+				{ 6130, "Dungeon Hythloth" },
+				{ 6131, "the Dungeon of the Lich King" },
+				{ 6132, "the Dungeon of the Mad Archmage" },
+				{ 6133, "the Dungeon of Time Awaits" },
+				{ 6134, "Dungeon Rock" },
+				{ 6135, "Dungeon Scorn" },
+				{ 6136, "Dungeon Shame" },
+				{ 6137, "Dungeon Torment" },
+				{ 6138, "Dungeon Vile" },
+				{ 6139, "Dungeon Wicked" },
+				{ 6140, "Dungeon Wrath" },
+				{ 6141, "Dungeon Wrong" },
+				{ 6142, "the Fires of Hell" },
+				{ 6143, "the Flooded Temple" },
+				{ 6144, "the Forgotten Halls" },
+				{ 6145, "the Frozen Hells" },
+				{ 6146, "the Gargoyle Crypts" },
+				{ 6147, "the Glacial Scar" },
+				{ 6148, "the Hall of the Mountain King" },
+				{ 6149, "the Halls of Ogrimar" },
+				{ 6150, "the Ice Queen Fortress" },
+				{ 6151, "the Lodoria Catacombs" },
+				{ 6152, "the Mausoleum" },
+				{ 6153, "the Mines of Morinia" },
+				{ 6154, "Morgaelin's Inferno" },
+				{ 6155, "the Perinian Depths" },
+				{ 6156, "the Pirate Cave" },
+				{ 6157, "the Ratmen Lair" },
+				{ 6158, "the Ratmen Mines" },
+				{ 6159, "the Sanctum of Saltmarsh" },
+				{ 6160, "the Scurvy Reef" },
+				{ 6161, "the Serpent Sanctum" },
+				{ 6162, "the Storm Giant Lair" },
+				{ 6163, "the Stygian Abyss" },
+				{ 6164, "the Temple of Osirus" },
+				{ 6165, "Terathan Keep" },
+				{ 6166, "the Tomb of Kazibal" },
+				{ 6167, "the Tomb of the Fallen Wizard" },
+				{ 6168, "the Tombs" },
+				{ 6169, "the Tower of Brass" },
+				{ 6170, "the Undersea Pass" },
+				{ 6171, "the Valley of Dark Druids" },
+				{ 6172, "the Vault of the Black Knight" },
+				{ 6173, "the Volcanic Cave" },
+				{ 6174, "the Zealan Tombs" },
+			};
+
+		private static void AddDungeonRuns()
+		{
+			const int RUNS = 6000;
+			const int MASTERY = 6001;
+			const int CHALLENGE = 6002;
+			const int COMPLEXITY_BASE = 6002; // Simple is 6003, Labyrinthine is 6006
+
+			const int SIGIL_GRAPHIC = 0x1869;
+			const int SKULL_GRAPHIC = 0x2251;
+			const int HOURGLASS_GRAPHIC = 0x1810;
+
+			Categories.Add(new AchievementCategory(RUNS, 0, "Dungeon Runs"));
+			Categories.Add(new AchievementCategory(MASTERY, RUNS, "Mastery"));
+			Categories.Add(new AchievementCategory(CHALLENGE, RUNS, "Challenge"));
+			for (var complexity = Complexity.Simple; complexity <= Complexity.Labyrinthine; complexity++)
+				Categories.Add(new AchievementCategory(COMPLEXITY_BASE + (int)complexity, RUNS, complexity.ToString()));
+
+			// Milestones (6000 - 6009)
+			BaseAchievement achieve = AddDungeonRun(6000, RUNS, SIGIL_GRAPHIC, null, 1, "Sigil Of Approval", "Defeat the master of a dungeon run", e => true);
+			achieve = AddDungeonRun(6001, RUNS, SIGIL_GRAPHIC, achieve, 10, "Rift Raff", "Win 10 dungeon runs", e => true);
+			achieve = AddDungeonRun(6002, RUNS, SIGIL_GRAPHIC, achieve, 50, "Dungeon Crawler", "Win 50 dungeon runs", e => true);
+			achieve = AddDungeonRun(6003, RUNS, SIGIL_GRAPHIC, achieve, 100, "Master Of Masters", "Win 100 dungeon runs", e => true);
+
+			// Mastery (6020 - 6039)
+			AddDungeonRun(6020, MASTERY, SKULL_GRAPHIC, null, 1, "Challenge Accepted", "Win a run on Challenging difficulty or higher", e => Difficulty.Challenging <= e.Difficulty);
+			AddDungeonRun(6021, MASTERY, SKULL_GRAPHIC, null, 1, "Dead Serious", "Win a run on Deadly difficulty or higher", e => Difficulty.Deadly <= e.Difficulty);
+			AddDungeonRun(6022, MASTERY, SKULL_GRAPHIC, null, 1, "Epic Win", "Win a run on Epic difficulty", e => Difficulty.Epic <= e.Difficulty);
+			AddDungeonRun(6023, MASTERY, SIGIL_GRAPHIC, null, 1, "Simple Pleasures", "Win a run in a Simple dungeon", e => e.Complexity == Complexity.Simple);
+			AddDungeonRun(6024, MASTERY, SIGIL_GRAPHIC, null, 1, "Everything In Moderation", "Win a run in a Moderate dungeon", e => e.Complexity == Complexity.Moderate);
+			AddDungeonRun(6025, MASTERY, SIGIL_GRAPHIC, null, 1, "It's Complicated", "Win a run in a Complex dungeon", e => e.Complexity == Complexity.Complex);
+			AddDungeonRun(6026, MASTERY, SIGIL_GRAPHIC, null, 1, "A-Maze-ing", "Win a run in a Labyrinthine dungeon", e => e.Complexity == Complexity.Labyrinthine);
+			AddDungeonRun(6027, MASTERY, SKULL_GRAPHIC, null, 1, "Standing Room Only", "Win a run at 4x monster density", e => DungeonInstanceType.MaxSpawnDensity <= e.SpawnDensity);
+
+			// Challenge (6040 - 6059)
+			Func<DungeonRunCompletedArgs, bool> isShortest = e => e.Timed && e.TimeLimit <= TimeSpan.FromMinutes(30);
+			AddDungeonRun(6040, CHALLENGE, HOURGLASS_GRAPHIC, null, 1, "Beat The Clock", "Win a run with a 30 minute time limit", isShortest);
+			AddDungeonRun(6041, CHALLENGE, HOURGLASS_GRAPHIC, null, 1, "Time To Spare", "Win a 30 minute run with at least 15 minutes left", e => isShortest(e) && TimeSpan.FromMinutes(15) <= e.TimeRemaining);
+			AddDungeonRun(6042, CHALLENGE, HOURGLASS_GRAPHIC, null, 1, "Cutting It Close", "Win a timed run with less than a minute left", e => e.Timed && e.TimeRemaining < TimeSpan.FromMinutes(1))
+				.HiddenTillComplete = true;
+			AddDungeonRun(6043, CHALLENGE, SKULL_GRAPHIC, null, 1, "Lone Wolf", "Win a run alone on Hard difficulty or higher", e => Difficulty.Hard <= e.Difficulty && e.PlayersEntered == 1);
+			AddDungeonRun(6044, CHALLENGE, SKULL_GRAPHIC, null, 1, "Not A Scratch... Mostly", "Win a run on Hard or higher with no player deaths", e => Difficulty.Hard <= e.Difficulty && !e.AnyDeaths);
+
+			// Every slider at its hardest. A bigger dungeon also earns the smaller ones
+			Func<DungeonRunCompletedArgs, Complexity, bool> isMonty = (e, complexity) => isShortest(e) && Difficulty.Epic <= e.Difficulty && DungeonInstanceType.MaxSpawnDensity <= e.SpawnDensity && complexity <= e.Complexity;
+			AddDungeonRun(6048, CHALLENGE, SKULL_GRAPHIC, null, 1, "The Quarter Monty", "Win a 30 minute run on Epic at 4x density", e => isMonty(e, Complexity.Simple));
+			AddDungeonRun(6049, CHALLENGE, SKULL_GRAPHIC, null, 1, "The Half Monty", "Win a 30 minute, Moderate or larger run on Epic at 4x density", e => isMonty(e, Complexity.Moderate));
+			AddDungeonRun(6050, CHALLENGE, SKULL_GRAPHIC, null, 1, "The Three-Quarter Monty", "Win a 30 minute, Complex or larger run on Epic at 4x density", e => isMonty(e, Complexity.Complex));
+			AddDungeonRun(6045, CHALLENGE, SKULL_GRAPHIC, null, 1, "The Full Monty", "Win a 30 minute, Labyrinthine run on Epic at 4x density", e => isMonty(e, Complexity.Labyrinthine));
+			AddDungeonRun(6051, CHALLENGE, SKULL_GRAPHIC, null, 1, "The Flawless Monty", "Earn The Full Monty with no player deaths", e => isMonty(e, Complexity.Labyrinthine) && !e.AnyDeaths);
+			AddDungeonRun(6052, CHALLENGE, SKULL_GRAPHIC, null, 1, "The Solo Monty", "Earn The Full Monty alone", e => isMonty(e, Complexity.Labyrinthine) && e.PlayersEntered == 1);
+			AddExplicit(ExplicitAchievementType.DungeonTimeout, 6046, CHALLENGE, HOURGLASS_GRAPHIC, "Fashionably Late", "Run out of time in a dungeon run", 5)
+				.HiddenTillComplete = true;
+			AddExplicit(ExplicitAchievementType.DungeonBossDeath, 6047, CHALLENGE, SKULL_GRAPHIC, "Killed By Management", "Die to the master of a dungeon run", 5)
+				.HiddenTillComplete = true;
+
+			// Conquest (6100 - 6299)
+			var definitions = new Dictionary<string, DungeonInstanceType.DungeonInstanceDefinition>(StringComparer.OrdinalIgnoreCase);
+			foreach (var definition in DungeonInstanceType.Instance.Definitions)
+				definitions[definition.Name] = definition;
+
+			var dungeonCount = 0;
+			foreach (var kv in m_DungeonRunNames)
+			{
+				DungeonInstanceType.DungeonInstanceDefinition definition;
+				if (!definitions.TryGetValue(kv.Value, out definition)) continue;
+
+				definitions.Remove(kv.Value);
+				dungeonCount++;
+
+				var tier = DungeonComplexity.Find(definition);
+				var categoryId = tier != null ? COMPLEXITY_BASE + (int)tier.Complexity : RUNS;
+				Achievements.Add(new DungeonConquestAchievement(kv.Key, categoryId, 0x1856, kv.Value, "Conquered: " + m_TextInfo.ToTitleCase(kv.Value), "Defeat the master of " + kv.Value, 5));
+			}
+
+			foreach (var name in definitions.Keys)
+				Console.WriteLine("[Achievements] No dungeon run achievement for {0}; add one to m_DungeonRunNames.", name);
+
+			// Different dungeons (6010 - 6019)
+			achieve = AddConquestCount(6010, RUNS, null, 10, "Dungeon Tourist", "Win a run in 10 different dungeons");
+			achieve = AddConquestCount(6011, RUNS, achieve, 25, "Frequent Flayer", "Win a run in 25 different dungeons");
+			achieve = AddConquestCount(6012, RUNS, achieve, 50, "Been There, Slain That", "Win a run in 50 different dungeons");
+			AddConquestCount(6013, RUNS, achieve, dungeonCount, "No Stone Unturned", "Win a run in every dungeon");
+		}
+
+		private static DungeonRunAchievement AddDungeonRun(int achievementId, int categoryId, int itemIcon, BaseAchievement prerequisite, int amount, string title, string description, Func<DungeonRunCompletedArgs, bool> predicate)
+		{
+			var achievement = new DungeonRunAchievement(achievementId, categoryId, itemIcon, false, prerequisite, amount, title, description, 5, predicate);
+
+			Achievements.Add(achievement);
+
+			return achievement;
+		}
+
+		private static DungeonConquestCountAchievement AddConquestCount(int achievementId, int categoryId, BaseAchievement prerequisite, int amount, string title, string description)
+		{
+			var achievement = new DungeonConquestCountAchievement(achievementId, categoryId, 0x1856, prerequisite, amount, title, description, 5);
+
+			Achievements.Add(achievement);
+
+			return achievement;
+		}
+
+		#endregion Dungeon Runs - 6000 to 6999
 
 		private static DiscoverLandAchievement AddLand(int achievementId, int categoryId, string title, string description, Land land)
 		{

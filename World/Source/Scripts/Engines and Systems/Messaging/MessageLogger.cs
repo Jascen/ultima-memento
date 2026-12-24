@@ -69,6 +69,12 @@ namespace Server.Engines.Messaging
 				return;
 			}
 
+			if (type == typeof(DungeonConquestAchievement))
+			{
+				EventService.QueueMessage(string.Format("*{0}* has conquered *{1}*", e.Mobile.Name, ((DungeonConquestAchievement)e.Achievement).DungeonName));
+				return;
+			}
+
 			if (type == typeof(HarvestAchievement))
 			{
 				EventService.QueueMessage(string.Format("*{0}* has worked hard to unlock *{1}*", e.Mobile.Name, e.Achievement.Title));

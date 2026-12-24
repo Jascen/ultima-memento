@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using Scripts.Mythik.Systems.Achievements;
+using Server.Engines.Instancing;
 using Server.Misc;
 using Server.Mobiles;
 
@@ -13,6 +16,7 @@ namespace Server
 	public delegate void PlayerVendorSaleEventHandler(PlayerVendorSaleEventArgs e);
 	public delegate void CombatQuestCompletedEventHandler(CombatQuestCompletedArgs e);
 	public delegate void PlayerDeletedEventHandler(PlayerDeletedArgs e);
+	public delegate void DungeonRunCompletedEventHandler(DungeonRunCompletedArgs e);
 
 	public class LandChangedArgs
 	{
@@ -126,6 +130,30 @@ namespace Server
 		}
 	}
 
+	public class DungeonRunCompletedArgs
+	{
+		/// <summary>
+		/// The online characters who may loot the vault
+		/// </summary>
+		public List<PlayerMobile> Winners { get; set; }
+		public string DungeonName { get; set; }
+		public Complexity Complexity { get; set; }
+		public Difficulty Difficulty { get; set; }
+		public int SpawnDensity { get; set; }
+		/// <summary>
+		/// Zero if the run was untimed
+		/// </summary>
+		public TimeSpan TimeLimit { get; set; }
+		public TimeSpan TimeRemaining { get; set; }
+		/// <summary>
+		/// How many players went in, whether or not they were in the party
+		/// </summary>
+		public int PlayersEntered { get; set; }
+		public bool AnyDeaths { get; set; }
+
+		public bool Timed { get { return TimeLimit > TimeSpan.Zero; } }
+	}
+
 	public class CustomEventSink
 	{
 		public static event LandChangedEventHandler LandChanged;
@@ -137,6 +165,7 @@ namespace Server
 		public static event PlayerVendorSaleEventHandler PlayerVendorSale;
 		public static event CombatQuestCompletedEventHandler CombatQuestCompleted;
 		public static event PlayerDeletedEventHandler PlayerDeleted;
+		public static event DungeonRunCompletedEventHandler DungeonRunCompleted;
 
 		public static void InvokeLandChanged(LandChangedArgs e)
 		{
@@ -191,6 +220,12 @@ namespace Server
 		{
 			if (PlayerDeleted != null)
 				PlayerDeleted(new PlayerDeletedArgs(mobile));
+		}
+
+		public static void InvokeDungeonRunCompleted(DungeonRunCompletedArgs e)
+		{
+			if (DungeonRunCompleted != null)
+				DungeonRunCompleted(e);
 		}
 	}
 }

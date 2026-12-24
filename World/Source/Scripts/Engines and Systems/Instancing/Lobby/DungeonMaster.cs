@@ -265,6 +265,20 @@ namespace Server.Engines.Instancing
 			m_VaultOwners = m_Party != null ? m_Party.GetFinishers() : null;
 		}
 
+		public int EnteredCount { get { return m_Party != null ? m_Party.EnteredCount : 0; } }
+
+		// THOSE THE VAULT IS LOCKED FOR WHO ARE ONLINE NOW
+		public List<PlayerMobile> GetOnlineVaultOwners()
+		{
+			return m_VaultOwners != null ? DungeonParty.GetOnline( m_VaultOwners ) : new List<PlayerMobile>();
+		}
+
+		// THOSE THE VAULT WOULD BE LOCKED FOR IF THE BOSS FELL NOW WHO ARE ONLINE
+		public List<PlayerMobile> GetOnlineFinishers()
+		{
+			return m_Party != null ? DungeonParty.GetOnline( m_Party.GetFinishers() ) : new List<PlayerMobile>();
+		}
+
 		public bool CanOpenFor( Mobile from )
 		{
 			return !Deleted && HasSigil && !m_Opening && !PortalIsOpen && Object.ReferenceEquals( from.Map, Map ) && from.InRange( this, 12 );

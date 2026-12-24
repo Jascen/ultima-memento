@@ -24,7 +24,7 @@ namespace Server.Engines.Instancing
 
 		public static void Configure()
 		{
-			EventSink.PlayerDeath += delegate( PlayerDeathEventArgs e ) { QueueFate( e.Mobile ); };
+			EventSink.PlayerDeath += delegate( PlayerDeathEventArgs e ) { NotePlayerDeath( e.Mobile ); QueueFate( e.Mobile ); };
 			EventSink.Login += delegate( LoginEventArgs e ) { QueueFate( e.Mobile ); };
 		}
 
@@ -131,6 +131,13 @@ namespace Server.Engines.Instancing
 		{
 			Instance inst = GetByKey( key );
 			return inst != null && inst.IsLive && Object.ReferenceEquals( inst.LiveMap, map );
+		}
+
+		private static void NotePlayerDeath( Mobile m )
+		{
+			RuntimeDungeonState state = m.AccessLevel == AccessLevel.Player ? Instance.GetState( m.Map ) : null;
+			if ( state != null )
+				state.OnPlayerDeath( m );
 		}
 
 		// A DEATH THAT LEAVES NOBODY STANDING ALSO ENDS THE WAIT OF THOSE WHO LINGERED TO BE RAISED

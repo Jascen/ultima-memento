@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Scripts.Mythik.Systems.Achievements;
 using Server;
 using Server.Engines.CannedEvil;
 using Server.Items;
@@ -98,6 +99,7 @@ namespace Server.Engines.Instancing
 			private int m_BigKill;
 			private DateTime m_NextRemark;
 			private bool m_Expired;
+			private bool m_AnyDeaths;
 
 			public RuntimeDungeonState( DungeonRun run, Map map )
 			{
@@ -542,6 +544,17 @@ namespace Server.Engines.Instancing
 				return true;
 			}
 
+			public void OnPlayerDeath( Mobile m )
+			{
+				if ( Won )
+					return;
+
+				m_AnyDeaths = true;
+
+				if ( m_Boss != null && Object.ReferenceEquals( m.LastKiller, m_Boss ) && DungeonInstanceType.Instance.GetDungeonMaster( m_Map ) != null )
+					ExplicitAchievement.TryAward( ExplicitAchievementType.DungeonBossDeath, m as PlayerMobile );
+			}
+
 			// ONE OMEN PER THRESHOLD CROSSED, ONLY THE LATEST IF A KILL CROSSES SEVERAL
 			private void CheckOmens()
 			{
@@ -858,6 +871,22 @@ namespace Server.Engines.Instancing
 				OpenWayBack( boss.Location );
 				Remark( DungeonMaster.Remark.BossFalls, true );
 				ClearMonsters();
+
+				if ( master != null )
+				{
+					CustomEventSink.InvokeDungeonRunCompleted( new DungeonRunCompletedArgs
+					{
+						Winners = master.GetOnlineVaultOwners(),
+						DungeonName = m_Run.Definition.Name,
+						Complexity = complexity,
+						Difficulty = difficulty,
+						SpawnDensity = density,
+						TimeLimit = limit,
+						TimeRemaining = m_StoppedAt,
+						PlayersEntered = master.EnteredCount,
+						AnyDeaths = m_AnyDeaths
+					} );
+				}
 			}
 
 			public void StartClock()
@@ -934,6 +963,13 @@ namespace Server.Engines.Instancing
 					m_Expired = true;
 					Broadcast( 0x22, "Time has run out! The dungeon crumbles away around you." );
 
+					DungeonMaster master = DungeonInstanceType.Instance.GetDungeonMaster( m_Map );
+					if ( master != null )
+					{
+						foreach ( PlayerMobile pm in master.GetOnlineFinishers() )
+							ExplicitAchievement.TryAward( ExplicitAchievementType.DungeonTimeout, pm );
+					}
+
 					Map map = m_Map;
 					Timer.DelayCall( TimeSpan.Zero, delegate { DungeonInstanceType.Instance.ExpireInstance( map ); } );
 				}
@@ -975,6 +1011,7 @@ namespace Server.Engines.Instancing
 				writer.Write( (string) ( m_BossType != null ? m_BossType.Name : "" ) );
 				writer.Write( (int) m_BossPhase );
 				writer.Write( (Mobile) m_Boss );
+				writer.Write( (bool) m_AnyDeaths );
 			}
 
 			public void Deserialize( GenericReader reader )
@@ -999,6 +1036,7 @@ namespace Server.Engines.Instancing
 				m_BossType = String.IsNullOrEmpty( bossType ) ? null : ScriptCompiler.FindTypeByName( bossType );
 				m_BossPhase = (BossPhase)reader.ReadInt();
 				m_Boss = reader.ReadMobile() as BaseCreature;
+				m_AnyDeaths = reader.ReadBool();
 
 				if ( m_BossType == null )
 					ChooseBossType();

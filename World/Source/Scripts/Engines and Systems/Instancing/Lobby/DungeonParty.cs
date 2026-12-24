@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using Server;
 using Server.Engines.PartySystem;
+using Server.Mobiles;
+using Server.Network;
 
 namespace Server.Engines.Instancing
 {
@@ -63,6 +65,23 @@ namespace Server.Engines.Instancing
 		public void Enter( Mobile m )
 		{
 			Add( m_Entered, m );
+		}
+
+		// EVERYONE WHO WENT IN, MEMBER OR NOT
+		public int EnteredCount { get { return m_Entered.Count; } }
+
+		// THE CHARACTERS THESE PLAYERS ARE LOGGED IN WITH, WHEREVER THEY ARE
+		public static List<PlayerMobile> GetOnline( HashSet<string> players )
+		{
+			List<PlayerMobile> online = new List<PlayerMobile>();
+			foreach ( NetState ns in NetState.Instances )
+			{
+				PlayerMobile pm = ns.Mobile as PlayerMobile;
+				if ( pm != null && Has( players, pm ) )
+					online.Add( pm );
+			}
+
+			return online;
 		}
 
 		// THE MEMBERS WHO WENT INTO THE DUNGEON; ITS TREASURE IS THEIRS

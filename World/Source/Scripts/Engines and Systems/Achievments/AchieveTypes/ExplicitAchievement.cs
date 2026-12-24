@@ -7,6 +7,8 @@ namespace Scripts.Mythik.Systems.Achievements
 	public enum ExplicitAchievementType
 	{
 		ExoticTaste,
+		DungeonTimeout,
+		DungeonBossDeath,
 	}
 
 	public class ExplicitAchievement : BaseAchievement
