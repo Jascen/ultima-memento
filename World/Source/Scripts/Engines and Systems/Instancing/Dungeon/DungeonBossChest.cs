@@ -28,6 +28,9 @@ namespace Server.Engines.Instancing
 		[CommandProperty( AccessLevel.GameMaster )]
 		public Complexity Complexity { get { return m_Complexity; } set { m_Complexity = value; } }
 
+		// ONCE OPENED AND EMPTIED THERE IS NOTHING LEFT TO CLAIM
+		public bool HasTreasure { get { return !m_Opened || Items.Count > 0; } }
+
 		[Constructable]
 		public DungeonBossChest() : this( TimeSpan.FromMinutes(30), Difficulty.Easy, DungeonInstanceType.MinSpawnDensity, Complexity.Simple )
 		{
@@ -78,6 +81,9 @@ namespace Server.Engines.Instancing
 		}
 
 		public override bool DisplaysContent { get { return m_Opened; } }
+
+		// IT CANNOT BE MOVED, WHICH WOULD OTHERWISE MAKE IT SCENERY NO PLAYER CAN TAKE ANYTHING FROM
+		public override bool IsDecoContainer { get { return false; } }
 
 		public override void AddNameProperties( ObjectPropertyList list )
 		{

@@ -51,6 +51,12 @@ namespace Server.Engines.Instancing
 			return Find( map ) != null;
 		}
 
+		// A RUN IS LEFT BY ITS OWN EXITS, NOT BY RECALL, GATE, TENT OR SANCTUARY
+		public static bool BlocksTravel( Map map )
+		{
+			return DungeonInstanceType.Instance.IsPoolMap( map );
+		}
+
 		public static bool IsInstanceVoid( Map map, Point3D p )
 		{
 			return IsInstanceMap( map ) && Region.Find( p, map ) is InstanceVoidRegion;
@@ -73,6 +79,11 @@ namespace Server.Engines.Instancing
 			InstanceType type = Find( bc.Map );
 			if ( type != null )
 				type.OnCreatureDeath( bc, corpse );
+		}
+
+		public static void OnPartyJoined( Mobile leader, Mobile joined )
+		{
+			DungeonLobbyInstanceType.Instance.OnPartyJoined( leader, joined );
 		}
 
 		private static void OnWorldLoad()

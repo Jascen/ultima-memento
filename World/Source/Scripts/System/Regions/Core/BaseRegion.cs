@@ -203,8 +203,9 @@ namespace Server.Regions
 				{
 					if ( this is DungeonRegion || this is BardDungeonRegion )
 					{
+						// THIS MAP ONLY: AN INSTANCE OF THIS DUNGEON HAS THE SAME REGION NAME
 						foreach ( Item item in World.Items.Values )
-						if ( item is BaseDoor )
+						if ( item is BaseDoor && Object.ReferenceEquals( item.Map, this.Map ) )
 						{
 							if ( ((BaseDoor)item).Locked )
 							{
@@ -212,7 +213,7 @@ namespace Server.Regions
 							}
 						}
 						foreach ( Mobile creature in World.Mobiles.Values )
-						if ( Server.Misc.Worlds.GetRegionName( creature.Map, creature.Location ) == this.Name && creature is BaseCreature )
+						if ( creature is BaseCreature && Object.ReferenceEquals( creature.Map, this.Map ) && Server.Misc.Worlds.GetRegionName( creature.Map, creature.Location ) == this.Name )
 						{
 							BaseCreature dweller = (BaseCreature)creature;
 							Point3D loc = dweller.Home;

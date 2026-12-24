@@ -86,12 +86,28 @@ namespace Server.Engines.Instancing
 				while ( SpawnEntry.Table.Contains( m_NextRuntimeSpawnId ) )
 					m_NextRuntimeSpawnId--;
 
-				SpawnEntry entry = new SpawnEntry( m_NextRuntimeSpawnId--, copy, e.HomeLocation, e.HomeRange, e.Direction, e.Definition, e.Max * density, e.MinSpawnTime, e.MaxSpawnTime );
+				SpawnEntry entry = new SpawnEntry( m_NextRuntimeSpawnId--, copy, e.HomeLocation, e.HomeRange, e.Direction, e.Definition, SpawnsItems( e.Definition ) ? e.Max : e.Max * density, e.MinSpawnTime, e.MaxSpawnTime );
 				list.Add( entry );
 				all.Add( entry );
 			}
 
 			return list.ToArray();
+		}
+
+		// DENSITY IS FOR MONSTERS; TRAPS AND ANYTHING ELSE THAT IS NOT ALIVE KEEP THEIR OVERWORLD COUNT
+		private static bool SpawnsItems( SpawnDefinition definition )
+		{
+			SpawnGroup group = definition as SpawnGroup;
+			if ( group == null )
+				return definition is SpawnItem;
+
+			foreach ( SpawnGroupElement element in group.Elements )
+			{
+				if ( SpawnsItems( element.SpawnDefinition ) )
+					return true;
+			}
+
+			return false;
 		}
 
 		// INSTANCES HOLD NO CHESTS, TRAP-DOOR STASHES OR TREASURE HOARDS
@@ -110,6 +126,31 @@ namespace Server.Engines.Instancing
 			return definition.CanSpawn( typeof( HiddenChest ), typeof( DungeonChest ), typeof( DungeonChestSpawner ), typeof( HoardTile ), typeof( HoardPiles ) );
 		}
 
+		// EACH BELONGS TO A QUEST OR GIVES EACH PLAYER ITS REWARD ONLY ONCE. SOME CANNOT DIE WITHOUT THEIR QUEST'S ITEM, AND SOME MOVE THEMSELVES
+		// TO THE REAL WORLD AS THEY SPAWN, SO A RUN NEVER CREATES ONE: SOMETHING STRONG THAT LIVES THERE STANDS IN ITS PLACE
+		private static readonly Type[] QuestVillains = new Type[]
+		{
+			typeof( TitanStratos ), typeof( TitanLithos ), typeof( TitanPyros ), typeof( TitanHydros ),
+			typeof( BaneOfAnarchy ), typeof( BaneOfInsanity ), typeof( BaneOfWantoness ),
+			typeof( SerpentOfChaos ), typeof( SerpentOfOrder ), typeof( Shadowlord ), typeof( Exodus ), typeof( Vordo ),
+			typeof( Arachnar ), typeof( CaddelliteDragon ), typeof( Surtaz ), typeof( Vulcrum ), typeof( Xurtzar ),
+			typeof( Mangar ), typeof( Tarjan ), typeof( GrayDragon ), typeof( Spectres ), typeof( BlackKnight ),
+			typeof( CodexGargoyleA ), typeof( CodexGargoyleB ), typeof( KhumashGor ), typeof( SlasherOfVoid ), typeof( RuneGuardian ), typeof( BaronAlmric ),
+			typeof( BlackGateDemon ), typeof( BloodDemigod ), typeof( DragonKing ), typeof( OrkDemigod ), typeof( LichKing ),
+			typeof( Dracula ), typeof( Satan ), typeof( Jormungandr )
+		};
+
+		private static bool IsQuestVillain( Type type )
+		{
+			return Array.IndexOf( QuestVillains, type ) >= 0;
+		}
+
+		// WHAT CALLS A QUEST VILLAIN FORTH WHEN USED
+		private static readonly Type[] VillainSummoners = new Type[]
+		{
+			typeof( SerpentSpawnerOrder ), typeof( SerpentSpawnerChaos ), typeof( TarjanStatue ), typeof( RunesBase )
+		};
+
 		// PORTALS THAT SEND PLAYERS TO ANOTHER MAP OR A RANDOM SPOT IN THE REAL WORLD
 		private static readonly Type[] UncopiedPortalTypes = new Type[]
 		{
@@ -123,8 +164,8 @@ namespace Server.Engines.Instancing
 			"Map", "Location", "X", "Y", "Z", "Parent", "Spawner"
 		};
 
-		// EVERYTHING FIXED IN PLACE, WITH ITEM REFERENCES REMAPPED TO THE COPIES
-		private static void CloneWorldContent( Map map, DungeonInstanceDefinition definition, int density, HashSet<Mobile> extras )
+		// EVERYTHING FIXED IN PLACE, WITH ITEM REFERENCES REMAPPED TO THE COPIES. VACANCIES ARE WHERE QUEST VILLAINS WOULD HAVE SPAWNED
+		private static void CloneWorldContent( Map map, DungeonInstanceDefinition definition, int density, HashSet<Mobile> extras, List<Point3D> vacancies )
 		{
 			Dictionary<Item, Item> clones = new Dictionary<Item, Item>();
 			List<Item> sources = new List<Item>();
@@ -137,7 +178,7 @@ namespace Server.Engines.Instancing
 
 			foreach ( Item source in sources )
 			{
-				Item clone = CloneWorldItem( source, definition, density );
+				Item clone = CloneWorldItem( source, definition, density, vacancies );
 				if ( clone != null )
 					clones[source] = clone;
 			}
@@ -194,7 +235,8 @@ namespace Server.Engines.Instancing
 			if ( !definition.Contains( item.Location ) || item.Movable || item.Spawner != null )
 				return false;
 
-			if ( item is Corpse || item is BaseMulti || item is DungeonInstanceGate || item is DungeonInstanceExitTeleporter || Array.IndexOf( UncopiedPortalTypes, item.GetType() ) >= 0 )
+			if ( item is Corpse || item is BaseMulti || item is DungeonInstanceGate || item is DungeonInstanceExitTeleporter || Array.IndexOf( UncopiedPortalTypes, item.GetType() ) >= 0
+				|| Array.IndexOf( VillainSummoners, item.GetType() ) >= 0 )
 				return false;
 
 			// COMPONENTS COME WITH THEIR ADDON WHEN IT CAN BE COPIED
@@ -213,7 +255,7 @@ namespace Server.Engines.Instancing
 				&& addon.GetType().GetConstructor( Type.EmptyTypes ) != null;
 		}
 
-		private static Item CloneWorldItem( Item source, DungeonInstanceDefinition definition, int density )
+		private static Item CloneWorldItem( Item source, DungeonInstanceDefinition definition, int density, List<Point3D> vacancies )
 		{
 			if ( source is BaseDoor )
 				return CloneDoor( (BaseDoor)source );
@@ -221,12 +263,18 @@ namespace Server.Engines.Instancing
 			PremiumSpawner premium = source as PremiumSpawner;
 			if ( premium != null )
 			{
-				PremiumSpawner clone = new PremiumSpawner( Densify( premium.Count, premium.CreaturesName, density ), Densify( premium.CountA, premium.SubSpawnerA, density ),
-					Densify( premium.CountB, premium.SubSpawnerB, density ), Densify( premium.CountC, premium.SubSpawnerC, density ),
-					Densify( premium.CountD, premium.SubSpawnerD, density ), Densify( premium.CountE, premium.SubSpawnerE, density ),
+				int[] counts = new int[] { premium.Count, premium.CountA, premium.CountB, premium.CountC, premium.CountD, premium.CountE };
+				List<string>[] names = new List<string>[] { premium.CreaturesName, premium.SubSpawnerA, premium.SubSpawnerB, premium.SubSpawnerC, premium.SubSpawnerD, premium.SubSpawnerE };
+
+				for ( int i = 0; i < names.Length; i++ )
+				{
+					names[i] = WithoutVillains( names[i], ref counts[i], source.Location, vacancies );
+					counts[i] = Densify( counts[i], names[i], density );
+				}
+
+				PremiumSpawner clone = new PremiumSpawner( counts[0], counts[1], counts[2], counts[3], counts[4], counts[5],
 					premium.SpawnID, premium.MinDelay, premium.MaxDelay, premium.Team, premium.HomeRange, premium.WalkingRange,
-					CopyStrings( premium.CreaturesName ), CopyStrings( premium.SubSpawnerA ), CopyStrings( premium.SubSpawnerB ),
-					CopyStrings( premium.SubSpawnerC ), CopyStrings( premium.SubSpawnerD ), CopyStrings( premium.SubSpawnerE ) );
+					names[0], names[1], names[2], names[3], names[4], names[5] );
 
 				clone.Group = premium.Group;
 				clone.Running = false;
@@ -236,7 +284,9 @@ namespace Server.Engines.Instancing
 			Spawner classic = source as Spawner;
 			if ( classic != null )
 			{
-				Spawner clone = new Spawner( Densify( classic.Count, classic.SpawnNames, density ), classic.MinDelay, classic.MaxDelay, classic.Team, classic.HomeRange, CopyStrings( classic.SpawnNames ) );
+				int count = classic.Count;
+				List<string> names = WithoutVillains( classic.SpawnNames, ref count, source.Location, vacancies );
+				Spawner clone = new Spawner( Densify( count, names, density ), classic.MinDelay, classic.MaxDelay, classic.Team, classic.HomeRange, names );
 				clone.WalkingRange = classic.WalkingRange;
 				clone.Group = classic.Group;
 				clone.Running = false;
@@ -355,7 +405,7 @@ namespace Server.Engines.Instancing
 					if ( String.IsNullOrEmpty( name ) )
 						continue;
 
-					Type type = ScriptCompiler.FindTypeByName( name.Split( ' ' )[0] );
+					Type type = FindSpawnType( name );
 					if ( type != null && typeof( Item ).IsAssignableFrom( type ) )
 						return count;
 				}
@@ -364,9 +414,26 @@ namespace Server.Engines.Instancing
 			return count * density;
 		}
 
-		private static List<string> CopyStrings( List<string> source )
+		private static Type FindSpawnType( string name )
 		{
-			return source != null ? new List<string>( source ) : new List<string>();
+			return ScriptCompiler.FindTypeByName( name.Split( ' ' )[0] );
+		}
+
+		// A LIST THAT ALSO NAMES OTHER MONSTERS IS LEFT TO THEM; ONE OF NOTHING BUT VILLAINS LEAVES A VACANCY FOR EACH IT WOULD HAVE SPAWNED
+		private static List<string> WithoutVillains( List<string> source, ref int count, Point3D location, List<Point3D> vacancies )
+		{
+			List<string> names = source != null ? new List<string>( source ) : new List<string>();
+			int removed = names.RemoveAll( delegate( string name ) { return !String.IsNullOrEmpty( name ) && IsQuestVillain( FindSpawnType( name ) ); } );
+
+			if ( removed > 0 && names.TrueForAll( String.IsNullOrEmpty ) )
+			{
+				for ( int i = 0; i < count; i++ )
+					vacancies.Add( location );
+
+				count = 0;
+			}
+
+			return names;
 		}
 
 		internal static bool TryGetTeleportDestination( Item item, out Map map, out Point3D p )

@@ -7,7 +7,7 @@ using Server.Timers;
 
 namespace Server.Engines.Instancing
 {
-	// A STONE HALL BUILT FROM ITEMS ON A BLACK STRETCH OF SERPENT ISLAND, ONE PER PARTY
+	// A STONE HALL BUILT FROM ITEMS ON A BLACK STRETCH OF SERPENT ISLAND, ONE PER RIFT
 	public class DungeonLobbyInstanceType : InstanceType
 	{
 		public static readonly DungeonLobbyInstanceType Instance = new DungeonLobbyInstanceType();
@@ -145,13 +145,18 @@ namespace Server.Engines.Instancing
 			return item is DungeonBossChest || item.Movable;
 		}
 
+		private static Rectangle2D VaultArea
+		{
+			get { return new Rectangle2D( new Point2D( CenterX + TreasureWest + 1, CenterY + TreasureNorth + 1 ), new Point2D( CenterX - HalfSize - 1, CenterY + TreasureSouth + 1 ) ); }
+		}
+
 		private static List<Item> GetVaultLoot( Map map )
 		{
 			List<Item> loot = new List<Item>();
 			if ( map == null )
 				return loot;
 
-			IPooledEnumerable eable = map.GetItemsInBounds( new Rectangle2D( new Point2D( CenterX + TreasureWest + 1, CenterY + TreasureNorth + 1 ), new Point2D( CenterX - HalfSize - 1, CenterY + TreasureSouth + 1 ) ) );
+			IPooledEnumerable eable = map.GetItemsInBounds( VaultArea );
 			foreach ( Item item in eable )
 			{
 				if ( item.Parent == null && IsVaultLoot( item ) )
@@ -164,7 +169,36 @@ namespace Server.Engines.Instancing
 
 		public static bool VaultHasLoot( Map map )
 		{
-			return GetVaultLoot( map ).Count > 0;
+			foreach ( Item item in GetVaultLoot( map ) )
+			{
+				DungeonBossChest chest = item as DungeonBossChest;
+				if ( chest == null || chest.HasTreasure )
+					return true;
+			}
+
+			return false;
+		}
+
+		// THE CHEST AND THE COIN AROUND IT ARE ONLY FOR THOSE WHO WON THEM
+		public override bool CheckAccessibility( Item item, Mobile from )
+		{
+			if ( item.Parent != null || !VaultArea.Contains( item.Location ) || !IsVaultLoot( item ) )
+				return true;
+
+			Instance inst = GetLiveInstance( item.Map );
+			DungeonMaster master = inst != null ? inst.Data as DungeonMaster : null;
+			return master == null || master.MayLoot( from );
+		}
+
+		// WHOEVER A MEMBER BRINGS INTO THEIR PARTY SHARES THE RUN FROM THEN ON
+		public void OnPartyJoined( Mobile leader, Mobile joined )
+		{
+			foreach ( Instance inst in LiveInstances )
+			{
+				DungeonMaster master = inst.Data as DungeonMaster;
+				if ( master != null )
+					master.OnPartyJoined( leader, joined );
+			}
 		}
 
 		// A NEW DUNGEON TAKES THE PLACE OF THE LAST ONE'S SPOILS
@@ -175,15 +209,9 @@ namespace Server.Engines.Instancing
 				loot[i].Delete();
 		}
 
-		public override Serial OwnerKey( Mobile m )
+		public bool HasHall( DemonRiftPortal rift )
 		{
-			return PartyKey( m );
-		}
-
-		public bool IsLive( Serial key )
-		{
-			Instance inst = GetByKey( key );
-			return inst != null && inst.IsLive;
+			return GetByKey( rift.Serial ) != null;
 		}
 
 		// A HALL IS KEPT WHILE THE DUNGEON BEHIND ITS PORTAL RUNS
@@ -194,15 +222,16 @@ namespace Server.Engines.Instancing
 			return HasPlayersInside( inst ) || ( portal != null && !portal.Deleted && DungeonInstanceType.Instance.HasInstance( portal.Serial ) );
 		}
 
-		public bool Enter( Mobile from, Map returnMap, Point3D returnPoint )
+		// THE HALL BELONGS TO THE RIFT, NOT TO WHOEVER ENTERED IT: A CHARACTER REBORN UNDER A NEW SERIAL STILL FINDS THE SAME ONE
+		public bool Enter( Mobile from, DemonRiftPortal rift )
 		{
-			Instance inst = GetByKey( OwnerKey( from ) );
+			Instance inst = GetByKey( rift.Serial );
 			bool created = inst == null;
 
 			if ( created )
 			{
-				inst = GetOrCreate( from );
-				inst.SetReturn( returnMap, returnPoint );
+				inst = GetOrCreateByKey( rift.Serial );
+				inst.SetReturn( rift.Map, rift.Location );
 			}
 
 			if ( !SendToInstance( from, inst ) )

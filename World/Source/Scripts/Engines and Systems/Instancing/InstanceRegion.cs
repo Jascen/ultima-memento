@@ -10,6 +10,26 @@ namespace Server.Engines.Instancing
 		{
 		}
 
+		private bool IsBarred( Item item, Mobile from )
+		{
+			InstanceType type = InstanceManager.Find( Map );
+			return type != null && !type.CheckAccessibility( item, from );
+		}
+
+		public override bool CheckAccessibility( Item item, Mobile from )
+		{
+			return !IsBarred( item, from ) && base.CheckAccessibility( item, from );
+		}
+
+		public override bool SendInaccessibleMessage( Item item, Mobile from )
+		{
+			if ( !IsBarred( item, from ) )
+				return base.SendInaccessibleMessage( item, from );
+
+			from.SendMessage( "That belongs to those who won it." );
+			return true;
+		}
+
 		public override bool AllowHousing( Mobile from, Point3D p )
 		{
 			return false;

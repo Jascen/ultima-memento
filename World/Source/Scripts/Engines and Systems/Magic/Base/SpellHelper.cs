@@ -587,6 +587,14 @@ namespace Server.Spells
 				return false;
 			}
 
+			if( type == TravelCheckType.RecallFrom && InstanceManager.BlocksTravel( map ) )
+			{
+				if( caster != null )
+					caster.SendMessage( "The magic of this place holds you here. You must leave by its own ways out." );
+
+				return false;
+			}
+
 			if( type == TravelCheckType.TeleportTo && InstanceManager.IsInstanceVoid( map, loc ) )
 			{
 				if( caster != null )

@@ -28,7 +28,7 @@ namespace Server.Engines.Instancing
 			EventSink.Login += delegate( LoginEventArgs e ) { QueueFate( e.Mobile ); };
 		}
 
-		// EVERY SPAWN IN A RUN IS ITS DENSITY TIMES ITS OVERWORLD COUNT, EXCEPT THE DUNGEON'S ELITES, WHICH KEEP THEIR OVERWORLD COUNT
+		// EVERY MONSTER SPAWN IN A RUN IS ITS DENSITY TIMES ITS OVERWORLD COUNT, EXCEPT THE DUNGEON'S ELITES, WHICH KEEP THEIR OVERWORLD COUNT
 		public const int MinSpawnDensity = 1;
 		public const int DefaultSpawnDensity = 2;
 		public const int MaxSpawnDensity = 4;
@@ -91,6 +91,14 @@ namespace Server.Engines.Instancing
 			DungeonRun run = GetRun( GetLiveInstance( map ) );
 			difficulty = run != null ? run.Difficulty : Difficulty.Normal;
 			return run != null;
+		}
+
+		// A PET SET LOOSE IN A RUN IS NOT ONE OF ITS MONSTERS, SO IT NEVER TAKES ON THE RUN'S DIFFICULTY
+		public void OnPetReleased( BaseCreature pet )
+		{
+			RuntimeDungeonState state = GetState( pet.Map );
+			if ( state != null )
+				state.ExemptFromDifficulty( pet );
 		}
 
 		// THE DUNGEON MASTER WHOSE PORTAL OPENED THIS RUN, WHILE HIS HALL STANDS
@@ -507,7 +515,7 @@ namespace Server.Engines.Instancing
 
 				foreach ( SpawnEntry entry in region.Spawns )
 				{
-					AddExtras( entry.SpawnedObjects, entry.Max / run.SpawnDensity, extras );
+					AddExtras( entry.SpawnedObjects, SpawnsItems( entry.Definition ) ? entry.Max : entry.Max / run.SpawnDensity, extras );
 
 					foreach ( ISpawnable spawned in entry.SpawnedObjects )
 						spawned.Spawner = null;
@@ -518,11 +526,13 @@ namespace Server.Engines.Instancing
 				region.Spawns = null;
 			}
 
-			CloneWorldContent( map, run.Definition, run.SpawnDensity, extras );
+			List<Point3D> vacancies = new List<Point3D>();
+			CloneWorldContent( map, run.Definition, run.SpawnDensity, extras, vacancies );
 			DungeonSigil.Place( map, run.Definition );
 			EnsureExitAtLanding( map, run.Definition.Landing );
 
 			run.State = new RuntimeDungeonState( run, map );
+			run.State.FillVacancies( vacancies );
 			run.State.ThinElites( extras );
 			run.State.SpreadExtras( extras );
 			run.State.ApplyDifficulty();

@@ -608,6 +608,9 @@ namespace Server.Misc
 
 		public static bool AllowEscape( Mobile m, Map map, Point3D location, int x, int y )
 		{
+			if ( Server.Engines.Instancing.InstanceManager.BlocksTravel( map ) )
+				return false;
+
 			bool canLeave = true;
 			int mX = 0;
 			int mY = 0;

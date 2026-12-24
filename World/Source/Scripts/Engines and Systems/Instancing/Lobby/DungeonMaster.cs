@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Server;
 using Server.Gumps;
 using Server.Items;
@@ -36,6 +37,8 @@ namespace Server.Engines.Instancing
 		private DungeonMasterSigil m_Sigil;
 		private bool m_Spent;
 		private bool m_Opening;
+		private DungeonParty m_Party; // WHO OPENED THE LAST WAY; NULL IF IT WAS OPENED BEFORE THIS WAS KEPT
+		private HashSet<string> m_VaultOwners; // WHO WON WHAT LIES IN THE VAULT; NULL IF IT IS FREE TO ALL
 
 		public Serial HallKey { get; private set; }
 		public Map ReturnMap { get; private set; }
@@ -228,6 +231,40 @@ namespace Server.Engines.Instancing
 			return String.Format( "{0} whispers, \"{1}\"", Name, lines[Utility.Random( lines.Length )] );
 		}
 
+		private bool MayClose( Mobile from )
+		{
+			return from.AccessLevel > AccessLevel.Player || m_Party == null || m_Party.Contains( from );
+		}
+
+		public bool MayLoot( Mobile from )
+		{
+			return from.AccessLevel > AccessLevel.Player || m_VaultOwners == null || DungeonParty.Has( m_VaultOwners, from );
+		}
+
+		// A NEW DUNGEON EMPTIES THE VAULT, SO IT WAITS UNTIL THE WINNERS HAVE TAKEN THEIR SPOILS OR AGREE TO LOSE THEM
+		private bool MayClearVault( Mobile from )
+		{
+			return MayLoot( from ) || m_VaultOwners.Count == 0 || !VaultHasSpoils;
+		}
+
+		public void OnPortalUsed( Mobile from )
+		{
+			if ( m_Party != null )
+				m_Party.Enter( from );
+		}
+
+		public void OnPartyJoined( Mobile leader, Mobile joined )
+		{
+			if ( m_Party != null && ( m_Opening || PortalIsOpen ) && m_Party.Contains( leader ) )
+				m_Party.Join( joined );
+		}
+
+		// THE BOSS HAS FALLEN: ITS TREASURE GOES TO THE PARTY MEMBERS WHO WENT IN, AND NOBODY WHO JOINS LATER
+		public void LockVault()
+		{
+			m_VaultOwners = m_Party != null ? m_Party.GetFinishers() : null;
+		}
+
 		public bool CanOpenFor( Mobile from )
 		{
 			return !Deleted && HasSigil && !m_Opening && !PortalIsOpen && Object.ReferenceEquals( from.Map, Map ) && from.InRange( this, 12 );
@@ -264,9 +301,19 @@ namespace Server.Engines.Instancing
 				return false;
 			}
 
+			if ( !MayClearVault( from ) )
+			{
+				SayTo( from, "Others won the spoils in my vault and have yet to claim them. I will open no new way until they do." );
+				return false;
+			}
+
 			if ( PortalIsOpen )
 			{
-				ConfirmAbort( from, sigil );
+				if ( MayClose( from ) )
+					ConfirmAbort( from, sigil );
+				else
+					SayTo( from, "The way already stands open, and only those who opened it may have me close it." );
+
 				return false;
 			}
 
@@ -280,6 +327,8 @@ namespace Server.Engines.Instancing
 			}
 
 			DungeonLobbyInstanceType.ClearVault( Map );
+			m_VaultOwners = null;
+			m_Party = new DungeonParty( from );
 
 			Difficulty difficulty = sigil.ChosenDifficulty;
 			int density = sigil.ChosenDensity;
@@ -315,20 +364,29 @@ namespace Server.Engines.Instancing
 		{
 			DungeonLobbyPortal portal = m_Portal;
 			DungeonInstanceType.DungeonInstanceDefinition old = DungeonInstanceType.Instance.FindDefinition( portal.DungeonName );
+			bool warned = VaultHasSpoils;
 
 			SayTo( from, "The way already stands open. Shall I close it?" );
 			from.SendGump( new ConfirmationGump( from, "Close the Open Way?",
 				String.Format( "The way to {0} still stands open. Closing it ends that dungeon: anyone still inside is pulled back to this hall, and whatever remains there is lost.{1} Close it and open the way with your new sigil?",
-					old != null ? old.Name : portal.DungeonName, VaultHasSpoils ? VaultWarning : "" ),
+					old != null ? old.Name : portal.DungeonName, warned ? VaultWarning : "" ),
 				delegate
 				{
 					if ( Deleted || sigil.Deleted || !sigil.IsChildOf( from.Backpack ) )
 						return;
 
-					if ( m_Portal == portal )
+					// THE QUESTION MAY BE ANSWERED LONG AFTER IT WAS ASKED
+					if ( !from.Alive || !Object.ReferenceEquals( from.Map, Map ) || !from.InRange( this, 12 ) )
+					{
+						from.SendMessage( "You must stand before the Dungeon Master to have him close the way." );
+						return;
+					}
+
+					// THE BOSS MAY HAVE FALLEN SINCE, LEAVING SPOILS NOBODY WAS WARNED ABOUT
+					if ( m_Portal == portal && PortalIsOpen && MayClose( from ) && MayClearVault( from ) && ( warned || !VaultHasSpoils ) )
 						AbortPortal();
 
-					PlaceSigil( from, sigil, true );
+					PlaceSigil( from, sigil, warned );
 				} ) );
 		}
 
@@ -451,7 +509,15 @@ namespace Server.Engines.Instancing
 		public override void Serialize( GenericWriter writer )
 		{
 			base.Serialize( writer );
-			writer.Write( (int) 2 ); // version
+			writer.Write( (int) 3 ); // version
+
+			writer.Write( (bool) ( m_Party != null ) );
+			if ( m_Party != null )
+				m_Party.Serialize( writer );
+
+			writer.Write( (bool) ( m_VaultOwners != null ) );
+			if ( m_VaultOwners != null )
+				DungeonParty.WritePlayers( writer, m_VaultOwners );
 
 			writer.Write( (Item) m_Sigil );
 
@@ -466,6 +532,15 @@ namespace Server.Engines.Instancing
 		{
 			base.Deserialize( reader );
 			int version = reader.ReadInt();
+
+			if ( version >= 3 )
+			{
+				if ( reader.ReadBool() )
+					m_Party = new DungeonParty( reader );
+
+				if ( reader.ReadBool() )
+					m_VaultOwners = DungeonParty.ReadPlayers( reader );
+			}
 
 			m_Sigil = reader.ReadItem() as DungeonMasterSigil;
 			HallKey = (Serial)reader.ReadInt();
