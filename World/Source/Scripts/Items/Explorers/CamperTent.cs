@@ -67,6 +67,11 @@ namespace Server.Items
 				from.SendMessage( "You must be a novice explorer to use this tent." );
 				return;
 			}
+			else if ( Server.Engines.Instancing.InstanceManager.BlocksTravel( from.Map ) )
+			{
+				from.SendMessage( "The magic of this place will not let you make camp here." );
+				return;
+			}
 			else if ( from.Region.IsPartOf( typeof( PublicRegion ) ) )
 			{
 				from.SendMessage( "This is a really nice camping tent." ); 
