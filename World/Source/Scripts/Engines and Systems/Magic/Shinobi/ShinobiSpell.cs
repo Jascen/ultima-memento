@@ -9,6 +9,7 @@ namespace Server.Spells.Shinobi
 		public abstract int RequiredMana{ get; }
 		public abstract int RequiredTithing{ get; }
 		public override bool ClearHandsOnCast { get { return false; } }
+		public override bool BlockedByAnimalForm { get { return false; } }
 		public override SkillName CastSkill { get { return SkillName.Ninjitsu; } }
 		public override SkillName DamageSkill { get { return SkillName.Ninjitsu; } }
 		public override int CastRecoveryBase { get { return 2; } }

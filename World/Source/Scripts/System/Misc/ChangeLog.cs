@@ -1437,6 +1437,11 @@ namespace Server.Misc
 					builder.Append("        - Mystic (0% -> 20%)<br>");
 					builder.Append("        - Death Knight, Holy Man (0% -> 24%)<br>");
 					builder.Append("        - Bard, Shinobi (0% -> 29%)<br>");
+					builder.Append("- Spell - Animal Form changes<br>");
+					builder.Append("        - New Bear form (82.5 skill): up to +20 STR<br>");
+					builder.Append("        - Mystical Fox: up to +20 INT, lost mount speed + hit point + hit chance bonuses<br>");
+					builder.Append("        - Forest Ostard: up to +20 DEX, lost mount speed<br>");
+					builder.Append("        - Shinobi abilities can now be used in animal form<br>");
 
 					builder.Append("<br>Fixes<br>");
 					builder.Append("- Item - Fix issue locked-down items could be renamed by others<br>");

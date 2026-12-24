@@ -171,6 +171,8 @@ namespace Server.Spells.Ninjitsu
 
 			m.CheckSkill(SkillName.Ninjitsu, 0.0, 37.5);
 
+			RemoveContext(m, true);
+
 			BaseMount.Dismount(m);
 
 			m.BodyMod = entry.BodyMod;
@@ -199,6 +201,10 @@ namespace Server.Spells.Ninjitsu
 			timer.Start();
 
 			AddContext(m, new AnimalFormContext(timer, mod, entry.SpeedBoost, entry.Type, stealingMod));
+
+			if (entry.HasStatBonus)
+				m.AddStatMod(new StatMod(entry.StatBonus, StatModName, GetStatBonus(m), TimeSpan.Zero));
+
 			m.CheckStatTimers();
 
 			FastPlayer.Refresh(m as PlayerMobile);
@@ -206,14 +212,19 @@ namespace Server.Spells.Ninjitsu
 			return MorphResult.Success;
 		}
 
+		private const string StatModName = "[Ninjitsu] Animal Form";
+
+		// Fixed when the form is taken: +20 at 120 Ninjitsu
+		private static int GetStatBonus(Mobile m)
+		{
+			return Math.Min(20, (int)(m.Skills.Ninjitsu.Value / 6));
+		}
+
 		private static Hashtable m_Table = new Hashtable();
 
 		public static void AddContext(Mobile m, AnimalFormContext context)
 		{
 			m_Table[m] = context;
-
-			if (context.Type == typeof(MysticalFox) || context.Type == typeof(GreyWolf))
-				m.CheckStatTimers();
 		}
 
 		public static void RemoveContext(Mobile m, bool resetGraphics)
@@ -227,6 +238,8 @@ namespace Server.Spells.Ninjitsu
 		public static void RemoveContext(Mobile m, AnimalFormContext context, bool resetGraphics)
 		{
 			m_Table.Remove(m);
+
+			m.RemoveStatMod(StatModName);
 
 			if (context.SpeedBoost)
 				FastPlayer.Refresh(m as PlayerMobile, true); // Another speed effect may still be active
@@ -251,6 +264,8 @@ namespace Server.Spells.Ninjitsu
 			m.FixedParticles(0x3728, 10, 13, 2023, EffectLayer.Waist);
 
 			context.Timer.Stop();
+
+			m.CheckStatTimers(); // Maximum hit points may have dropped
 		}
 
 		public static AnimalFormContext GetContext(Mobile m)
@@ -283,6 +298,7 @@ namespace Server.Spells.Ninjitsu
 			private bool m_StealthBonus;
 			private bool m_SpeedBoost;
 			private bool m_StealingBonus;
+			private StatType m_StatBonus;
 
 			public Type Type { get { return m_Type; } }
 			public TextDefinition Name { get { return m_Name; } }
@@ -295,6 +311,14 @@ namespace Server.Spells.Ninjitsu
 			public bool StealthBonus { get { return m_StealthBonus; } }
 			public bool SpeedBoost { get { return m_SpeedBoost; } }
 			public bool StealingBonus { get { return m_StealingBonus; } }
+			public StatType StatBonus { get { return m_StatBonus; } }
+			public bool HasStatBonus { get { return m_StatBonus != 0; } }
+
+			public AnimalFormEntry(Type type, TextDefinition name, int itemID, int hue, int tooltip, double reqSkill, int bodyMod, StatType statBonus)
+				: this(type, name, itemID, hue, tooltip, reqSkill, bodyMod, false, false, false)
+			{
+				m_StatBonus = statBonus;
+			}
 
 			public AnimalFormEntry(Type type, TextDefinition name, int itemID, int hue, int tooltip, double reqSkill, int bodyMod, bool stealthBonus, bool speedBoost, bool stealingBonus)
 				: this(type, name, itemID, hue, tooltip, reqSkill, bodyMod, 0, stealthBonus, speedBoost, stealingBonus)
@@ -321,10 +345,11 @@ namespace Server.Spells.Ninjitsu
 			{
 				new AnimalFormEntry( typeof( Kirin ),        1029632,  9632,    0, 1070811, 100.0, 132, false,  true, false ),
 				new AnimalFormEntry( typeof( Unicorn ),      1018214,  9678,    0, 1070812, 100.0, 122, false,  true, false ),
-				new AnimalFormEntry( typeof( MysticalFox ),  1030083, 10083,    0, 1070810,	 82.5, 246, false,  true, false ),
+				new AnimalFormEntry( typeof( MysticalFox ),  1030083, 10083,    0,       0,	 82.5, 246, StatType.Int ),
 				new AnimalFormEntry( typeof( GreyWolf ),     1028482,  9681, 2305, 1070810,  82.5, 225, false,  true, false ),
+				new AnimalFormEntry( typeof( BrownBear ),    1049575,  8472,    0,       0,  82.5, 211, StatType.Str ),
 				new AnimalFormEntry( typeof( Llama ),        1028438,  8438,    0, 1070809,  70.0, 220, false,  true, false ),
-				new AnimalFormEntry( typeof( ForestOstard ), 1018273,  8503, 0x89f, 1070809,  70.0, 210, false,  true, false ),
+				new AnimalFormEntry( typeof( ForestOstard ), 1018273,  8503, 0x89f,       0,  70.0, 210, StatType.Dex ),
 				new AnimalFormEntry( typeof( BullFrog ),     1028496,  8496, Utility.RandomList( 0x5AC,0x5A3,0x59A,0x591,0x588,0x57F ), 1070807,  50.0, 81, false, false, false ),
 				new AnimalFormEntry( typeof( GiantSerpent ), 1018114,  9663, Utility.RandomSnakeHue(), 1070808,  50.0, 21, false, false, false ),
 				new AnimalFormEntry( typeof( Dog ),          1018280,  8476, Utility.RandomAnimalHue(), 1070806,  40.0, 217, false, false, false ),
@@ -403,6 +428,9 @@ namespace Server.Spells.Ninjitsu
 						AddImageTiledButton(x, y, 0x918, 0x919, i + 1, GumpButtonType.Reply, 0, entry.ItemID, 0x0, 40 - b.Width / 2 - b.X, 30 - b.Height / 2 - b.Y, entry.Tooltip);
 						AddHtmlLocalized(x + 84, y, 250, 20, entry.Name, 0x7FFF, false, false);
                 		TextDefinition.AddHtmlText(this, x + 84, y + 20, 100, 20, string.Format("Req. Skill: {0}", entry.ReqSkill), false, false, HtmlColors.WHITE, HtmlColors.WHITE);
+
+						if (entry.HasStatBonus)
+							TextDefinition.AddHtmlText(this, x + 84, y + 40, 150, 20, string.Format("{0} +{1}", entry.StatBonus, GetStatBonus(caster)), false, false, HtmlColors.WHITE, HtmlColors.WHITE);
 
 						current++;
 					}

@@ -1300,7 +1300,7 @@ namespace Server.Mobiles
 					MyServerSettings.PlayerLevelMod( strBase, this )  + strOffs
 				);
 
-				if ( AnimalForm.UnderTransformation( this, typeof( MysticalFox ) ) || AnimalForm.UnderTransformation( this, typeof( GreyWolf ) ) )
+				if ( AnimalForm.UnderTransformation( this, typeof( GreyWolf ) ) )
 					value += 20;
 
 				return value;

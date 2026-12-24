@@ -219,7 +219,7 @@ namespace Server.Items
 				attackValue += 10;
 			}
 
-			if (AnimalForm.UnderTransformation(attacker, typeof(GreyWolf)) || AnimalForm.UnderTransformation(attacker, typeof(MysticalFox)))
+			if (AnimalForm.UnderTransformation(attacker, typeof(GreyWolf)))
 			{
 				attackValue += 20;
 			}

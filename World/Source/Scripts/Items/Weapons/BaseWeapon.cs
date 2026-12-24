@@ -968,8 +968,8 @@ namespace Server.Items
 				if ( Spells.Chivalry.DivineFurySpell.UnderEffect( attacker ) )
 					bonus += 10; // attacker gets 10% bonus when they're under divine fury
 
-				if ( CheckAnimal( attacker, typeof( GreyWolf ) ) || CheckAnimal( attacker, typeof( MysticalFox ) ) )
-					bonus += 20; // attacker gets 20% bonus when under Wolf or Bake Kitsune form
+				if ( CheckAnimal( attacker, typeof( GreyWolf ) ) )
+					bonus += 20; // attacker gets 20% bonus when under Wolf form
 
 				if ( HitLower.IsUnderAttackEffect( attacker ) )
 					bonus -= 25; // Under Hit Lower Attack effect -> 25% malus
