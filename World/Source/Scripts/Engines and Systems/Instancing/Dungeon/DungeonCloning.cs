@@ -86,12 +86,28 @@ namespace Server.Engines.Instancing
 				while ( SpawnEntry.Table.Contains( m_NextRuntimeSpawnId ) )
 					m_NextRuntimeSpawnId--;
 
-				SpawnEntry entry = new SpawnEntry( m_NextRuntimeSpawnId--, copy, e.HomeLocation, e.HomeRange, e.Direction, e.Definition, e.Max * density, e.MinSpawnTime, e.MaxSpawnTime );
+				SpawnEntry entry = new SpawnEntry( m_NextRuntimeSpawnId--, copy, e.HomeLocation, e.HomeRange, e.Direction, e.Definition, SpawnsItems( e.Definition ) ? e.Max : e.Max * density, e.MinSpawnTime, e.MaxSpawnTime );
 				list.Add( entry );
 				all.Add( entry );
 			}
 
 			return list.ToArray();
+		}
+
+		// DENSITY IS FOR MONSTERS; TRAPS AND ANYTHING ELSE THAT IS NOT ALIVE KEEP THEIR OVERWORLD COUNT
+		private static bool SpawnsItems( SpawnDefinition definition )
+		{
+			SpawnGroup group = definition as SpawnGroup;
+			if ( group == null )
+				return definition is SpawnItem;
+
+			foreach ( SpawnGroupElement element in group.Elements )
+			{
+				if ( SpawnsItems( element.SpawnDefinition ) )
+					return true;
+			}
+
+			return false;
 		}
 
 		// INSTANCES HOLD NO CHESTS, TRAP-DOOR STASHES OR TREASURE HOARDS

@@ -112,6 +112,10 @@ namespace Server.Items
 		{
 			Type t = m.GetType();
 
+			// A DUNGEON'S BOSS IS WEAK TO WHAT SLAYS THE KIND IT WAS MODELLED ON
+			if ( m is DungeonBoss && ((DungeonBoss)m).Kind != null )
+				t = ((DungeonBoss)m).Kind;
+
 			for ( int i = 0; i < m_Types.Length; ++i )
 			{
 				if ( m_Types[i] == t )
