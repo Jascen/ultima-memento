@@ -8,7 +8,7 @@ using Server.Targeting;
 namespace Server.Engines.Instancing
 {
 	// THE CHAMPION SKULL GUMP'S LAYOUT: REWARDS ON TOP, THEN THE SLIDERS THAT IMPROVE THEM
-	public class DemonicSigilGump : Gump
+	public class DemonSigilGump : Gump
 	{
 		private enum Buttons
 		{
@@ -22,27 +22,27 @@ namespace Server.Engines.Instancing
 		private const int SliderLabelWidth = 125;
 		private const int SliderSpacing = 60;
 
-		private readonly DemonicSigil m_Sigil;
+		private readonly DemonSigil m_Sigil;
 		private readonly Difficulty m_Difficulty;
 		private readonly int m_SpawnDensity;
 		private readonly int m_TimeIndex;
 
 		// ALWAYS SHOWS THE PLAYER'S PREFERENCES; MOVING A SLIDER CHANGES THEM
-		public DemonicSigilGump( PlayerMobile from, DemonicSigil sigil ) : base( 50, 50 )
+		public DemonSigilGump( PlayerMobile from, DemonSigil sigil ) : base( 50, 50 )
 		{
 			m_Sigil = sigil;
 			m_Difficulty = from.Preferences.DungeonDifficulty;
 			m_SpawnDensity = from.Preferences.DungeonSpawnDensity;
 			m_TimeIndex = from.Preferences.DungeonTimeIndex;
 
-			from.CloseGump( typeof( DemonicSigilGump ) );
+			from.CloseGump( typeof( DemonSigilGump ) );
 
 			AddImage( 0, 0, 9582, Server.Misc.PlayerSettings.GetGumpHue( from ) );
 
 			int x = 10;
 			int y = 10;
 
-			TextDefinition.AddHtmlText( this, x, y, 540, 40, "Demonic Sigil", HtmlColors.COOL_BLUE );
+			TextDefinition.AddHtmlText( this, x, y, 540, 40, "Demon Sigil", HtmlColors.COOL_BLUE );
 			x += 10;
 			y += 35;
 
@@ -123,7 +123,7 @@ namespace Server.Engines.Instancing
 			}
 		}
 
-		private static string GetDungeonTitle( DemonicSigil sigil )
+		private static string GetDungeonTitle( DemonSigil sigil )
 		{
 			if ( sigil.Definition == null )
 				return "A Lost Dungeon";
@@ -152,7 +152,7 @@ namespace Server.Engines.Instancing
 
 			if ( id == (int)Buttons.Open )
 			{
-				DungeonMaster master = DemonicSigil.FindMaster( from );
+				DungeonMaster master = DemonSigil.FindMaster( from );
 				if ( master == null )
 				{
 					from.SendMessage( 0x22, "The sigil throbs with demonic power. It must be returned through a demonic rift." );
@@ -171,15 +171,15 @@ namespace Server.Engines.Instancing
 			else if ( id >= (int)Buttons.DifficultyBase )
 				from.Preferences.DungeonDifficulty = (Difficulty)( id - (int)Buttons.DifficultyBase );
 
-			from.SendGump( new DemonicSigilGump( from, m_Sigil ) );
+			from.SendGump( new DemonSigilGump( from, m_Sigil ) );
 		}
 	}
 
 	public class PedestalTarget : Target
 	{
-		private readonly DemonicSigil m_Sigil;
+		private readonly DemonSigil m_Sigil;
 
-		public PedestalTarget( DemonicSigil sigil ) : base( 3, false, TargetFlags.None )
+		public PedestalTarget( DemonSigil sigil ) : base( 3, false, TargetFlags.None )
 		{
 			m_Sigil = sigil;
 		}

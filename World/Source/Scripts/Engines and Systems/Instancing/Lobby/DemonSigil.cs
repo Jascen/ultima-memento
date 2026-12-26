@@ -6,7 +6,7 @@ using Server.Utilities;
 namespace Server.Items
 {
 	// AN UNCOMMON DROP BOUND TO ONE DUNGEON; CARRIED THROUGH A DEMONIC RIFT, THE DUNGEON MASTER HURLS IT TO OPEN THE WAY THERE
-	public class DemonicSigil : Item
+	public class DemonSigil : Item
 	{
 		private const int MasterRange = 18;
 		public const int MAX_DAYS_AGE = 7;
@@ -43,26 +43,26 @@ namespace Server.Items
 		public DateTime Created { get { return m_Created; } set { m_Created = value; InvalidateProperties(); } }
 
 		[Constructable]
-		public DemonicSigil( string dungeonName ) : this( DungeonInstanceType.Instance.FindDefinition( dungeonName ) )
+		public DemonSigil( string dungeonName ) : this( DungeonInstanceType.Instance.FindDefinition( dungeonName ) )
 		{
 		}
 
 		[Constructable]
-		public DemonicSigil() : this( DungeonInstanceType.Instance.GetRandomDefinition() )
+		public DemonSigil() : this( DungeonInstanceType.Instance.GetRandomDefinition() )
 		{
 		}
 
-		public DemonicSigil( DungeonInstanceType.DungeonInstanceDefinition def ) : base( DungeonMasterSigil.OrbItemID )
+		public DemonSigil( DungeonInstanceType.DungeonInstanceDefinition def ) : base( DungeonMasterSigil.OrbItemID )
 		{
 			m_Definition = def;
-			Name = "a demonic sigil";
+			Name = "a demon sigil";
 			Hue = 0x21;
 			Light = LightType.Circle150;
 			Weight = 1.0;
 			m_Created = DateTime.UtcNow;
 		}
 
-		public DemonicSigil( Serial serial ) : base( serial )
+		public DemonSigil( Serial serial ) : base( serial )
 		{
 		}
 
@@ -70,9 +70,9 @@ namespace Server.Items
 		{
 			m_CleanupTimer = Timer.DelayCall( TimeSpan.Zero, TimeSpan.FromHours( 1 ), delegate
 			{
-				Console.WriteLine("[Instance System]: Cleaning up expired demonic sigils");
+				Console.WriteLine("[Instance System]: Cleaning up expired demon sigils");
 				DateTime expirationTimestamp = DateTime.UtcNow.AddDays( 0 - MAX_DAYS_AGE );
-				foreach ( DemonicSigil sigil in WorldUtilities.ForEachItem<DemonicSigil>( item => !item.Deleted ) )
+				foreach ( DemonSigil sigil in WorldUtilities.ForEachItem<DemonSigil>( item => !item.Deleted ) )
 				{
 					if ( sigil.m_Created < expirationTimestamp )
 						sigil.Delete();
@@ -156,7 +156,7 @@ namespace Server.Items
 
 			PlayerMobile player = from as PlayerMobile;
 			if ( player != null )
-				player.SendGump( new DemonicSigilGump( player, this ) );
+				player.SendGump( new DemonSigilGump( player, this ) );
 		}
 
 		public override void Serialize( GenericWriter writer )

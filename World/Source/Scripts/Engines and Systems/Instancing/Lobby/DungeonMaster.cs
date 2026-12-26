@@ -146,7 +146,7 @@ namespace Server.Engines.Instancing
 
 		private bool PortalIsOpen { get { return m_Portal != null && !m_Portal.Deleted; } }
 
-		// THE PEDESTAL BESIDE HIM WAITS EMPTY FOR A DEMONIC SIGIL
+		// THE PEDESTAL BESIDE HIM WAITS EMPTY FOR A DEMON SIGIL
 		public void UseSigil( Mobile from )
 		{
 			Interact( from, true );
@@ -172,7 +172,7 @@ namespace Server.Engines.Instancing
 			}
 			else if ( atSigil )
 			{
-				from.SendMessage( "The pedestal is empty. A demonic sigil belongs here." );
+				from.SendMessage( "The pedestal is empty. A demon sigil belongs here." );
 			}
 			else
 			{
@@ -292,13 +292,13 @@ namespace Server.Engines.Instancing
 		}
 
 		// A SIGIL LAID ON THE PEDESTAL: HE TAKES IT UP A MOMENT LATER AND HURLS IT AT THE DAIS. FALSE LEAVES THE SIGIL WITH ITS BEARER
-		public bool PlaceSigil( Mobile from, DemonicSigil sigil )
+		public bool PlaceSigil( Mobile from, DemonSigil sigil )
 		{
 			return PlaceSigil( from, sigil, false );
 		}
 
 		// VAULTCONFIRMED: THE BEARER HAS ALREADY AGREED TO LOSE WHATEVER IS LEFT IN THE VAULT
-		private bool PlaceSigil( Mobile from, DemonicSigil sigil, bool vaultConfirmed )
+		private bool PlaceSigil( Mobile from, DemonSigil sigil, bool vaultConfirmed )
 		{
 			Direction = GetDirectionTo( from );
 
@@ -378,7 +378,7 @@ namespace Server.Engines.Instancing
 		}
 
 		// ONLY ONE WAY STANDS OPEN AT A TIME; A NEW SIGIL CLOSES THE OLD ONE, FINISHED OR NOT, ONCE ITS BEARER AGREES
-		private void ConfirmAbort( Mobile from, DemonicSigil sigil )
+		private void ConfirmAbort( Mobile from, DemonSigil sigil )
 		{
 			DungeonLobbyPortal portal = m_Portal;
 			DungeonInstanceType.DungeonInstanceDefinition old = DungeonInstanceType.Instance.FindDefinition( portal.DungeonName );
@@ -411,7 +411,7 @@ namespace Server.Engines.Instancing
 		private const string VaultWarning = "<br><br>A new dungeon also empties my vault: the spoils of your last one, and anything else left in it, will be lost.";
 
 		// THE LAST RUN'S SPOILS STILL LIE IN THE VAULT, AND A NEW DUNGEON CLEARS THEM
-		private void ConfirmClearVault( Mobile from, DemonicSigil sigil )
+		private void ConfirmClearVault( Mobile from, DemonSigil sigil )
 		{
 			SayTo( from, "Your spoils still lie in my vault. Shall I clear it for the new trial?" );
 			from.SendGump( new ConfirmationGump( from, "Empty the Vault?",

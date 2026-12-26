@@ -32,7 +32,7 @@ namespace Server.Misc
 
 				// DEMONS MAY LEAVE A SIGIL, 1% PER 2000 FAME
 				if ( MySettings.S_Scary && Utility.Random( 100 ) < from.Fame / 2000 && SlayerGroup.Slays( SlayerName.Exorcism, from ) )
-					c.DropItem( new DemonicSigil() );
+					c.DropItem( new DemonSigil() );
 			}
 
 			if ( Server.Misc.Worlds.IsOnSpaceship( from.Location, from.Map ) )

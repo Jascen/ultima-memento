@@ -4,7 +4,7 @@ using Server.Items;
 
 namespace Server.Engines.Instancing
 {
-	// THE PEDESTAL BESIDE THE DUNGEON MASTER; A DEMONIC SIGIL LAID ON IT SHOWS AS THE ORB UNTIL HE HURLS IT AT THE DAIS TO OPEN THE WAY
+	// THE PEDESTAL BESIDE THE DUNGEON MASTER; A DEMON SIGIL LAID ON IT SHOWS AS THE ORB UNTIL HE HURLS IT AT THE DAIS TO OPEN THE WAY
 	public class DungeonMasterSigil : BaseAddon
 	{
 		private const int PedestalHeight = 9;
@@ -39,7 +39,7 @@ namespace Server.Engines.Instancing
 				return;
 
 			m_Orb = new Item( OrbItemID );
-			m_Orb.Name = "a demonic sigil";
+			m_Orb.Name = "a demon sigil";
 			m_Orb.Hue = 0x21;
 			m_Orb.Light = LightType.Circle225;
 			m_Orb.Movable = false;
@@ -66,10 +66,10 @@ namespace Server.Engines.Instancing
 
 		public bool OnSigilDropped( AddonComponent c, Mobile from, Item dropped )
 		{
-			DemonicSigil sigil = dropped as DemonicSigil;
+			DemonSigil sigil = dropped as DemonSigil;
 
 			if ( sigil == null )
-				from.SendMessage( "Only a demonic sigil belongs on the pedestal." );
+				from.SendMessage( "Only a demon sigil belongs on the pedestal." );
 			else if ( !from.InRange( c.GetWorldLocation(), 3 ) )
 				from.SendLocalizedMessage( 500446 ); // That is too far away.
 			else if ( m_Master == null || m_Master.Deleted )
@@ -117,7 +117,7 @@ namespace Server.Engines.Instancing
 		public override void AddNameProperties( ObjectPropertyList list )
 		{
 			base.AddNameProperties( list );
-			list.Add( 1070722, "Target with a demonic sigil" );
+			list.Add( 1070722, "Target with a demon sigil" );
 		}
 
 		public override void Serialize( GenericWriter writer )
