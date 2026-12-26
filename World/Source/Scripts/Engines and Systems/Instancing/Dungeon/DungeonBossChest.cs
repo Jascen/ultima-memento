@@ -1,5 +1,6 @@
 using System;
 using Server.Items;
+using Server.Misc;
 using Server.Mobiles;
 
 namespace Server.Engines.Instancing
@@ -71,13 +72,29 @@ namespace Server.Engines.Instancing
 
 			if ( !m_Opened )
 			{
-				m_Opened = true;
-				DungeonRewards.AddMagicItems( this, (PlayerMobile)from, TimeLimit, DungeonDifficulty, SpawnDensity, Complexity );
-				InvalidateProperties();
+				Fill( (PlayerMobile)from );
 			}
 
 			from.SendSound( 0x48, GetWorldLocation() );
 			base.Open( from );
+		}
+
+		private void Fill( PlayerMobile from )
+		{
+			m_Opened = true;
+
+			int fillCount = DungeonDifficulty < Difficulty.Epic ? 1 : 2;
+			for ( int i = 0; i < fillCount; i++ )
+				ContainerFunctions.FillTheContainer( (int)DungeonDifficulty, this, from );
+
+			int goldPiles = DungeonRewards.GetGoldPiles( DungeonDifficulty );
+			int itemCount = DungeonRewards.GetMagicItemCount( TimeLimit, DungeonDifficulty, SpawnDensity, Complexity );
+			int itemPower = DungeonRewards.GetMagicItemEnchantPower( TimeLimit, DungeonDifficulty, SpawnDensity, Complexity );
+			DungeonRewards.AddMagicItems( this, from, itemCount, itemPower );
+
+			Nullify();
+			DungeonLobbyInstanceType.ShowerCoin( this, goldPiles );
+			InvalidateProperties();
 		}
 
 		public override bool DisplaysContent { get { return m_Opened; } }

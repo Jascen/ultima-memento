@@ -110,13 +110,16 @@ namespace Server.Engines.Instancing
 			return FLAT_BONUS + complexityBonus + difficultyBonus + densityBonus;
 		}
 
-		public static void AddMagicItems( BaseContainer container, PlayerMobile player, TimeSpan timeLimit, Difficulty difficulty, int density, Complexity complexity )
+		public static int GetGoldPiles( Difficulty difficulty )
 		{
-			var itemCount = GetMagicItemCount( timeLimit, difficulty, density, complexity );
-			var itemPower = GetMagicItemEnchantPower( timeLimit, difficulty, density, complexity );
+			// 10 per Difficulty -- up to 60
+			return 10 * (int)difficulty;
+		}
 
+		public static void AddMagicItems( BaseContainer container, PlayerMobile player, int itemCount, int itemPower )
+		{
 			// Diagnostic details
-			// container.Name = string.Format("{0} - D: {1} / C: {2} / T: {3}", itemPower, difficulty, complexity, timeLimit.TotalMinutes.ToString("n0"));
+			// container.Name = string.Format("{0} items at {1} power", itemCount, itemPower);
 			// var hue = itemPower / 5;
 			// if ( container.Hue != hue ) container.Hue = hue;
 
