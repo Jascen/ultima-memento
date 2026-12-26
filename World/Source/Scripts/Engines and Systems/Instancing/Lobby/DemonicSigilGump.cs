@@ -18,8 +18,8 @@ namespace Server.Engines.Instancing
 			DensityBase = 300
 		}
 
-		private const int SliderWidth = 355;
-		private const int SliderLabelWidth = 195;
+		private const int SliderWidth = 425;
+		private const int SliderLabelWidth = 125;
 		private const int SliderSpacing = 60;
 
 		private readonly DemonicSigil m_Sigil;
@@ -41,25 +41,28 @@ namespace Server.Engines.Instancing
 
 			int x = 10;
 			int y = 10;
-			TextDefinition.AddHtmlText( this, x, y, 380, 20, String.Format( "Demonic Sigil: {0}", GetDungeonTitle( sigil ) ), HtmlColors.COOL_BLUE );
 
-			DungeonComplexity complexity = DungeonComplexity.Find( sigil.Definition );
-			if ( complexity != null )
-				TextDefinition.AddHtmlText( this, x + 390, y, 160, 20, String.Format( "<RIGHT>Complexity: {0}</RIGHT>", complexity.Complexity ), HtmlColors.COOL_BLUE );
+			TextDefinition.AddHtmlText( this, x, y, 540, 40, "Demonic Sigil", HtmlColors.COOL_BLUE );
 			x += 10;
 			y += 35;
 
+			DungeonComplexity dungeonComplexity = DungeonComplexity.Find( sigil.Definition );
+			TextDefinition.AddHtmlText( this, x, y, 540, 40, string.Format( "I will open the way to {0}. Defeat its master before your time runs out.",
+				string.Format( "{0} ({1})", GetDungeonTitle( sigil ), dungeonComplexity != null ? dungeonComplexity.Complexity.ToString() : "unknown") ), HtmlColors.COOL_BLUE );
+			y += 50;
+			
 			AddRewards( x, y, DungeonMaster.TimeLimits[m_TimeIndex] );
-			y += 115;
+			y += 105;
+
+			AddSlider( x, y, "Difficulty", "Increase the health and damage of every creature", Buttons.DifficultyBase, (int)Difficulty.Epic + 1, (int)m_Difficulty );
+			y += SliderSpacing;
+
+			AddSlider( x, y, "Density", "Increase how many creatures dwell in the dungeon, and how many must fall to wake its master", Buttons.DensityBase,
+				DungeonInstanceType.MaxSpawnDensity - DungeonInstanceType.MinSpawnDensity + 1, m_SpawnDensity - DungeonInstanceType.MinSpawnDensity );
+			y += SliderSpacing;
 
 			AddSlider( x, y, "Time Limit", "How long you have to defeat its master before the dungeon crumbles", Buttons.TimeLimitBase, DungeonMaster.TimeLimits.Length, m_TimeIndex );
 			y += SliderSpacing;
-
-			AddSlider( x, y, "Monster Difficulty", "Increase the health and damage of every creature", Buttons.DifficultyBase, (int)Difficulty.Epic + 1, (int)m_Difficulty );
-			y += SliderSpacing;
-
-			AddSlider( x, y, "Monster Density", "Increase how many creatures dwell in the dungeon, and how many must fall to wake its master", Buttons.DensityBase,
-				DungeonInstanceType.MaxSpawnDensity - DungeonInstanceType.MinSpawnDensity + 1, m_SpawnDensity - DungeonInstanceType.MinSpawnDensity );
 
 			x = 471;
 			y = 360;
@@ -93,7 +96,8 @@ namespace Server.Engines.Instancing
 
 		private void AddSlider( int x, int y, string label, string tooltip, Buttons baseValue, int ticks, int selected )
 		{
-			TextDefinition.AddHtmlText( this, x, y + 10, SliderLabelWidth, 20, String.Format( "{0}: {1}", label, GetTickLabel( baseValue, selected ) ), HtmlColors.COOL_BLUE );
+			TextDefinition.AddHtmlText( this, x, y, SliderLabelWidth, 20, label, HtmlColors.COOL_BLUE );
+			TextDefinition.AddHtmlText( this, x + 10, y + 20, SliderLabelWidth, 20, GetTickLabel( baseValue, selected ), HtmlColors.COOL_BLUE );
 			AddTooltip( tooltip );
 			x += SliderLabelWidth;
 
