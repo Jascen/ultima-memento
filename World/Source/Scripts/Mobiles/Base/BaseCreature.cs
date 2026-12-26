@@ -8834,11 +8834,13 @@ namespace Server.Mobiles
 
 					Func<Mobile, bool> isInRange = m => m.InRange( c, 20 );
 					var splitCoins = 1 < titles.Count( m => isInRange( m ) );
+					var awardFame = !Server.Engines.Instancing.DungeonInstanceType.Instance.IsPoolMap( Map ); // NO FAME OR KARMA IN INSTANCED DUNGEONS
 					for ( int i = 0; i < titles.Count; ++i )
 					{
 						var mobile = titles[ i ];
-						Titles.AwardFame( mobile, fame[ i ], true );
 						Titles.AwardKarma( mobile, karma[ i ], true );
+						if ( awardFame )
+							Titles.AwardFame( mobile, fame[ i ], true );
 
 						if ( isInRange( mobile ) )
 						{
