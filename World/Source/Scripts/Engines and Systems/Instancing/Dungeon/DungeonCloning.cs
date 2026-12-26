@@ -226,6 +226,10 @@ namespace Server.Engines.Instancing
 			if ( IsTreasureType( item.GetType() ) )
 				return false;
 
+			// THE COPIED SPAWNER MAKES ITS OWN POOL, AND A PREMIUM SPAWNER NEVER MARKS WHAT IT SPAWNED
+			if ( item is MagicPool )
+				return false;
+
 			if ( item is Spawner || item is PremiumSpawner )
 				return definition.Contains( item.Location );
 
