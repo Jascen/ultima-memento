@@ -11,14 +11,16 @@ namespace Scripts.Mythik.Systems.Achievements.Gumps
     class AchievementGump : Gump
     {
         public const int COLOR_HTML = 0xf7fbde; // RGB888
-        public const int COLOR_LABEL = 1918; // Hue from files
         public const int COLOR_LOCALIZED = 0xf7db; // RGB565
 
-        private const int PAGE_BUTTON_OFFSET = 1000;
+        private const int BUTTON_PREV_PAGE = 2;
+        private const int BUTTON_NEXT_PAGE = 3;
         private const int CATEGORY_BUTTON_OFFSET = 5000;
 
         private readonly int m_curTotal;
         private int m_Category;
+        private readonly int m_pageNumber; // 1-based
+        private readonly int m_maxPages;
         private readonly Dictionary<int, AchieveData> m_curAchieves;
         private readonly Dictionary<int, AchieveData> m_viewerAchieves;
         private readonly string m_targetName;
@@ -35,6 +37,7 @@ namespace Scripts.Mythik.Systems.Achievements.Gumps
             m_curAchieves = achieves;
             m_curTotal = total;
             m_Category = selectedCategoryId;
+            m_pageNumber = pageNumber;
             m_viewerAchieves = viewerAchieves;
             m_targetName = targetName;
             m_isOtherView = viewerAchieves != null;
@@ -110,7 +113,7 @@ namespace Scripts.Mythik.Systems.Achievements.Gumps
             if (m_isOtherView)
                 achievements = achievements.Where(ac => achieves.ContainsKey(ac.ID) && achieves[ac.ID].IsComplete);
 
-            var maxPages = (int)Math.Ceiling((double)achievements.Count() / ITEMS_PER_PAGE);
+            m_maxPages = (int)Math.Ceiling((double)achievements.Count() / ITEMS_PER_PAGE);
             int itemIndex = 0;
             foreach (var achievement in achievements.Skip((pageNumber - 1) * ITEMS_PER_PAGE).Take(ITEMS_PER_PAGE))
             {
@@ -119,13 +122,7 @@ namespace Scripts.Mythik.Systems.Achievements.Gumps
                 AddAchieve(achievement, itemIndex++, ITEMS_PER_PAGE, data);
             }
 
-            // Add page buttons
-            if (maxPages != 1)
-            {
-                AddButton(282, 549, 4014, 4015, PAGE_BUTTON_OFFSET + (pageNumber == 1 ? maxPages : pageNumber - 1), GumpButtonType.Reply, 0); // Previous
-                AddLabel(615, 551, COLOR_LABEL, "Page " + pageNumber);
-                AddButton(974, 549, 4005, 4006, PAGE_BUTTON_OFFSET + (pageNumber == maxPages ? 1 : pageNumber + 1), GumpButtonType.Reply, 0); // Next
-            }
+            GumpUtilities.AddPager(this, pageNumber - 1, m_maxPages, 282, 974, 549, BUTTON_PREV_PAGE, BUTTON_NEXT_PAGE, COLOR_HTML);
         }
 
         private void AddAchieve(BaseAchievement ac, int i, int itemsPerPage, AchieveData acheiveData)
@@ -221,16 +218,17 @@ namespace Scripts.Mythik.Systems.Achievements.Gumps
                     sender.Mobile.SendGump(new AchievementGump(m_showBackgroundImage, m_curAchieves, m_curTotal, 1, -1, m_viewerAchieves, m_targetName));
                     break;
 
+                case BUTTON_PREV_PAGE:
+                case BUTTON_NEXT_PAGE:
+                    var pageNumber = GumpUtilities.TurnPage(m_pageNumber - 1, m_maxPages, info.ButtonID == BUTTON_NEXT_PAGE) + 1;
+                    sender.Mobile.SendGump(new AchievementGump(m_showBackgroundImage, m_curAchieves, m_curTotal, pageNumber, m_Category, m_viewerAchieves, m_targetName));
+                    break;
+
                 default:
                     if (CATEGORY_BUTTON_OFFSET <= info.ButtonID)
                     {
                         var category = info.ButtonID - CATEGORY_BUTTON_OFFSET;
                         sender.Mobile.SendGump(new AchievementGump(m_showBackgroundImage, m_curAchieves, m_curTotal, 1, category, m_viewerAchieves, m_targetName));
-                    }
-                    else if (PAGE_BUTTON_OFFSET <= info.ButtonID)
-                    {
-                        var pageNumber = info.ButtonID - PAGE_BUTTON_OFFSET;
-                        sender.Mobile.SendGump(new AchievementGump(m_showBackgroundImage, m_curAchieves, m_curTotal, pageNumber, m_Category, m_viewerAchieves, m_targetName));
                     }
 
                     break;
