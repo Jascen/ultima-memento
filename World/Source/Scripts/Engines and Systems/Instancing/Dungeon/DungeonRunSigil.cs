@@ -10,7 +10,7 @@ namespace Server.Engines.Instancing
 
 		public Serial Run { get { return m_Run; } }
 
-		public DungeonRunSigil( Serial run, string dungeon ) : base( 0xE2D )
+		public DungeonRunSigil( Serial run, string dungeon ) : base( DungeonMasterSigil.OrbItemID )
 		{
 			m_Run = run;
 			Name = String.Format( "a sigil of {0}", dungeon );

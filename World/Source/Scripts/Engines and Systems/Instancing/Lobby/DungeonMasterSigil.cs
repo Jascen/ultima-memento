@@ -8,7 +8,7 @@ namespace Server.Engines.Instancing
 	public class DungeonMasterSigil : BaseAddon
 	{
 		private const int PedestalHeight = 9;
-		public const int OrbItemID = 0x1869;
+		public const int OrbItemID = 0x32CF;
 
 		private DungeonMaster m_Master;
 		private Item m_Orb;

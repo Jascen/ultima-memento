@@ -101,7 +101,7 @@ namespace Server.Engines.Instancing
 		public DungeonSigil()
 		{
 			AddComponent( new DungeonSigilPart( 0x1223, "a sigil pedestal" ), 0, 0, 0 );
-			AddComponent( new DungeonSigilPart( 0x1869, "a sigil stone" ), 0, 0, PedestalHeight );
+			AddComponent( new DungeonSigilPart( DungeonMasterSigil.OrbItemID, "a sigil stone" ), 0, 0, PedestalHeight );
 
 			AddonComponent glow = new AddonComponent( 0x1647 );
 			glow.Light = LightType.Circle225;
