@@ -60,8 +60,8 @@ namespace Server.Engines.Instancing
 
 		public static int GetRareItemDropChance( TimeSpan timeLimit, Difficulty difficulty, int density, Complexity complexity )
 		{
-			// 1% per Difficulty -- up to 6%
-			return (int)difficulty;
+			// 1% per Difficulty (up to 5%) OR 10% for Epic
+			return difficulty < Difficulty.Epic ? (int)difficulty : 10;
 		}
 
 		public static void AddRareItem( Container container, int chance )
