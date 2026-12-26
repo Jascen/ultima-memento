@@ -51,8 +51,6 @@ namespace Server.Engines.CannedEvil
 		// A HOARD MINION ALWAYS, AND BY CHANCE A TREASURE CHEST, A POWERFUL ITEM AND AN ARTIFACT
 		public static void AddBossRewards(Container c, BaseCreature boss, int treasureChestChance, int bossItemChance, int artifactChance)
 		{
-			c.DropItem(new HoardMinionFamiliarItem());
-
 			if (treasureChestChance > 0 && Utility.RandomDouble() < treasureChestChance / 100.0)
 			{
 				LootChest chest = new LootChest(10);

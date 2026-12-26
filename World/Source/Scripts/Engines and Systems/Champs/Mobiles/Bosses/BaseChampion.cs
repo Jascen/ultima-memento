@@ -219,7 +219,10 @@ namespace Server.Mobiles
 		public override void OnDeath(Container c)
 		{
 			if (!NoKillAwards)
+			{
+				c.DropItem(new HoardMinionFamiliarItem());
 				Server.Engines.CannedEvil.ChampionRewards.AddBossRewards(c, this, TreasureChestRewardChance, BossItemRewardChance, ArtifactRewardChance);
+			}
 
 			base.OnDeath(c);
 		}

@@ -130,13 +130,23 @@ namespace Server.Engines.Instancing
 
 		public static Point3D DaisTop { get { return new Point3D( CenterX, CenterY + DaisOffsetY, FloorZ + DaisHeight ); } }
 
-		// A FALLEN BOSS'S CHEST AND ITS SHOWER OF COIN LAND IN THE TREASURE ROOM, THE HALL'S VAULT
-		public static void StockVault( Map map, Item chest, int piles )
+		// A FALLEN BOSS'S CHEST LANDS IN THE TREASURE ROOM, THE HALL'S VAULT
+		public static void PlaceVaultChest( Map map, Item chest )
 		{
 			chest.MoveToWorld( new Point3D( CenterX + VaultChestX, CenterY + VaultChestY, VaultFloor.Height + 5 ), map );
+		}
 
-			for ( int i = 0; i < piles; i++ )
-				new GoodiesTimer( map, CenterX + VaultFloor.X + Utility.Random( VaultFloor.Width ), CenterY + VaultFloor.Y + Utility.Random( VaultFloor.Height ) ).Start();
+		// THE CHEST'S COIN SPIRALS OVER THE VAULT'S OPEN FLOOR, OR AROUND A CHEST OPENED ANYWHERE ELSE, BEFORE FLYING INTO IT
+		public static void ShowerCoin( BaseContainer chest, int piles )
+		{
+			if ( piles <= 0 )
+				return;
+
+			Rectangle2D area = VaultArea.Contains( chest.Location )
+				? new Rectangle2D( CenterX + VaultFloor.X, CenterY + VaultFloor.Y, VaultFloor.Width, VaultFloor.Height )
+				: new Rectangle2D( chest.X - 2, chest.Y - 2, 5, 5 );
+
+			new SpiralGoodiesTimer( chest, area, piles ).Start();
 		}
 
 		// THE CHEST AND ANYTHING LEFT LYING LOOSE; THE ROOM'S OWN FIXTURES STAY

@@ -35,23 +35,24 @@ namespace Server.Timers
 			}
 		}
 
-		protected override void OnTick()
+		public static bool TryGetDropLocation(Map map, int x, int y, out Point3D location)
 		{
-			int z = m_Map.GetAverageZ(m_X, m_Y);
-			bool canFit = m_Map.CanFit(m_X, m_Y, z, 6, false, false);
+			int z = map.GetAverageZ(x, y);
+			bool canFit = map.CanFit(x, y, z, 6, false, false);
 			for (int i = -3; !canFit && i <= 3; ++i)
 			{
-				canFit = m_Map.CanFit(m_X, m_Y, z + i, 6, false, false);
+				canFit = map.CanFit(x, y, z + i, 6, false, false);
 
 				if (canFit)
 					z += i;
 			}
 
-			if (!canFit)
-				return;
+			location = new Point3D(x, y, z);
+			return canFit;
+		}
 
-			Item g = new Gold(100, 200); g.Delete();
-
+		public static Item CreateGoodie()
+		{
 			int r1 = (int)(Utility.RandomMinMax(80, 160) * (MyServerSettings.GetGoldCutRate() * .01));
 			int r2 = (int)(Utility.RandomMinMax(200, 400) * (MyServerSettings.GetGoldCutRate() * .01));
 			int r3 = (int)(Utility.RandomMinMax(400, 800) * (MyServerSettings.GetGoldCutRate() * .01));
@@ -60,30 +61,39 @@ namespace Server.Timers
 
 			switch (Utility.Random(21))
 			{
-				case 0: g = new Crystals(r1); break;
-				case 1: g = new DDGemstones(r2); break;
-				case 2: g = new DDJewels(r2); break;
-				case 3: g = new DDGoldNuggets(r3); break;
-				case 4: g = new Gold(r3); break;
-				case 5: g = new Gold(r3); break;
-				case 6: g = new Gold(r3); break;
-				case 7: g = new DDSilver(r4); break;
-				case 8: g = new DDSilver(r4); break;
-				case 9: g = new DDSilver(r4); break;
-				case 10: g = new DDSilver(r4); break;
-				case 11: g = new DDSilver(r4); break;
-				case 12: g = new DDSilver(r4); break;
-				case 13: g = new DDCopper(r5); break;
-				case 14: g = new DDCopper(r5); break;
-				case 15: g = new DDCopper(r5); break;
-				case 16: g = new DDCopper(r5); break;
-				case 17: g = new DDCopper(r5); break;
-				case 18: g = new DDCopper(r5); break;
-				case 19: g = new DDCopper(r5); break;
-				case 20: g = new DDCopper(r5); break;
+				case 0: return new Crystals(r1);
+				case 1: return new DDGemstones(r2);
+				case 2: return new DDJewels(r2);
+				case 3: return new DDGoldNuggets(r3);
+				case 4:
+				case 5:
+				case 6: return new Gold(r3);
+				case 7:
+				case 8:
+				case 9:
+				case 10:
+				case 11:
+				case 12: return new DDSilver(r4);
+				case 13:
+				case 14:
+				case 15:
+				case 16:
+				case 17:
+				case 18:
+				case 19:
+				case 20:
+				default: return new DDCopper(r5);
 			}
+		}
 
-			g.MoveToWorld(new Point3D(m_X, m_Y, z), m_Map);
+		protected override void OnTick()
+		{
+			Point3D location;
+			if (!TryGetDropLocation(m_Map, m_X, m_Y, out location))
+				return;
+
+			Item g = CreateGoodie();
+			g.MoveToWorld(location, m_Map);
 
 			if (0.5 >= Utility.RandomDouble())
 			{

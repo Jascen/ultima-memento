@@ -828,19 +828,6 @@ namespace Server.Engines.Instancing
 				ChampionRewards.AddBossRewards( chest, boss, 0,
 					DungeonRewards.GetBossItemDropChance( limit, difficulty, density, complexity ), DungeonRewards.GetArtifactDropChance( limit, difficulty, density, complexity ) );
 				DungeonRewards.AddRareItem( chest, DungeonRewards.GetRareItemDropChance( limit, difficulty, density, complexity ) );
-				// THE QUEST VILLAIN'S SHOWER OF COINS AND GEMS, KEPT INSIDE THE DUNGEON AND THINNED BY THE GOLD PERCENT
-				List<Point3D> piles = new List<Point3D>();
-				int goldPercent = DungeonRewards.GetGoldPercent( limit, difficulty, density, complexity );
-				int radius = 7 + Level;
-				for ( int x = -radius; x <= radius; x++ )
-				{
-					for ( int y = -radius; y <= radius; y++ )
-					{
-						Point3D p = new Point3D( boss.X + x, boss.Y + y, boss.Z );
-						if ( x * x + y * y <= radius * radius && m_Run.Definition.Contains( p ) && Utility.Random( 100 ) < goldPercent )
-							piles.Add( p );
-					}
-				}
 
 				Effects.SendLocationParticles( EffectItem.Create( boss.Location, m_Map, EffectItem.DefaultDuration ), 0x376A, 9, 32, 5008 );
 				Effects.PlaySound( boss.Location, m_Map, 0x1F7 );
@@ -852,15 +839,13 @@ namespace Server.Engines.Instancing
 				if ( master != null )
 				{
 					master.LockVault();
-					DungeonLobbyInstanceType.StockVault( master.Map, chest, piles.Count );
+					DungeonLobbyInstanceType.PlaceVaultChest( master.Map, chest );
 					spoils = "Its treasure awaits you in the Dungeon Master's vault.";
 				}
 				else
 				{
 					chest.MoveToWorld( boss.Location, m_Map );
-					for ( int i = 0; i < piles.Count; i++ )
-						new GoodiesTimer( m_Map, piles[i].X, piles[i].Y ).Start();
-
+					ShowerCoin( boss.Location, DungeonRewards.GetGoldPercent( limit, difficulty, density, complexity ) );
 					spoils = "Its treasure is yours.";
 				}
 
@@ -887,6 +872,21 @@ namespace Server.Engines.Instancing
 						PlayersEntered = master.EnteredCount,
 						AnyDeaths = m_AnyDeaths
 					} );
+				}
+			}
+
+			// THE QUEST VILLAIN'S SHOWER OF COINS AND GEMS, KEPT INSIDE THE DUNGEON AND THINNED BY THE GOLD PERCENT
+			private void ShowerCoin( Point3D center, int goldPercent )
+			{
+				int radius = 7 + Level;
+				for ( int x = -radius; x <= radius; x++ )
+				{
+					for ( int y = -radius; y <= radius; y++ )
+					{
+						Point3D p = new Point3D( center.X + x, center.Y + y, center.Z );
+						if ( x * x + y * y <= radius * radius && m_Run.Definition.Contains( p ) && Utility.Random( 100 ) < goldPercent )
+							new GoodiesTimer( m_Map, p.X, p.Y ).Start();
+					}
 				}
 			}
 
