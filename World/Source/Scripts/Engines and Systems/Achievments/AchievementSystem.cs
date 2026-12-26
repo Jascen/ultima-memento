@@ -381,6 +381,8 @@ namespace Scripts.Mythik.Systems.Achievements
 			Categories.Add(new AchievementCategory(4000, 0, "Character Development"));
 			#endregion Character Development - 4000 to 4999
 
+			AddDungeonRuns();
+
 			#region Feats of Strength - 5000 to 5999
 			const int DEMON_SKULL = 0x2251;
 			const int FROG = 0x2C9B;
@@ -390,13 +392,32 @@ namespace Scripts.Mythik.Systems.Achievements
 			AddExplicit(ExplicitAchievementType.ExoticTaste, 5003, 5000, FROG, "Taste of the Wild", "Wtf? No, you can't eat that!", 5);
 			#endregion Feats of Strength - 5000 to 5999
 
-			AddDungeonRuns();
+			RemoveEmptyCategories();
 
 			CommandSystem.Register("feats", AccessLevel.Player, new CommandEventHandler(OpenGumpCommand));
 			CommandSystem.Register("achievement", AccessLevel.Player, new CommandEventHandler(OpenGumpCommand));
 			CommandSystem.Register("achievements", AccessLevel.Player, new CommandEventHandler(OpenGumpCommand));
 			EventSink.WorldSave += EventSink_WorldSave;
 			LoadData();
+		}
+
+		// A category is kept if it, or any category beneath it, has an achievement
+		private static void RemoveEmptyCategories()
+		{
+			var usedIds = new HashSet<int>();
+			foreach (var achievement in Achievements)
+			{
+				var categoryId = achievement.CategoryID;
+				while (usedIds.Add(categoryId))
+				{
+					var category = Categories.Find(c => c.ID == categoryId);
+					if (category == null) break;
+
+					categoryId = category.Parent;
+				}
+			}
+
+			Categories.RemoveAll(category => !usedIds.Contains(category.ID));
 		}
 
 		#region Dungeon Runs - 6000 to 6999
@@ -488,7 +509,7 @@ namespace Scripts.Mythik.Systems.Achievements
 			const int CHALLENGE = 6002;
 			const int COMPLEXITY_BASE = 6002; // Simple is 6003, Labyrinthine is 6006
 
-			const int SIGIL_GRAPHIC = 0x1869;
+			const int SIGIL_GRAPHIC = 0x32CF;
 			const int SKULL_GRAPHIC = 0x2251;
 			const int HOURGLASS_GRAPHIC = 0x1810;
 
