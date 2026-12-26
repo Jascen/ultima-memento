@@ -468,6 +468,7 @@ namespace Server
 	// throughout the land. Disabling this feature will disable instanced dungeons.
 
 		public static bool S_Scary = true;
+		public static bool S_EnableInstancedDungeonDrops = false;
 
 	// These 5 settings control whether that particular land has safari animals spawn like elephants, giraffes, cheetahs, or zebras.
 	// These are values between 0 and 100, where 0 never occurs and 100 always does. Setting it to '50' would be 50% of the time.
