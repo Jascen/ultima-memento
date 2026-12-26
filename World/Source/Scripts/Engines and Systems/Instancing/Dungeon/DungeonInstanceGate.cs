@@ -65,9 +65,14 @@ namespace Server.Engines.Instancing
 			base.AddNameProperties( list );
 
 			list.Add( 1070722, "Dungeon: " + ( m_Definition != null ? m_Definition.DisplayName : "unresolved" ) );
-			list.Add( 1070722, "Difficulty: " + m_Difficulty );
-			list.Add( 1070722, "Density: " + DungeonMaster.GetDensityLabel( m_SpawnDensity ) );
-			list.Add( 1070722, "Instance: " + InstanceStatus );
+			if ( m_Definition != null )
+			{
+				list.Add( 1070722, "Difficulty: " + m_Difficulty );
+				DungeonComplexity complexity = DungeonComplexity.Find( m_Definition );
+				list.Add( 1070722, "Complexity: " + ( complexity != null ? complexity.Complexity.ToString() : "unknown" ) );
+				list.Add( 1070722, "Density: " + DungeonMaster.GetDensityLabel( m_SpawnDensity ) );
+				list.Add( 1070722, "Instance: " + InstanceStatus );
+			}
 		}
 
 		public override void OnAfterDelete()
