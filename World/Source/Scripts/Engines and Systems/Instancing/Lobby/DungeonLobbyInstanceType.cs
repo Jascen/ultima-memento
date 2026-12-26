@@ -36,7 +36,7 @@ namespace Server.Engines.Instancing
 		private const int TreasureSouth = 4;
 
 		// WHERE THE RUN'S CHEST STANDS IN THE TREASURE ROOM, AND THE OPEN FLOOR ITS COIN FALLS ON, AS OFFSETS FROM THE CENTRE
-		private const int VaultChestX = -13;
+		private const int VaultChestX = -17;
 		private const int VaultChestY = -1;
 		private static readonly Rectangle2D VaultFloor = new Rectangle2D( -15, -3, 5, 5 );
 
@@ -63,7 +63,7 @@ namespace Server.Engines.Instancing
 			{ 0x244, -18, -5, 0 }, { 0x4CF6, -18, -4, 0 }, { 0x31E, -18, -3, 0 }, { 0x4CF6, -18, -2, 0 }, { 0x31E, -18, -1, 0 }, { 0x21E5, -17, -5, 0 },
 			{ 0x500, -17, -4, 0 }, { 0x502, -17, -4, 0 }, { 0x1B59, -17, -4, 0 }, { 0x500, -17, -3, 0 }, { 0x1B5C, -17, -3, 0 }, { 0x536B, -17, -3, 1 },
 			{ 0x500, -17, -2, 0 }, { 0x3E4, -17, -2, 0 }, { 0x500, -17, -1, 0 }, { 0x501, -17, -1, 0 }, { 0x501, -17, -1, 0 }, { 0x7BA, -17, -1, 0 },
-			{ 0x2820, -17, -1, 5 }, { 0x4CF6, -18, 0, 0 }, { 0x31C, -18, 0, 0 }, { 0x4CF6, -18, 1, 0 }, { 0x21E8, -18, 2, 0 }, { 0x31C, -18, 3, 0 },
+			{ 0x1223, -17, -1, 5 }, { 0x4CF6, -18, 0, 0 }, { 0x31C, -18, 0, 0 }, { 0x4CF6, -18, 1, 0 }, { 0x21E8, -18, 2, 0 }, { 0x31C, -18, 3, 0 },
 			{ 0x242, -18, 4, 0 }, { 0x500, -17, 0, 0 }, { 0x503, -17, 0, 0 }, { 0x7BB, -17, 0, 0 }, { 0x500, -17, 1, 0 }, { 0x1B51, -17, 1, 0 },
 			{ 0x500, -17, 2, 0 }, { 0x1B4E, -17, 2, 0 }, { 0x156A, -17, 2, 1 }, { 0x502, -17, 3, 0 }, { 0x501, -17, 3, 0 }, { 0x500, -17, 4, 0 },
 			{ 0x4CF7, -17, 4, 0 }, { 0x31A, -16, -5, 0 }, { 0x500, -16, -4, 0 }, { 0x1B5A, -16, -4, 0 }, { 0x500, -16, -3, 0 }, { 0x1B5B, -16, -3, 0 },
@@ -133,7 +133,7 @@ namespace Server.Engines.Instancing
 		// A FALLEN BOSS'S CHEST AND ITS SHOWER OF COIN LAND IN THE TREASURE ROOM, THE HALL'S VAULT
 		public static void StockVault( Map map, Item chest, int piles )
 		{
-			chest.MoveToWorld( new Point3D( CenterX + VaultChestX, CenterY + VaultChestY, FloorZ ), map );
+			chest.MoveToWorld( new Point3D( CenterX + VaultChestX, CenterY + VaultChestY, VaultFloor.Height + 5 ), map );
 
 			for ( int i = 0; i < piles; i++ )
 				new GoodiesTimer( map, CenterX + VaultFloor.X + Utility.Random( VaultFloor.Width ), CenterY + VaultFloor.Y + Utility.Random( VaultFloor.Height ) ).Start();
