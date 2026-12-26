@@ -43,7 +43,7 @@ namespace Server.Engines.Instancing
 		public static bool DensityRaisesKills { get { return m_DensityRaisesKills; } set { m_DensityRaisesKills = value; } }
 
 		// WHETHER THE MONSTERS STILL STANDING VANISH WHEN THE BOSS RISES; THEY ALWAYS DO WHEN IT FALLS
-		private static bool m_ClearOnBoss = false;
+		private static bool m_ClearOnBoss = true;
 		public static bool ClearOnBoss { get { return m_ClearOnBoss; } set { m_ClearOnBoss = value; } }
 
 		public override string Key { get { return "Dungeon"; } }
