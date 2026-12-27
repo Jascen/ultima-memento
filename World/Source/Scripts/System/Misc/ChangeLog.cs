@@ -1427,6 +1427,7 @@ namespace Server.Misc
 					builder.Append("- Combat - Bleed attacks now do true damage<br>");
 					builder.Append("- Gump - Display max page on Achievements gump<br>");
 					builder.Append("- Item - Throwing gloves are now equipped when doubleclicked<br>");
+					builder.Append("- Spell - Necromancy and Knightship now require the appropriate karma to cast their spells<br>");
 					builder.Append("- Spell - Honorable Execution now shows a buff<br>");
 					builder.Append("- Spell - Backstab's base damage has been doubled<br>");
 					builder.Append("- Spell - Mystic spells now fail immediately when your skill is too low<br>");

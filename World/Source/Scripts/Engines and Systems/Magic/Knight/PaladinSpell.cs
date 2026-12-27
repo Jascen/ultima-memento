@@ -35,7 +35,7 @@ namespace Server.Spells.Chivalry
 				Caster.SendMessage( "You are too fatigued to do that now." );
 				return false;
 			}
-			else if ( Caster.Karma < 0 )
+			else if ( !Caster.Player && Caster.Karma < 0 ) // Players are handled when the cast completes, see Spell.CastTimer
 			{
 				Caster.SendMessage( "You do not have enough Karma to use this ability." );
 				return false;
@@ -68,7 +68,7 @@ namespace Server.Spells.Chivalry
 				Caster.SendMessage( "You are too fatigued to do that now." );
 				return false;
 			}
-			else if ( Caster.Karma < 0 )
+			else if ( !Caster.Player && Caster.Karma < 0 ) // Players are handled when the cast completes, see Spell.CastTimer
 			{
 				Caster.SendMessage( "You do not have enough Karma to use this ability." );
 				return false;
