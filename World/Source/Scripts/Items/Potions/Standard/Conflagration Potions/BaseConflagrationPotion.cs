@@ -296,7 +296,7 @@ namespace Server.Items
 
 			public override bool OnMoveOver( Mobile m )
 			{
-				if ( Visible && m_From != null )
+				if ( Visible && m_From != null && ( m == m_From || ( SpellHelper.ValidIndirectTarget( m_From, m ) && m_From.CanBeHarmful( m, false ) ) ) )
 				{
 					m_From.DoHarmful( m, true );
 
