@@ -1447,6 +1447,10 @@ namespace Server.Misc
 					builder.Append("        - Mystical Fox: up to +20 INT, lost mount speed + hit point + hit chance bonuses<br>");
 					builder.Append("        - Forest Ostard: up to +20 DEX, lost mount speed<br>");
 					builder.Append("        - Shinobi abilities can now be used in animal form<br>");
+					builder.Append("- Spell - Can of Snakes rework<br>");
+					builder.Append("        - No longer summons snakes<br>");
+					builder.Append("        - Now requires an enemy target<br>");
+					builder.Append("        - Now deals poison damage on hit and over 5 seconds<br>");
 
 					builder.Append("<br>Fixes<br>");
 					builder.Append("- Combat - Throwing Glove weapons now properly get damage bonus from Tailoring skill<br>");
