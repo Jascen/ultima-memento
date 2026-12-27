@@ -143,6 +143,14 @@ namespace Server.Items
 
 			BaseCreature dragon = new RidingDragon( "a dragon", egg.DragonBody, egg.DragonType );
 			dragon.OnAfterSpawn();
+
+			// Creatures are created with gold in their pack, which a pet shouldn't drop
+			if ( dragon.Backpack != null )
+			{
+				for ( int i = dragon.Backpack.Items.Count - 1; i >= 0; --i )
+					dragon.Backpack.Items[i].Delete();
+			}
+
 			dragon.Controlled = true;
 			dragon.ControlMaster = m;
 			dragon.IsBonded = true;
