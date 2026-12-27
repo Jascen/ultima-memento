@@ -20,6 +20,7 @@ using Server.Regions;
 using Server.Accounting;
 using Server.Engines.Avatar;
 using Server.Engines.Craft;
+using Server.Engines.Instancing;
 using Server.Engines.PartySystem;
 using Server.Engines.MLQuests;
 using Server.SpellBars;
@@ -2975,6 +2976,15 @@ namespace Server.Mobiles
 				return false;
 
 			return base.IsHarmfulCriminal( target );
+		}
+
+		// NOBODY TURNS CRIMINAL INSIDE AN INSTANCE, SO HEALING AN ALLY CANNOT SPREAD THE FLAG
+		public override void CriminalAction( bool message )
+		{
+			if ( InstanceManager.IsInstanceMap( Map ) )
+				return;
+
+			base.CriminalAction( message );
 		}
 
 		public bool AntiMacroCheck( Skill skill, object obj )
