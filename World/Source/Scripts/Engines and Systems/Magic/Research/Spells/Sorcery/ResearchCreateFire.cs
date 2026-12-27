@@ -2,6 +2,7 @@ using System;
 using Server.Targeting;
 using Server.Items;
 using Server.Mobiles;
+using Server.Spells;
 
 namespace Server.Spells.Research
 {
@@ -84,7 +85,7 @@ namespace Server.Items
 			if ( m is BaseCreature )
 				pet = ((BaseCreature)m).GetMaster();
 
-			if ( this.Map == m.Map && owner != m && owner != pet && m.Blessed == false && owner.CanBeHarmful( m, true ) )
+			if ( this.Map == m.Map && owner != m && owner != pet && m.Blessed == false && SpellHelper.ValidIndirectTarget( owner, m ) && owner.CanBeHarmful( m, false ) )
 			{
 				if ( DateTime.Now >= m_NextFire && Utility.InRange( m.Location, this.Location, 6 ) )
 				{

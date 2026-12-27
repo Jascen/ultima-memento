@@ -46,7 +46,7 @@ namespace Server.Spells.Herbalist
 
 				foreach ( Mobile m in eable )
 				{
-					if ( Caster != m )
+					if ( SpellHelper.ValidIndirectTarget( Caster, m ) && Caster.CanBeHarmful( m, false ) )
 						targets.Add( m );
 				}
 

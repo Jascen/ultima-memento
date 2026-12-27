@@ -67,7 +67,7 @@ namespace Server.Spells.Seventh
 							if ( m is BaseCreature )
 								pet = ((BaseCreature)m).GetMaster();
 
-							if ( Caster != pet )
+							if ( Caster != pet && SpellHelper.ValidIndirectTarget( Caster, m ) && Caster.CanBeHarmful( m, false ) )
 							{
 								targets.Add( m );
 

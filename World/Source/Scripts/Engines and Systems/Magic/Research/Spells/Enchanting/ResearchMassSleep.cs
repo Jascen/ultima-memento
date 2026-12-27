@@ -85,7 +85,7 @@ namespace Server.Spells.Research
 							}
 						}
 
-						if ( Caster.Region == m.Region && Caster != m && Caster != pet && Caster.InLOS( m ) && m.Blessed == false && Caster.CanBeHarmful( m, true ) && !m.Paralyzed && CanAffect )
+						if ( Caster.Region == m.Region && Caster != m && Caster != pet && Caster.InLOS( m ) && m.Blessed == false && SpellHelper.ValidIndirectTarget( Caster, m ) && Caster.CanBeHarmful( m, false ) && !m.Paralyzed && CanAffect )
 						{
 							targets.Add( m );
 						}

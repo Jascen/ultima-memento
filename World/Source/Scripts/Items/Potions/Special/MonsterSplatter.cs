@@ -57,6 +57,10 @@ namespace Server.Items
 			if ( !m.Alive )
 				hurts = false;
 
+			// AN ATTACK IS RECORDED EVEN WHEN ITS DAMAGE IS REFUSED, SO NEVER START ONE THE OWNER MAY NOT MAKE
+			if ( owner == null || !owner.CanBeHarmful( m, false ) )
+				hurts = false;
+
 			if ( owner is BaseCreature && m is BaseCreature )
 			{
 				BaseCreature bc = (BaseCreature)m;

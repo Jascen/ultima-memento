@@ -68,7 +68,7 @@ namespace Server.Spells.Research
 						if ( m is BaseCreature )
 							pet = ((BaseCreature)m).GetMaster();
 
-						if ( Caster.Region == m.Region && Caster != m && Caster != pet && Caster.InLOS( m ) && m.Blessed == false && Caster.CanBeHarmful( m, true ) )
+						if ( Caster.Region == m.Region && Caster != m && Caster != pet && Caster.InLOS( m ) && m.Blessed == false && SpellHelper.ValidIndirectTarget( Caster, m ) && Caster.CanBeHarmful( m, false ) )
 						{
 							targets.Add( m );
 						}

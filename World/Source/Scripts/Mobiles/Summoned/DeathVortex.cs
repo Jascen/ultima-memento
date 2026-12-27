@@ -2,6 +2,7 @@ using System;
 using Server;
 using Server.Items;
 using System.Collections;
+using Server.Spells;
 
 namespace Server.Mobiles
 {
@@ -101,7 +102,7 @@ namespace Server.Mobiles
 							}
 						}
 
-						if ( addTarget )
+						if ( addTarget && CanBeHarmful( m, false ) && SpellHelper.ValidIndirectTarget( GetMaster() ?? this, m ) )
 						{
 							targets.Add( m );
 						}

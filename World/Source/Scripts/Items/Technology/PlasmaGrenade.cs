@@ -258,6 +258,11 @@ namespace Server.Items
 			{
 				if ( o is Mobile )
 				{
+					Mobile target = (Mobile)o;
+
+					if ( from != null && from != target && ( !SpellHelper.ValidIndirectTarget( from, target ) || !from.CanBeHarmful( target, false ) ) )
+						continue;
+
 					toExplode.Add( o );
 					++toDamage;
 				}

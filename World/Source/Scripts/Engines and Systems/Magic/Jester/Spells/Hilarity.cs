@@ -66,10 +66,10 @@ namespace Server.Spells.Jester
                     BaseCreature bc = v as BaseCreature;
                     if (bc != null)
                     {
-                        if (Caster.InLOS(v) && v.Alive && Caster.CanBeHarmful(v) && !v.Blessed && Caster != v && bc.ControlMaster != Caster && bc.SummonMaster != Caster && v != m)
+                        if (Caster.InLOS(v) && v.Alive && Caster.CanBeHarmful(v, false) && SpellHelper.ValidIndirectTarget(Caster, v) && !v.Blessed && Caster != v && bc.ControlMaster != Caster && bc.SummonMaster != Caster && v != m)
                             targets.Add(v);
                     }
-                    else if (Caster.InLOS(v) && v.Alive && Caster.CanBeHarmful(v) && !v.Blessed && Caster != v && v != m)
+                    else if (Caster.InLOS(v) && v.Alive && Caster.CanBeHarmful(v, false) && SpellHelper.ValidIndirectTarget(Caster, v) && !v.Blessed && Caster != v && v != m)
                     {
                         targets.Add(v);
                     }

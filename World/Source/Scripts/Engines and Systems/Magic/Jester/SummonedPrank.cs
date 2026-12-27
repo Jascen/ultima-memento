@@ -8,6 +8,7 @@ using System.Collections;
 using Server.Regions;
 using Server.Multis;
 using Server.Misc;
+using Server.Spells;
 
 namespace Server.Mobiles
 {
@@ -115,10 +116,11 @@ namespace Server.Mobiles
 
 				from.m_Triggered = true;
 
+				Mobile master = from.GetMaster() ?? from;
 				List<Mobile> targets = new List<Mobile>();
 				foreach ( Mobile m in from.GetMobilesInRange( from.RawDex ) )
 				{
-					if ( from.InLOS( m ) && m.Alive && from.CanBeHarmful( m ) && !m.Blessed && from != m && from.ControlMaster != m && from.SummonMaster != m )
+					if ( from.InLOS( m ) && m.Alive && from.CanBeHarmful( m, false ) && SpellHelper.ValidIndirectTarget( master, m ) && !m.Blessed && from != m && from.ControlMaster != m && from.SummonMaster != m )
 						targets.Add( m );
 				}
 				for ( int i = 0; i < targets.Count; ++i )

@@ -69,7 +69,7 @@ namespace Server.Spells.Research
 
 					foreach ( Mobile m in eable )
 					{
-						if ( Caster.Region == m.Region && Caster != m && Caster.InLOS( m ) && m.Blessed == false && Caster.CanBeHarmful( m, true ) )
+						if ( Caster.Region == m.Region && Caster != m && Caster.InLOS( m ) && m.Blessed == false && SpellHelper.ValidIndirectTarget( Caster, m ) && Caster.CanBeHarmful( m, false ) )
 						{
 							targets.Add( m );
 
@@ -85,7 +85,7 @@ namespace Server.Spells.Research
 
 								if ( mount is BaseCreature )
 								{
-									if ( ((Mobile)mount).Blessed == false && Caster.CanBeHarmful( ((Mobile)mount), true ) )
+									if ( ((Mobile)mount).Blessed == false && SpellHelper.ValidIndirectTarget( Caster, ((Mobile)mount) ) && Caster.CanBeHarmful( ((Mobile)mount), false ) )
 										targets.Add( ((Mobile)mount) );
 								}
 							}

@@ -70,7 +70,7 @@ namespace Server.Spells.Research
 						if ( m is BaseCreature )
 							pet = ((BaseCreature)m).GetMaster();
 
-						if ( m.Alive && Caster != m && Caster != pet && Caster.InLOS( m ) && m.Blessed == false && Caster.CanBeHarmful( m, true ) )
+						if ( m.Alive && Caster != m && Caster != pet && Caster.InLOS( m ) && m.Blessed == false && SpellHelper.ValidIndirectTarget( Caster, m ) && Caster.CanBeHarmful( m, false ) )
 						{
 							targets.Add( m );
 						}
