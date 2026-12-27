@@ -1458,6 +1458,7 @@ namespace Server.Misc
 					builder.Append("- Pets - Fix issue where bonded pets could endlessly generate loot inside dungeons<br>");
 					builder.Append("- Spell - Fix issue where Honorable Execution buff lasted indefinitely<br>");
 					builder.Append("- Spell - Evasion now uses the correct buff icon<br>");
+					builder.Append("- Spell - Foe Requiem now properly ends and notifies the bard when it wears off<br>");
 					builder.Append("- Spell - Dropping animal form no longer forcefully removes speed benefits<br>");
 					builder.Append("- Spell - Monkey leap and deception now correctly fail quicker<br>");
 					builder.Append("- Spell - Cheetah paws can now actually last more than 10 minutes<br>");

@@ -133,7 +133,7 @@ namespace Server.Spells.Song
 						const int MAX_TICKS = 5;
 						if (m == null || m.Deleted || !m.Alive || MAX_TICKS < ++i || !m.InRange(Caster, MAX_RANGE))
 						{
-							RemoveEffect(m, Caster);
+							RemoveEffect(Caster, Caster);
 							return;
 						}
 
