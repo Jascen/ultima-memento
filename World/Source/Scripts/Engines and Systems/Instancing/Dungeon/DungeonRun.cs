@@ -195,6 +195,26 @@ namespace Server.Engines.Instancing
 				CheckClock();
 				CheckOmens();
 				CheckBoss( Point3D.Zero, false );
+				RefreshGumps();
+			}
+
+			// KEEPS EVERY OPEN PROGRESS GUMP IN THE DUNGEON CURRENT; ONE THAT ALREADY SHOWS THE LATEST IS LEFT ALONE
+			private void RefreshGumps()
+			{
+				DungeonProgress progress = null;
+
+				foreach ( Mobile m in GetAllConnectedPlayers( m_Map ) )
+				{
+					DungeonSigilGump gump = m.FindGump( typeof( DungeonSigilGump ) ) as DungeonSigilGump;
+					if ( gump == null )
+						continue;
+
+					if ( progress == null )
+						progress = GetProgress();
+
+					if ( !progress.Matches( gump.Progress ) )
+						DungeonInstanceType.Instance.SendProgress( m );
+				}
 			}
 
 			public void Delete()

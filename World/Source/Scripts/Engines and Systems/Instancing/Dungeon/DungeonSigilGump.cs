@@ -16,6 +16,18 @@ namespace Server.Engines.Instancing
 		public bool MasterAwake;
 		public string Clock;
 		public string Omen;
+
+		public bool Matches( DungeonProgress other )
+		{
+			return Dungeon == other.Dungeon &&
+				Difficulty == other.Difficulty &&
+				Percent == other.Percent &&
+				Risen == other.Risen &&
+				Master == other.Master &&
+				MasterAwake == other.MasterAwake &&
+				Clock == other.Clock &&
+				Omen == other.Omen;
+		}
 	}
 
 	// THE CHAMPION SPAWN INFO GUMP'S LAYOUT, FOR A DUNGEON RUN
@@ -31,8 +43,14 @@ namespace Server.Engines.Instancing
 		private const int OmenHeight = 46;
 		private const int FontHue = LabelColors.OFFWHITE;
 
+		private readonly DungeonProgress m_Progress;
+
+		public DungeonProgress Progress { get { return m_Progress; } }
+
 		public DungeonSigilGump( DungeonProgress p ) : base( 40, 40 )
 		{
+			m_Progress = p;
+
 			List<string> master = Wrap( p.Master, ValueChars );
 			int masterHeight = RowHeight + ( master.Count - 1 ) * LineHeight;
 
