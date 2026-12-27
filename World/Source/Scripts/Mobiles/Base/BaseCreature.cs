@@ -8267,6 +8267,7 @@ namespace Server.Mobiles
 		public override bool OnBeforeDeath()
 		{
 			PlayerMobile player = MobileUtilities.TryGetKillingPlayer( this );
+			bool isPet = IsBonded || MobileUtilities.TryGetMasterPlayer( this ) != null; // Pets don't drop loot
 
 			if ( Body == 224 )
 				Body = 13;
@@ -8306,7 +8307,7 @@ namespace Server.Mobiles
 				else if ( slayer is BaseCreature && ((BaseCreature)slayer).ControlMaster != null && ((BaseCreature)slayer).Controlled ){}
 				else { this.Delete(); }
 			}
-			else if ( Heat >= 0 && IsParagon == false )
+			else if ( Heat >= 0 && IsParagon == false && !isPet )
 			{
 				BeefUpLoot( this, Heat );
 			}
@@ -8314,7 +8315,7 @@ namespace Server.Mobiles
 			// Killer was a Player
 			// Should drop loot
 			// Does not belong to a player
-			if ( player != null && !IsEphemeral && !NoKillAwards && MobileUtilities.TryGetMasterPlayer( this ) == null )
+			if ( player != null && !IsEphemeral && !NoKillAwards && !isPet )
 			{
 				Server.Misc.IntelligentAction.SaySomethingOnDeath( this, player );
 				Server.Misc.HoardPile.MakeHoard( this ); // SEE IF A HOARD DROPS NEARBY
