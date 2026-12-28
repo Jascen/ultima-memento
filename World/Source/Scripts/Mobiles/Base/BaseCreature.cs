@@ -4991,8 +4991,6 @@ namespace Server.Mobiles
 
 			GenerateLoot( true );
 
-			BankBox box = this.BankBox;
-
             #region Jako Taming Added
             Female = Utility.RandomBool();
 			RealLevel = m_level;
