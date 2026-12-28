@@ -45,9 +45,10 @@ namespace Server.Engines.Instancing
 			private const int MinMonsters = 25;
 			private const int StrongKinds = 3;
 
-			// AN ELITE IS IN THE TOP SHARE OF A DUNGEON'S MONSTERS AND WELL ABOVE THEIR AVERAGE WORTH
+			// AN ELITE IS IN THE TOP SHARE OF A DUNGEON'S MONSTERS AND WELL ABOVE THEIR AVERAGE WORTH, BUT NEVER A KIND THAT IS COMMON THERE
 			private const int EliteTopPercent = 20;
 			private const int EliteAveragePercent = 150;
+			private const int CommonPercent = 5;
 
 			private static readonly int[] OmenPercents = new int[] { 20, 40, 60, 80 };
 
@@ -393,7 +394,9 @@ namespace Server.Engines.Instancing
 
 				foreach ( KeyValuePair<Type, List<BaseCreature>> kvp in kinds )
 				{
-					if ( worth[kvp.Key] < m_EliteCutoff )
+					// NOTHING IS THINNED YET, SO A KIND'S SHARE IS THE SAME AT EVERY DENSITY
+					bool common = kvp.Value.Count * 100 >= count * CommonPercent;
+					if ( common || worth[kvp.Key] < m_EliteCutoff )
 						continue;
 
 					int removed = 0;
