@@ -116,6 +116,18 @@ namespace Server.Spells
 			contexts.Remove( m );
 		}
 
+		/// <summary>
+		/// Gets the caster's skill, raised to a minimum of 100.0 while a player is casting from an item (see <see cref="IsItemCast"/>),
+		/// so that scrolls, wands, etc. are effective for unskilled users. Skill above 100.0 is kept.
+		/// <para>
+		/// <see cref="GetDamageSkill"/> and <see cref="GetDamageFixed"/> wrap this for the spell's <see cref="DamageSkill"/>.
+		/// <see cref="GetInscribeSkill"/>, <see cref="GetInscribeFixed"/> and <see cref="GetResistSkill"/> read the skill directly, so they never get the minimum.
+		/// </para>
+		/// <para>
+		/// The minimum depends on <see cref="Mobile.Spell"/>, so it no longer applies once the cast has finished (e.g. in later timer ticks).
+		/// </para>
+		/// </summary>
+		/// <param name="fxd">True for the Fixed scale (1000 = 100.0 skill), false for the Value scale (100.0)</param>
 		public static double ItemSkillValue( Mobile caster, SkillName skill, bool fxd )
 		{
 			double var = caster.Skills[skill].Value;
