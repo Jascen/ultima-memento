@@ -7806,7 +7806,7 @@ namespace Server.Mobiles
 
 		public virtual void AddLoot( LootPack pack )
 		{
-			if ( Summoned )
+			if ( Summoned || Deleted )
 				return;
 
 			Container backpack = Backpack;
@@ -7852,7 +7852,7 @@ namespace Server.Mobiles
 
 		public void PackItem( Item item )
 		{
-			if ( Summoned || item == null )
+			if ( Summoned || Deleted || item == null )
 			{
 				if ( item != null )
 					item.Delete();

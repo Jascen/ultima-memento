@@ -43,6 +43,9 @@ namespace Server.Mobiles
         public override void OnAfterSpawn()
         {
 			Morph();
+			if ( Deleted )
+				return;
+
 			base.OnAfterSpawn();
 		}
 
@@ -61,7 +64,10 @@ namespace Server.Mobiles
 			else if ( Terrain == Terrain.Grass )
 				setup = Utility.RandomList( 2, 5 );
 			else if ( Terrain == Terrain.Snow )
+			{
 				Delete();
+				return;
+			}
 			else if ( Terrain == Terrain.Swamp )
 				setup = Utility.RandomList( 1, 2, 3 );
 			else if ( Terrain == Terrain.Dirt )
