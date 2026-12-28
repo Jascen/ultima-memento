@@ -160,20 +160,7 @@ namespace Server.Spells.Fifth
 				if ( m_Caster == null )
 					return;
 
-				Poison p;
-
-				int total = (int)( Spell.ItemSkillValue( m_Caster, SkillName.Magery, false ) + m_Caster.Skills[SkillName.Poisoning].Value );
-
-				if ( total >= 250 )
-					p = Poison.Lethal;
-				else if ( total >= 200 )
-					p = Poison.Deadly;
-				else if ( total >= 150 )
-					p = Poison.Greater;
-				else if ( total >= 100 )
-					p = Poison.Regular;
-				else
-					p = Poison.Lesser;
+				Poison p = PoisonImpl.GetLevelFor( m_Caster, Spell.ItemSkillValue( m_Caster, SkillName.Magery, false ) );
 
 				if ( m.ApplyPoison( m_Caster, p ) == ApplyPoisonResult.Poisoned )
 					if ( SpellHelper.CanRevealCaster( m ) )

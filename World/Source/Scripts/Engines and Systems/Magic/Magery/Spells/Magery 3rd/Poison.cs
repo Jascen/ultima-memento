@@ -56,29 +56,12 @@ namespace Server.Spells.Third
 					}
 					else
 					{
-						int level;
+						Poison poison = Poison.Lesser;
 
 						if ( Caster.InRange( m, 2 ) )
-						{
-							int total = (int)( Spell.ItemSkillValue( Caster, SkillName.Magery, false ) + Caster.Skills[SkillName.Poisoning].Value );
+							poison = PoisonImpl.GetLevelFor( Caster, Spell.ItemSkillValue( Caster, SkillName.Magery, false ) );
 
-							if ( total >= 250 )
-								level = 4;
-							else if ( total >= 200 )
-								level = 3;
-							else if ( total > 150 )
-								level = 2;
-							else if ( total > 100 )
-								level = 1;
-							else
-								level = 0;
-						}
-						else
-						{
-							level = 0;
-						}
-
-						m.ApplyPoison( Caster, Poison.GetPoison( level ) );
+						m.ApplyPoison( Caster, poison );
 					}
 
 					HarmfulSpell( m );

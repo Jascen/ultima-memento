@@ -39,6 +39,26 @@ namespace Server
 			return ( newPoison == null ? oldPoison : newPoison );
 		}
 
+		// Poison level for a caster, from their main skill plus Poisoning. Any distance limit is up to the caller.
+		public static Poison GetLevelFor( Mobile caster, double primarySkill )
+		{
+			int total = (int)( primarySkill + caster.Skills[SkillName.Poisoning].Value );
+
+			if ( total >= 250 )
+				return Poison.Lethal;
+
+			if ( total >= 200 )
+				return Poison.Deadly;
+
+			if ( total > 150 )
+				return Poison.Greater;
+
+			if ( total > 100 )
+				return Poison.Regular;
+
+			return Poison.Lesser;
+		}
+
 		// Info
 		private string m_Name;
 		private int m_Level;
