@@ -3254,37 +3254,7 @@ namespace Server
 					int oldX = x, oldY = y;
 					int oldZ = oldLocation.m_Z;
 
-					switch( d & Direction.Mask )
-					{
-						case Direction.North:
-							--y;
-							break;
-						case Direction.Right:
-							++x;
-							--y;
-							break;
-						case Direction.East:
-							++x;
-							break;
-						case Direction.Down:
-							++x;
-							++y;
-							break;
-						case Direction.South:
-							++y;
-							break;
-						case Direction.Left:
-							--x;
-							++y;
-							break;
-						case Direction.West:
-							--x;
-							break;
-						case Direction.Up:
-							--x;
-							--y;
-							break;
-					}
+					Movement.Movement.Offset( d, ref x, ref y );
 
 					newLocation.m_X = x;
 					newLocation.m_Y = y;

@@ -120,37 +120,7 @@ namespace Server.Spells.Ninjitsu
 						mobile.CheckMovement( d, out newZ );
 
 						int x = mobile.Location.X, y = mobile.Location.Y;
-						switch( d & Direction.Mask )
-						{
-							case Direction.North:
-								--y;
-								break;
-							case Direction.Right:
-								++x;
-								--y;
-								break;
-							case Direction.East:
-								++x;
-								break;
-							case Direction.Down:
-								++x;
-								++y;
-								break;
-							case Direction.South:
-								++y;
-								break;
-							case Direction.Left:
-								--x;
-								++y;
-								break;
-							case Direction.West:
-								--x;
-								break;
-							case Direction.Up:
-								--x;
-								--y;
-								break;
-						}
+						Movement.Movement.Offset( d, ref x, ref y );
 
 						m_Owner.Target( new Point3D( x, y, newZ ) );
 						return;

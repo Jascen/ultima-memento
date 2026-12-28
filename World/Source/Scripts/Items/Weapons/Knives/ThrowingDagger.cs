@@ -93,17 +93,7 @@ namespace Server.Items
 						{
 							int x = 0, y = 0;
 
-							switch ( to & Direction.Mask )
-							{
-								case Direction.North: --y; break;
-								case Direction.South: ++y; break;
-								case Direction.West: --x; break;
-								case Direction.East: ++x; break;
-								case Direction.Up: --x; --y; break;
-								case Direction.Down: ++x; ++y; break;
-								case Direction.Left: --x; ++y; break;
-								case Direction.Right: ++x; --y; break;
-							}
+							Movement.Movement.Offset( to, ref x, ref y );
 
 							x += Utility.Random( -1, 3 );
 							y += Utility.Random( -1, 3 );
