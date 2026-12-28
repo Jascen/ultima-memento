@@ -1666,12 +1666,13 @@ namespace Server.Accounting
 		}
 
 		/// <summary>
-		/// Records the IP address of 'ns' in its 'LoginIPs' list.
+		/// Updates 'LastLogin' and records the IP address of 'ns' in its 'LoginIPs' list.
 		/// </summary>
 		/// <param name="ns">NetState instance to record.</param>
 		public void LogAccess( NetState ns )
 		{
 			if ( ns != null ) {
+				m_LastLogin = DateTime.Now;
 				LogAccess( ns.Address );
 			}
 		}

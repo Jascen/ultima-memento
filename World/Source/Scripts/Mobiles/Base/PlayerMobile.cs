@@ -3183,6 +3183,7 @@ namespace Server.Mobiles
 
 			switch ( version )
 			{
+				case 52:
 				case 51:
 				case 50:
 					_quests = new PlayerQuestContext( reader );	
@@ -3579,6 +3580,18 @@ namespace Server.Mobiles
 			RefreshSkillCap();
 
 			Timer.DelayCall( TimeSpan.FromSeconds( 5.0 ), new TimerStateCallback( ResetThings ), this );
+
+			// Account.LastLogin was not updated on login. Accounts load after mobiles, so wait until they are linked
+			if ( version < 52 )
+			{
+				Timer.DelayCall( TimeSpan.Zero, () =>
+				{
+					Account acct = Account as Account;
+
+					if ( acct != null && LastOnline > acct.LastLogin )
+						acct.LastLogin = LastOnline;
+				} );
+			}
 		}
 
 		private void ResetThings( object state )
@@ -3607,7 +3620,7 @@ namespace Server.Mobiles
 
 			base.Serialize( writer );
 
-			writer.Write( (int) 51 ); // version
+			writer.Write( (int) 52 ); // version
 
 			Quests.Serialize( writer );
 			SpellBars.Serialize( writer );
