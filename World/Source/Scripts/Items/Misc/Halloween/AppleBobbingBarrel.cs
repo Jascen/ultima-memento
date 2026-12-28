@@ -47,7 +47,7 @@ namespace Server.Items
             {
                 if (DateTime.Now < shutitoff)
                 {
-                    m_Owner.CantWalk = true;
+                    m_Owner.Root( shutitoff - DateTime.Now );
                     m_Owner.Direction = m_Owner.GetDirectionTo(m_bob);
                     m_Owner.Animate(32, 5, 1, true, true, 0);
  
@@ -57,7 +57,6 @@ namespace Server.Items
                 else
                 {
                     Stop();
-                    m_Owner.CantWalk = false;
 
                     double AppleChance = Utility.RandomDouble();
 

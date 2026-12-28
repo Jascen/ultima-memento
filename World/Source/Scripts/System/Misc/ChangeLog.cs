@@ -1454,11 +1454,13 @@ namespace Server.Misc
 
 					builder.Append("<br>Fixes<br>");
 					builder.Append("- Combat - Throwing Glove weapons now properly get damage bonus from Tailoring skill<br>");
+					builder.Append("- Combat - Achilles Strike (and Death Strike) now properly root for the full duration<br>");
 					builder.Append("- Item - Fix issue locked-down items could be renamed by others<br>");
 					builder.Append("- Item - Redundantly decoding coded parchments no longer mislabels them as plain<br>");
 					builder.Append("- Item - NPC-decoded maps now properly expire<br>");
 					builder.Append("- Misc - Fix homeowner tools shifting issues with remodeling entities<br>");
 					builder.Append("- Misc - Hatched dragons no longer have loot<br>");
+					builder.Append("- Misc - Players who are frozen due to dupe names are now properly notified<br>");
 					builder.Append("- Pets - Fix issue where bonded pets could endlessly generate loot inside dungeons<br>");
 					builder.Append("- Spell - Fix issue where Honorable Execution buff lasted indefinitely<br>");
 					builder.Append("- Spell - Evasion now uses the correct buff icon<br>");

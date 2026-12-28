@@ -762,6 +762,8 @@ namespace Server
 		private ParalyzedTimer m_ParaTimer;
 		private bool m_Frozen;
 		private FrozenTimer m_FrozenTimer;
+		private bool m_Rooted;
+		private RootedTimer m_RootedTimer;
 		private int m_AllowedStealthSteps;
 		private int m_Hunger;
 		private int m_NameHue = -1;
@@ -1788,6 +1790,31 @@ namespace Server
 			}
 		}
 
+		/// <summary>
+		/// Prevents walking, but nothing else. Not serialized, so it never outlives the timer that clears it.
+		/// </summary>
+		[CommandProperty( AccessLevel.GameMaster )]
+		public bool Rooted
+		{
+			get
+			{
+				return m_Rooted;
+			}
+			set
+			{
+				if( m_Rooted != value )
+				{
+					m_Rooted = value;
+
+					if( m_RootedTimer != null )
+					{
+						m_RootedTimer.Stop();
+						m_RootedTimer = null;
+					}
+				}
+			}
+		}
+
 		public void Paralyze( TimeSpan duration )
 		{
 			if( !m_Paralyzed )
@@ -1807,6 +1834,17 @@ namespace Server
 
 				m_FrozenTimer = new FrozenTimer( this, duration );
 				m_FrozenTimer.Start();
+			}
+		}
+
+		public void Root( TimeSpan duration )
+		{
+			if( !m_Rooted )
+			{
+				m_Rooted = true;
+
+				m_RootedTimer = new RootedTimer( this, duration );
+				m_RootedTimer.Start();
 			}
 		}
 
@@ -2085,6 +2123,23 @@ namespace Server
 			protected override void OnTick()
 			{
 				m_Mobile.Frozen = false;
+			}
+		}
+
+		private class RootedTimer : Timer
+		{
+			private Mobile m_Mobile;
+
+			public RootedTimer( Mobile m, TimeSpan duration )
+				: base( duration )
+			{
+				this.Priority = TimerPriority.TwentyFiveMS;
+				m_Mobile = m;
+			}
+
+			protected override void OnTick()
+			{
+				m_Mobile.Rooted = false;
 			}
 		}
 
@@ -3184,7 +3239,7 @@ namespace Server
 				if( m_Spell != null && !m_Spell.OnCasterMoving( d ) )
 					return false;
 
-				if( m_Paralyzed || m_Frozen )
+				if( m_Paralyzed || m_Frozen || m_Rooted )
 				{
 					SendLocalizedMessage( 500111 ); // You are frozen and can not move.
 
@@ -3893,6 +3948,9 @@ namespace Server
 
 			if( m_FrozenTimer != null )
 				m_FrozenTimer.Stop();
+
+			if( m_RootedTimer != null )
+				m_RootedTimer.Stop();
 		}
 
 		public virtual bool AllowSkillUse( SkillName name )
@@ -3988,6 +4046,8 @@ namespace Server
 				if( m_FrozenTimer != null )
 					m_FrozenTimer.Stop();
 			}
+
+			Rooted = false;
 
 			List<Item> content = new List<Item>();
 			List<Item> equip = new List<Item>();

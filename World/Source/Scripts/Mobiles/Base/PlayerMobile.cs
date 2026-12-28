@@ -1375,8 +1375,18 @@ namespace Server.Mobiles
 
 		#endregion
 
+		// Set at each login while the name is a duplicate. Not serialized, so it can't outlive the rename gump.
+		[CommandProperty( AccessLevel.GameMaster )]
+		public bool NameLocked { get; set; }
+
 		public override bool Move( Direction d )
 		{
+			if ( NameLocked )
+			{
+				SendMessage( "You must choose a new name before you can move." );
+				return false;
+			}
+
 			NetState ns = this.NetState;
 
 			if ( ns != null )

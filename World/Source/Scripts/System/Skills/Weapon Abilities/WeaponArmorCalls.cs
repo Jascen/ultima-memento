@@ -146,26 +146,7 @@ namespace Server.Items
 	{
 		public static void AchillesStrike( Mobile mobile, TimeSpan duration )
 		{
-			if( !mobile.CantWalk )
-			{
-				mobile.CantWalk = true;
-				CantWalkTimer m_CantWalkTimer = new CantWalkTimer( mobile, duration );
-				m_CantWalkTimer.Start();
-			}
-		}
-
-		private class CantWalkTimer : Timer
-		{
-			private Mobile m_Mobile;
-			public CantWalkTimer( Mobile m, TimeSpan duration ) : base( duration )
-			{
-				this.Priority = TimerPriority.TwentyFiveMS;
-				m_Mobile = m;
-			}
-			protected override void OnTick()
-			{
-				m_Mobile.CantWalk = false;
-			}
+			mobile.Root( duration );
 		}
 	}
 

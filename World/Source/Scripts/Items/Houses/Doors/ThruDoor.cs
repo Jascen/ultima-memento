@@ -191,11 +191,8 @@ namespace Server.Items
 						PublicTeleport( m, loc, mWorld, mZone, "exit" );
 
 						// Add a slight delay to prevent the player from falling through the floor of their house
-						if ( !m.CantWalk && BaseHouse.FindHouseAt(door) != null)
-						{
-							m.CantWalk = true;
-							Timer.DelayCall( TimeSpan.FromSeconds( 0.5 ), () => m.CantWalk = false );
-						}
+						if ( BaseHouse.FindHouseAt(door) != null)
+							m.Root( TimeSpan.FromSeconds( 0.5 ) );
 
 						return;
 					}

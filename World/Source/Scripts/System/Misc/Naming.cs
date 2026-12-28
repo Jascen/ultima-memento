@@ -439,6 +439,7 @@ namespace Server.Gumps
                     from.SendMessage(0X22, "Your name is now {0}.", name);
                     from.Name = name;
                     from.CantWalk = false;
+                    if (from is PlayerMobile) ((PlayerMobile)from).NameLocked = false;
                     return;
                 }
                 else if ( CharacterCreation.CheckDupe(from, name) && !(pack.ConsumeTotal(typeof(Gold), 2000)) )
@@ -626,6 +627,7 @@ namespace Server.Gumps
                     from.SendMessage(0X22, "Your name is now {0}.", name);
                     from.Name = name;
                     from.CantWalk = false;
+                    if (from is PlayerMobile) ((PlayerMobile)from).NameLocked = false;
                     return;
                 }
                 else if ( CharacterCreation.CheckDupe(from, name) )
@@ -713,6 +715,7 @@ namespace Server.Gumps
                     from.SendMessage(0X22, "Your name is now {0}.", name);
                     from.Name = name;
                     from.CantWalk = false;
+                    if (from is PlayerMobile) ((PlayerMobile)from).NameLocked = false;
                     return;
                 }
             }

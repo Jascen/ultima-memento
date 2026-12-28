@@ -1,4 +1,5 @@
 using System;
+using Server.Mobiles;
 using Server.Network;
 using Server.Gumps;  // UNIQUE NAMING SYSTEM
 
@@ -27,9 +28,13 @@ namespace Server.Misc
 
 			//Unique Naming System//
 			#region CheckName
-			if ( ( m.Name == CharacterCreation.GENERIC_NAME || !CharacterCreation.CheckDupe(m, m.Name) ) && m.AccessLevel < AccessLevel.GameMaster )
+			bool mustRename = ( m.Name == CharacterCreation.GENERIC_NAME || !CharacterCreation.CheckDupe(m, m.Name) ) && m.AccessLevel < AccessLevel.GameMaster;
+
+			if ( m is PlayerMobile )
+				((PlayerMobile)m).NameLocked = mustRename;
+
+			if ( mustRename )
 			{
-				m.CantWalk = true;
 				m.SendGump( new NameChangeGump( m) );
 			}
 			#endregion
