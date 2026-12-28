@@ -337,11 +337,12 @@ namespace Server.Engines.Instancing
 			}
 
 			// NULL WHERE A REGION REMOVES WHAT DOES NOT BELONG THERE
-			private BaseCreature Settle( Type kind, Point3D p )
+			private BaseCreature Settle( Type kind, Point3D p, bool hidden = false )
 			{
 				BaseCreature bc = (BaseCreature)Activator.CreateInstance( kind );
 				bc.Home = p;
 				bc.RangeHome = 10;
+				bc.Hidden = hidden;
 				bc.MoveToWorld( p, m_Map );
 				bc.OnAfterSpawn();
 				return bc.Deleted ? null : bc;
@@ -727,20 +728,21 @@ namespace Server.Engines.Instancing
 				return near;
 			}
 
-			private BaseCreature CreateBoss()
+			// THE MODEL SPAWNS FOR REAL FIRST, SO THE BOSS STARTS OUT AS STRONG AS THE REST OF ITS KIND HERE. HIDDEN, SO NOBODY SEES IT COME AND GO
+			private BaseCreature CreateBoss( Point3D p )
 			{
 				BaseCreature model = null;
 
 				try
 				{
 					if ( m_BossType != null )
-						model = Activator.CreateInstance( m_BossType ) as BaseCreature;
+						model = Settle( m_BossType, p, true );
 				}
 				catch
 				{
 				}
 
-				return DungeonBoss.CreateFrom( model ?? new Daemon() );
+				return DungeonBoss.CreateFrom( model ?? Settle( typeof( Daemon ), p, true ) ?? new Daemon() );
 			}
 
 			private void Empower( BaseCreature boss )
@@ -780,7 +782,7 @@ namespace Server.Engines.Instancing
 			private void SpawnBoss( Point3D near )
 			{
 				Point3D p = FindBossSpot( near );
-				BaseCreature boss = CreateBoss();
+				BaseCreature boss = CreateBoss( p );
 
 				BaseCreature.BeefUp( boss, m_Run.Difficulty, false );
 				Empower( boss );
