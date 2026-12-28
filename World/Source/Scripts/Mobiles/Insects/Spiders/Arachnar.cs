@@ -157,6 +157,12 @@ namespace Server.Items
 		{
 			if ( from.InRange( this.GetWorldLocation(), 2 ) )
 			{
+				if ( from is PlayerMobile && Server.Misc.PlayerSettings.GetSpecialsKilled( from, "Arachnar" ) )
+				{
+					from.SendMessage( "The vault is empty." );
+					return;
+				}
+
 				from.SendSound( 0x3D );
 				from.PrivateOverheadMessage(MessageType.Regular, 1150, false, "You have pulled Arachnar's Vault toward you.", from.NetState);
 
@@ -164,38 +170,31 @@ namespace Server.Items
 				MyChest.Name = "Arachnar's Vault";
 				MyChest.Hue = 0x4F6;
 
-				if ( from is PlayerMobile )
+				if ( GetPlayerInfo.LuckyKiller( from.Luck ) )
 				{
-					if ( GetPlayerInfo.LuckyKiller( from.Luck ) && !Server.Misc.PlayerSettings.GetSpecialsKilled( from, "Arachnar" ) )
-					{
-						if ( GetPlayerInfo.LuckyKiller( from.Luck ) )
-						{
-							Item arty = Loot.RandomArty();
-							MyChest.DropItem( arty );
-						}
-						Server.Misc.PlayerSettings.SetSpecialsKilled( from, "Arachnar", true );
-						ManualOfItems lexicon = new ManualOfItems();
-							lexicon.Hue = 0x4F6;
-							lexicon.Name = "Chest of Arachnar Relics";
-							lexicon.m_Charges = 1;
-							lexicon.SetItemBonus( new RelicModInfo
-							{
-								Skill1 = SkillName.Poisoning, Skill1Val = 10,
-								Slayer = SlayerName.ArachnidDoom,
-							} );
-							lexicon.Owner = from;
-							lexicon.Extra = "of Arachnar the Deep Crawler";
-							lexicon.FromWho = "Taken from Arachnar";
-							lexicon.HowGiven = "Acquired by";
-							lexicon.Points = 200;
-							MyChest.DropItem( lexicon );
-					}
+					Item arty = Loot.RandomArty();
+					MyChest.DropItem( arty );
 				}
+				Server.Misc.PlayerSettings.SetSpecialsKilled( from, "Arachnar", true );
+				ManualOfItems lexicon = new ManualOfItems();
+					lexicon.Hue = 0x4F6;
+					lexicon.Name = "Chest of Arachnar Relics";
+					lexicon.m_Charges = 1;
+					lexicon.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = SkillName.Poisoning, Skill1Val = 10,
+						Slayer = SlayerName.ArachnidDoom,
+					} );
+					lexicon.Owner = from;
+					lexicon.Extra = "of Arachnar the Deep Crawler";
+					lexicon.FromWho = "Taken from Arachnar";
+					lexicon.HowGiven = "Acquired by";
+					lexicon.Points = 200;
+					MyChest.DropItem( lexicon );
 
 				MyChest.MoveToWorld( from.Location, from.Map );
 
 				LoggingFunctions.LogGenericQuest( from, "defeated Arachnar the Deep Crawler" );
-				this.Delete();
 			}
 			else
 			{

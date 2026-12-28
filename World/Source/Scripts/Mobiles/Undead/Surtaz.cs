@@ -185,6 +185,12 @@ namespace Server.Items
 		{
 			if ( from.InRange( this.GetWorldLocation(), 2 ) )
 			{
+				if ( from is PlayerMobile && Server.Misc.PlayerSettings.GetSpecialsKilled( from, "Surtaz" ) )
+				{
+					from.SendMessage( "The vault is empty." );
+					return;
+				}
+
 				from.SendSound( 0x3D );
 				from.PrivateOverheadMessage(MessageType.Regular, 1150, false, "You have pulled Surtaz's Vault toward you.", from.NetState);
 
@@ -192,38 +198,31 @@ namespace Server.Items
 				MyChest.Name = "Surtaz's Vault";
 				MyChest.Hue = 0xB85;
 
-				if ( from is PlayerMobile )
+				if ( GetPlayerInfo.LuckyKiller( from.Luck ) )
 				{
-					if ( GetPlayerInfo.LuckyKiller( from.Luck ) && !Server.Misc.PlayerSettings.GetSpecialsKilled( from, "Surtaz" ) )
-					{
-						if ( GetPlayerInfo.LuckyKiller( from.Luck ) )
-						{
-							Item arty = Loot.RandomArty();
-							MyChest.DropItem( arty );
-						}
-						Server.Misc.PlayerSettings.SetSpecialsKilled( from, "Surtaz", true );
-						ManualOfItems lexicon = new ManualOfItems();
-							lexicon.Hue = 0xB85;
-							lexicon.Name = "Chest of Surtaz Relics";
-							lexicon.m_Charges = 1;
-							lexicon.SetItemBonus( new RelicModInfo
-							{
-								Skill1 = Utility.RandomBool() ? SkillName.Magery : SkillName.Necromancy, Skill1Val = 10,
-								Slayer = SlayerName.Silver,
-							} );
-							lexicon.Owner = from;
-							lexicon.Extra = "of Surtaz the Fallen";
-							lexicon.FromWho = "Taken from Surtaz";
-							lexicon.HowGiven = "Acquired by";
-							lexicon.Points = 200;
-							MyChest.DropItem( lexicon );
-					}
+					Item arty = Loot.RandomArty();
+					MyChest.DropItem( arty );
 				}
+				Server.Misc.PlayerSettings.SetSpecialsKilled( from, "Surtaz", true );
+				ManualOfItems lexicon = new ManualOfItems();
+					lexicon.Hue = 0xB85;
+					lexicon.Name = "Chest of Surtaz Relics";
+					lexicon.m_Charges = 1;
+					lexicon.SetItemBonus( new RelicModInfo
+					{
+						Skill1 = Utility.RandomBool() ? SkillName.Magery : SkillName.Necromancy, Skill1Val = 10,
+						Slayer = SlayerName.Silver,
+					} );
+					lexicon.Owner = from;
+					lexicon.Extra = "of Surtaz the Fallen";
+					lexicon.FromWho = "Taken from Surtaz";
+					lexicon.HowGiven = "Acquired by";
+					lexicon.Points = 200;
+					MyChest.DropItem( lexicon );
 
 				MyChest.MoveToWorld( from.Location, from.Map );
 
 				LoggingFunctions.LogGenericQuest( from, "defeated Surtaz the Fallen" );
-				this.Delete();
 			}
 			else
 			{

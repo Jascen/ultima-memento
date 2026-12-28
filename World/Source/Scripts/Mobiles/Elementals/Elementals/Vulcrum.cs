@@ -138,6 +138,12 @@ namespace Server.Items
 		{
 			if ( from.InRange( this.GetWorldLocation(), 2 ) )
 			{
+				if ( from is PlayerMobile && Server.Misc.PlayerSettings.GetSpecialsKilled( from, "Vulcrum" ) )
+				{
+					from.SendMessage( "The vault is empty." );
+					return;
+				}
+
 				from.SendSound( 0x3D );
 				from.PrivateOverheadMessage(MessageType.Regular, 1150, false, "You have pulled Vulcrum's Vault toward you.", from.NetState);
 
@@ -145,37 +151,30 @@ namespace Server.Items
 				MyChest.Name = "Vulcrum's Vault";
 				MyChest.Hue = 0x4EA;
 
-				if ( from is PlayerMobile )
+				if ( GetPlayerInfo.LuckyKiller( from.Luck ) )
 				{
-					if ( GetPlayerInfo.LuckyKiller( from.Luck ) && !Server.Misc.PlayerSettings.GetSpecialsKilled( from, "Vulcrum" ) )
-					{
-						if ( GetPlayerInfo.LuckyKiller( from.Luck ) )
-						{
-							Item arty = Loot.RandomArty();
-							MyChest.DropItem( arty );
-						}
-						Server.Misc.PlayerSettings.SetSpecialsKilled( from, "Vulcrum", true );
-						ManualOfItems lexicon = new ManualOfItems();
-							lexicon.Hue = 0x4EA;
-							lexicon.Name = "Chest of Vulcrum Relics";
-							lexicon.m_Charges = 1;
-							lexicon.SetItemBonus( new RelicModInfo
-							{
-								Slayer = SlayerName.FlameDousing,
-							} );
-							lexicon.Owner = from;
-							lexicon.Extra = "of Vulcrum of the Flame";
-							lexicon.FromWho = "Taken from Vulcrum";
-							lexicon.HowGiven = "Acquired by";
-							lexicon.Points = 200;
-							MyChest.DropItem( lexicon );
-					}
+					Item arty = Loot.RandomArty();
+					MyChest.DropItem( arty );
 				}
+				Server.Misc.PlayerSettings.SetSpecialsKilled( from, "Vulcrum", true );
+				ManualOfItems lexicon = new ManualOfItems();
+					lexicon.Hue = 0x4EA;
+					lexicon.Name = "Chest of Vulcrum Relics";
+					lexicon.m_Charges = 1;
+					lexicon.SetItemBonus( new RelicModInfo
+					{
+						Slayer = SlayerName.FlameDousing,
+					} );
+					lexicon.Owner = from;
+					lexicon.Extra = "of Vulcrum of the Flame";
+					lexicon.FromWho = "Taken from Vulcrum";
+					lexicon.HowGiven = "Acquired by";
+					lexicon.Points = 200;
+					MyChest.DropItem( lexicon );
 
 				MyChest.MoveToWorld( from.Location, from.Map );
 
 				LoggingFunctions.LogGenericQuest( from, "defeated Vulcrum of the Flame" );
-				this.Delete();
 			}
 			else
 			{
