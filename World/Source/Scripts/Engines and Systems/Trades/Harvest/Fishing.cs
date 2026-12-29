@@ -541,6 +541,10 @@ namespace Server.Engines.Harvest
 			if ( type == null || from == null )
 				return null;
 
+			// Has no parameterless constructor, so it must be handled before the generic creation
+			if ( type == typeof( MessageInABottle ) )
+				return new MessageInABottle( from.Map, 0, from.Location, from.X, from.Y );
+
 			Item drop = null;
 
 			try{ drop = Activator.CreateInstance( type ) as Item; }
@@ -551,10 +555,6 @@ namespace Server.Engines.Harvest
 				int level = Utility.RandomMinMax( 1, 3 );
 
 				return new TreasureMap( level, from.Map, from.Location, from.X, from.Y );
-			}
-			else if ( type == typeof( MessageInABottle ) )
-			{
-				return new MessageInABottle( from.Map, 0, from.Location, from.X, from.Y );
 			}
 
 			Container pack = from.Backpack;
