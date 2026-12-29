@@ -1425,6 +1425,7 @@ namespace Server.Misc
 					builder.Append("<br>Changes<br>");
 					builder.Append("- Combat - Indirect damaging spells and items no longer forcefully set combatants<br>");
 					builder.Append("- Combat - Bleed attacks now do true damage<br>");
+					builder.Append("- Combat - Pets are more likely to be poisoned<br>");
 					builder.Append("- Gump - Display max page on Achievements gump<br>");
 					builder.Append("- Item - Throwing gloves are now equipped when doubleclicked<br>");
 					builder.Append("- Item - Message in a bottle drop rates have been dramatically reduced<br>");

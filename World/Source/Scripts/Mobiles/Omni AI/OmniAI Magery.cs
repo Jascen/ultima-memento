@@ -54,6 +54,14 @@ namespace Server.Mobiles
 
 		public Spell GetMagerySpell()
 		{
+			if ( ShouldPoisonEarly( m_Mobile.Combatant ) )
+			{
+				if ( m_Mobile.Debug )
+					m_Mobile.SayHued( 1156, "Poisoning early" );
+
+				return new PoisonSpell( m_Mobile, null );
+			}
+
 			// Prioritize direct damage until the combatant has taken damage
 			var isCombatantWeakened = m_Mobile.Combatant != null && m_Mobile.Combatant.Hits < 0.75 * m_Mobile.Combatant.HitsMax;
 			if ( !isCombatantWeakened ) return GetRandomMageryDamageSpell();
@@ -129,6 +137,19 @@ namespace Server.Mobiles
 
 			// Let's just blast the hell out of them.
 			return GetRandomMageryDamageSpell();
+		}
+
+		private bool ShouldPoisonEarly(Mobile combatant)
+		{
+			var creature = combatant as BaseCreature;
+			if ( creature == null )
+				return false;
+
+			// Don't waste the cast, or have it reflected back
+			if ( creature.Poisoned || MagicReflectSpell.HasReflect( creature ) )
+				return false;
+
+			return Utility.RandomDouble() < 0.10;
 		}
 
 		public Spell CheckBless()
