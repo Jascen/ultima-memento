@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Server;
 using Server.Items;
 using Server.Mobiles;
@@ -13,6 +14,8 @@ namespace Server.Engines.Instancing
 			DungeonInstanceType.Instance,
 			DungeonLobbyInstanceType.Instance
 		};
+
+		public static IEnumerable<InstanceType> Types { get { return m_Types; } }
 
 		public static void Configure()
 		{
