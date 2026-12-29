@@ -74,11 +74,15 @@ namespace Server.Engines.Instancing
 
 		public static void OnCreatureDeath( BaseCreature bc, Container corpse )
 		{
-			DemonRiftPortal.OnCreatureDeath( bc );
-
 			InstanceType type = Find( bc.Map );
 			if ( type != null )
+			{
 				type.OnCreatureDeath( bc, corpse );
+			}
+			else
+			{
+				DemonRiftPortal.OnCreatureDeath( bc );
+			}
 		}
 
 		public static void OnPartyJoined( Mobile leader, Mobile joined )
