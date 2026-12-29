@@ -114,7 +114,24 @@ namespace Server.Items
 			GetText( this );
 		}
 
+		private string m_TextTitle; // The title that GetText last found text for
+
+		protected override bool RebuildsTextOnLoad { get { return m_TextTitle != null && m_TextTitle == BookTitle; } }
+
 		public static void GetText( LoreBook book )
+		{
+			string previous = book.BookText;
+			book.BookText = null;
+
+			SetTextFromTitle( book );
+
+			if ( book.BookText != null )
+				book.m_TextTitle = book.BookTitle;
+			else
+				book.BookText = previous; // Unknown title, keep the text it has
+		}
+
+		private static void SetTextFromTitle( LoreBook book )
 		{
 			if ( book.BookTitle == "Akalabeth's Tale" ){ book.BookText = "Mondain, second born of Wolfgang, a great king of old, wished to gain his brother's inheritance, and so he used his great powers for evil. Many years had Mondain traversed the lands of Akalabeth spreading evil and death as he passed. He created deep dungeons, so deep and extensive that their lower depths had never been explored. In these dungeons he unleashed more evil. He sent thieves, skeletons and snakes to dwell near the surface, and daemons and balrons to guard the depths. Now blood flowed freely in Akalabeth, and foul creatures soon came to roam near the surface. Mondain cast such sickness and pestilence upon Akalabeth, that both man and beast lived in constant fear. Thus was the Dark Age of Akalabeth."; }
 			else if ( book.BookTitle == "The Lost Land" ){ book.BookText = "Although I, myself, failed in my search for the Lost Continent, I bring the story often told by the minstrels who roam the land, in hope that it will aid in thy quest...Many, many years ago, there lived a strong and sensitive people who inhabited the continent of Ambrosia. These people developed great powers over the forces of nature, and 'tis rumored that even the power to change one's physical being rested within the realms of their knowledge. From these stories grew the legends of the magic shrines of Ambrosia. The land prospered as the years passed, and the strange power grew in strength. Then, without warning, there was a great and violent upheaval, and the earth sank suddenly into the sea. A great whirlpool pulled the land beneath the depths of the waters. The whirlpool no longer exists, yet many claim to have found a moongate to the lost land of Ambrosia."; }
