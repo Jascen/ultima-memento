@@ -1,6 +1,9 @@
 using System;
-using Server.Targeting;
 using System.Collections;
+using System.Collections.Generic;
+using Server.Items;
+using Server.Mobiles;
+using Server.Targeting;
 
 namespace Server.Spells.Jester
 {
@@ -13,7 +16,7 @@ namespace Server.Spells.Jester
 					IconGraphic = 20747,
 					Name = "Insult",
 					PowerWords = "You know what?",
-					Description = "Get ready to deal a sharp tongued insult! Although your words won't have them slipping on their tears, it will demoralize them to the point where their mana will begin to fade as they reflect on their hurt feelings. The duration of the decline, as well as how much mana is lost each second, is dependent on your jester skills.",
+					Description = "Get ready to deal a sharp tongued insult! It will demoralize your target to the point where their mana begins to fade as they reflect on their hurt feelings. The duration of the decline, as well as how much mana is lost, is dependent on your jester skills.<br><br>Hat: aim at a trick hat to be heard from the other hat. Every foe within 6 tiles takes one step toward it.",
 					ManaCost = 60,
 					TithingCost = 40,
 					MinSkill = 10,
@@ -32,11 +35,13 @@ namespace Server.Spells.Jester
 		{
 		}
 
+		private const int HatRange = 6;
+
 		private static Hashtable m_Table = new Hashtable();
 
 		public override void OnCast()
 		{
-			Caster.Target = new InternalTarget( this );
+			Caster.Target = new TrickTarget( this, 12, TargetFlags.Harmful, Target, TargetHat );
 		}
 
 		public static bool HasEffect( Mobile m )
@@ -72,22 +77,66 @@ namespace Server.Spells.Jester
 
 				t.Start();
 
-				Caster.Say( GetInsult() );
-
-				switch ( Utility.Random( 3 ))
-				{
-					case 0: Caster.PlaySound( Caster.Female ? 794 : 1066 ); break;
-					case 1: Caster.PlaySound( Caster.Female ? 801 : 1073 ); break;
-					case 2: Caster.PlaySound( 792 ); break;
-				};
-
-				if ( Utility.RandomBool() ){ Effects.PlaySound( m.Location, m.Map, m.Female ? 0x31B : 0x42B ); m.Say( "*groans*" ); }
-				else { Effects.PlaySound( m.Location, m.Map, m.Female ? 0x338 : 0x44A ); m.Say( "*growls*" ); }
+				SayInsult();
+				React( m );
 
 				m.SendMessage( "You have been quite insulted!" );
 			}
+		}
 
-			FinishSequence();
+		private void TargetHat( LinkedHat hat )
+		{
+			if ( !CheckSequence() )
+				return;
+
+			LinkedHat exit = hat.Partner;
+			List<Mobile> targets = GetEnemies( Caster, exit, HatRange, false );
+
+			// The nearest move first, so that they are out of the way of those behind them
+			targets.Sort( ( a, b ) => a.GetDistanceToSqrt( exit ).CompareTo( b.GetDistanceToSqrt( exit ) ) );
+
+			SayInsult();
+
+			foreach ( Mobile m in targets )
+			{
+				Caster.DoHarmful( m, true );
+				React( m );
+				StepToward( m, exit );
+			}
+		}
+
+		private static void StepToward( Mobile m, LinkedHat hat )
+		{
+			BaseCreature creature = m as BaseCreature;
+
+			if ( m.Deleted || m.Frozen || m.Paralyzed || m.CantWalk || ( creature != null && creature.DisallowAllMoves ) )
+				return;
+
+			if ( m.X == hat.X && m.Y == hat.Y )
+				return;
+
+			Direction d = m.GetDirectionTo( hat );
+
+			m.Direction = d; // A move in any other direction than the current one would only turn
+			m.Move( d );
+		}
+
+		private void SayInsult()
+		{
+			Caster.Say( GetInsult() );
+
+			switch ( Utility.Random( 3 ))
+			{
+				case 0: Caster.PlaySound( Caster.Female ? 794 : 1066 ); break;
+				case 1: Caster.PlaySound( Caster.Female ? 801 : 1073 ); break;
+				case 2: Caster.PlaySound( 792 ); break;
+			};
+		}
+
+		private static void React( Mobile m )
+		{
+			if ( Utility.RandomBool() ){ Effects.PlaySound( m.Location, m.Map, m.Female ? 0x31B : 0x42B ); m.Say( "*groans*" ); }
+			else { Effects.PlaySound( m.Location, m.Map, m.Female ? 0x338 : 0x44A ); m.Say( "*growls*" ); }
 		}
 
 		public static string GetInsult()
@@ -234,29 +283,6 @@ namespace Server.Spells.Jester
 				{
 					m_Owner.Mana -= m_Loss;
 				}
-			}
-		}
-
-		private class InternalTarget : Target
-		{
-			private Insult m_Owner;
-
-			public InternalTarget( Insult owner ) : base( 12, false, TargetFlags.Harmful )
-			{
-				m_Owner = owner;
-			}
-
-			protected override void OnTarget( Mobile from, object o )
-			{
-				if ( o is Mobile )
-				{
-					m_Owner.Target( (Mobile)o );
-				}
-			}
-
-			protected override void OnTargetFinish( Mobile from )
-			{
-				m_Owner.FinishSequence();
 			}
 		}
 	}

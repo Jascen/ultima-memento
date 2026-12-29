@@ -15,7 +15,7 @@ namespace Server.Spells.Jester
             Insult.SpellInfo.SpellDefinition,
             JumpAround.SpellInfo.SpellDefinition,
             PoppingBalloon.SpellInfo.SpellDefinition,
-            RabbitInAHat.SpellInfo.SpellDefinition,
+            HatTrick.SpellInfo.SpellDefinition,
             SeltzerBottle.SpellInfo.SpellDefinition,
             SurpriseGift.SpellInfo.SpellDefinition,
         };

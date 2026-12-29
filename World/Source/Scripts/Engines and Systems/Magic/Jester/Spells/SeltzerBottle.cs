@@ -1,11 +1,15 @@
 using System;
 using Server.Targeting;
 using Server.Items;
+using Server.Mobiles;
+using Server.Network;
 
 namespace Server.Spells.Jester
 {
 	public class SeltzerBottle : JesterSpell
 	{
+		private const int HatRange = 2;
+
 		public static readonly SpellInfo SpellInfo = new SpellInfo(
 				new SpellDefinition
 				{
@@ -13,11 +17,11 @@ namespace Server.Spells.Jester
 					IconGraphic = 20755,
 					Name = "Seltzer Bottle",
 					PowerWords = "Are you thirsty?",
-					Description = "Offer your audience a drink, and they will probably not ask you again. This will spray a target with freezing water, where the effectiveness is dependent on your jester skills, and it may have the potential to cover the ground in ice cold water.",
+					Description = "Offer a refreshing drink that heals yourself, another player, or a pet. The better your jester skills, the more they are healed. It cannot help those who are poisoned or mortally wounded.<br><br>Hat: aim at a trick hat to spray from the other hat, healing every friend within 2 tiles of it for half as much.",
 					ManaCost = 20,
 					TithingCost = 50,
 					MinSkill = 10,
-					TargetType = TargetFlags.Harmful
+					TargetType = TargetFlags.Beneficial
 				},
 				-1,
 				0
@@ -40,62 +44,81 @@ namespace Server.Spells.Jester
 				case 1: Caster.PlaySound( Caster.Female ? 801 : 1073 ); break;
 			}
 
-			Caster.Target = new InternalTarget( this );
+			Caster.Target = new TrickTarget( this, 10, TargetFlags.Beneficial, Target, TargetHat );
 		}
 
-		public override bool DelayedDamage{ get{ return true; } }
-
-		public void Target( Mobile m )
+		private void Target( Mobile m )
 		{
-			if ( !Caster.CanSee( m ) )
+			if ( !IsFriend( m ) )
 			{
-				Caster.SendLocalizedMessage( 500237 ); // Target can not be seen.
+				Caster.SendMessage( "That trick is only for your friends." );
 			}
-			else if ( CheckHSequence( m ) )
+			else if ( m is Golem )
 			{
-				int damage = 1 + (int)( (Caster.Skills[SkillName.Begging].Value / 5) + (Caster.Skills[SkillName.Psychology].Value / 3) );
-				Caster.MovingParticles( m, 0x3818, 7, 0, false, false, 0x84B, 0, 0 );
-				Caster.PlaySound( 0x025 );
-				Effects.SendLocationEffect( m.Location, m.Map, 0x23B2, 20 );
-
-				if ( Caster.Skills[SkillName.Begging].Value >= Utility.RandomMinMax( 50, 300 ) && m != null )
-				{
-					int goo = 0;
-
-					foreach ( Item splash in m.GetItemsInRange( 10 ) ){ if ( splash is MonsterSplatter ){ goo++; } }
-
-					if ( goo == 0 )
-					{
-						Point3D p = m.Location;
-						MonsterSplatter.AddSplatter( p.X, p.Y, p.Z, m.Map, p, Caster, "freezing water", 296, 0 );
-					}
-				}
-
-				AOS.Damage( m, Caster, damage, 50, 0, 50, 0, 0 );
+				Caster.LocalOverheadMessage( MessageType.Regular, 0x3B2, 500951 ); // You cannot heal that.
 			}
-
-			FinishSequence();
+			else if ( m.IsDeadBondedPet )
+			{
+				Caster.SendLocalizedMessage( 1060177 ); // You cannot heal a creature that is already dead!
+			}
+			else if ( m.Poisoned || MortalStrike.IsWounded( m ) )
+			{
+				Caster.LocalOverheadMessage( MessageType.Regular, 0x22, ( Caster == m ) ? 1005000 : 1010398 );
+			}
+			else if ( CheckBSequence( m ) )
+			{
+				SpellHelper.Turn( Caster, m );
+				Squirt( m );
+				Refresh( m, GetHealing() );
+			}
 		}
 
-		private class InternalTarget : Target
+		private void TargetHat( LinkedHat hat )
 		{
-			private SeltzerBottle m_Owner;
+			if ( !CheckSequence() )
+				return;
 
-			public InternalTarget( SeltzerBottle owner ) : base( Core.ML ? 10 : 12, false, TargetFlags.Harmful )
-			{
-				m_Owner = owner;
-			}
+			LinkedHat exit = hat.Partner;
 
-			protected override void OnTarget( Mobile from, object o )
-			{
-				if ( o is Mobile )
-					m_Owner.Target( (Mobile)o );
-			}
+			SpellHelper.Turn( Caster, hat );
+			Squirt( hat );
+			Effects.SendLocationEffect( exit.Location, exit.Map, 0x23B2, 20 );
 
-			protected override void OnTargetFinish( Mobile from )
+			foreach ( Mobile m in GetMobiles( exit, HatRange, true, CanRefresh ) )
 			{
-				m_Owner.FinishSequence();
+				Caster.DoBeneficial( m );
+				Refresh( m, GetHealing() / 2 );
 			}
+		}
+
+		private bool CanRefresh( Mobile m )
+		{
+			return IsFriend( m )
+				&& !( m is Golem )
+				&& !m.IsDeadBondedPet
+				&& !m.Poisoned
+				&& !MortalStrike.IsWounded( m )
+				&& Caster.CanBeBeneficial( m, false );
+		}
+
+		private int GetHealing()
+		{
+			int healing = 1 + (int)( (Caster.Skills[SkillName.Begging].Value / 5) + (Caster.Skills[SkillName.Psychology].Value / 5) );
+
+			return MyServerSettings.PlayerLevelMod( healing, Caster );
+		}
+
+		private void Squirt( IEntity to )
+		{
+			Effects.SendMovingParticles( Caster, to, 0x3818, 7, 0, false, false, 0x84B, 0, 0, 0, 0, 0 );
+			Caster.PlaySound( 0x025 );
+		}
+
+		private void Refresh( Mobile m, int amount )
+		{
+			SpellHelper.Heal( amount, m, Caster );
+			m.FixedParticles( 0x376A, 9, 32, 5030, EffectLayer.Waist );
+			m.PlaySound( 0x202 );
 		}
 	}
 }

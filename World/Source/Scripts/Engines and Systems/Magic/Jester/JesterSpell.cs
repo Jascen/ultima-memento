@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
 using Server;
 using Server.Spells;
 using Server.Network;
 using Server.Items;
+using Server.Mobiles;
+using Server.Targeting;
 
 namespace Server.Spells.Jester
 {
@@ -124,6 +127,123 @@ namespace Server.Spells.Jester
 		public override int GetMana()
 		{
 			return RequiredMana;
+		}
+
+		// Shared by the tricks that deal a single direct hit
+		protected int GetHitDamage()
+		{
+			return 1 + (int)( (Caster.Skills[SkillName.Begging].Value / 5) + (Caster.Skills[SkillName.Psychology].Value / 3) );
+		}
+
+		// Players never fight each other here, so every player and player's pet is a friend
+		public static bool IsFriend( Mobile m )
+		{
+			if ( m is PlayerMobile )
+				return true;
+
+			BaseCreature creature = m as BaseCreature;
+
+			return creature != null && creature.GetMaster() is PlayerMobile;
+		}
+
+		// For indirect effects. Bystanders are left out so that an area effect never makes the caster a criminal
+		public static bool IsEnemy( Mobile caster, Mobile m )
+		{
+			return caster != m
+				&& m.Alive
+				&& !m.Blessed
+				&& !IsFriend( m )
+				&& caster.CanBeHarmful( m, false )
+				&& SpellHelper.ValidIndirectTarget( caster, m )
+				&& !caster.IsHarmfulCriminal( m );
+		}
+
+		public static List<Mobile> GetEnemies( Mobile caster, IEntity center, int range, bool checkLOS )
+		{
+			return GetMobiles( center, range, checkLOS, m => IsEnemy( caster, m ) );
+		}
+
+		protected static List<Mobile> GetMobiles( IEntity center, int range, bool checkLOS, Predicate<Mobile> filter )
+		{
+			List<Mobile> list = new List<Mobile>();
+			Map map = center.Map;
+
+			if ( map == null || map == Map.Internal )
+				return list;
+
+			IPooledEnumerable eable = map.GetMobilesInRange( center.Location, range );
+
+			foreach ( Mobile m in eable )
+			{
+				if ( filter( m ) && ( !checkLOS || map.LineOfSight( (object)center, (object)m ) ) )
+					list.Add( m );
+			}
+
+			eable.Free();
+
+			return list;
+		}
+
+		protected static void ShowPuff( Point3D loc, Map map )
+		{
+			Effects.SendLocationParticles( EffectItem.Create( loc, map, EffectItem.DefaultDuration ), 0x3728, 8, 20, 0, 0, 5042, 0 );
+		}
+
+		protected bool CheckFoe( Mobile m )
+		{
+			if ( !IsFriend( m ) )
+				return true;
+
+			Caster.SendMessage( "That trick is only for your foes." );
+			return false;
+		}
+
+		// Clicking a mobile always counts as the mobile, and clicking a trick hat or its tile counts as the hat
+		protected class TrickTarget : Target
+		{
+			private readonly JesterSpell m_Spell;
+			private readonly Action<Mobile> m_OnMobile;
+			private readonly Action<LinkedHat> m_OnHat;
+			private readonly Action<IPoint3D> m_OnGround;
+
+			public TrickTarget( JesterSpell spell, int range, TargetFlags flags, Action<Mobile> onMobile, Action<LinkedHat> onHat )
+				: this( spell, range, flags, onMobile, onHat, null )
+			{
+			}
+
+			public TrickTarget( JesterSpell spell, int range, TargetFlags flags, Action<Mobile> onMobile, Action<LinkedHat> onHat, Action<IPoint3D> onGround )
+				: base( range, true, flags )
+			{
+				m_Spell = spell;
+				m_OnMobile = onMobile;
+				m_OnHat = onHat;
+				m_OnGround = onGround;
+			}
+
+			protected override void OnTarget( Mobile from, object o )
+			{
+				Mobile m = o as Mobile;
+
+				if ( m != null )
+				{
+					m_OnMobile( m );
+					return;
+				}
+
+				LinkedHat hat = LinkedHat.Find( from, o );
+
+				if ( hat != null )
+					m_OnHat( hat );
+				else if ( m_OnGround != null && o is IPoint3D )
+					m_OnGround( (IPoint3D)o );
+				else
+					from.SendMessage( "You must target someone or a trick hat." );
+			}
+
+			protected override void OnTargetFinish( Mobile from )
+			{
+				m_Spell.FinishSequence();
+			}
 		}
 
 		public static int Buff( Mobile m, string category )

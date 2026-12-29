@@ -1,11 +1,16 @@
 using System;
 using System.Collections.Generic;
+using Server.Items;
 using Server.Targeting;
 
 namespace Server.Spells.Jester
 {
 	public class CanOfSnakes : JesterSpell
 	{
+		private const int BiteCount = 6;
+		private const int HatRange = 3;
+		private const int LethalRange = 2;
+
 		private static readonly Dictionary<Mobile, Timer> m_Table = new Dictionary<Mobile, Timer>();
 
 		public static readonly SpellInfo SpellInfo = new SpellInfo(
@@ -15,7 +20,7 @@ namespace Server.Spells.Jester
 					IconGraphic = 20749,
 					Name = "Can of Snakes",
 					PowerWords = "How about some nuts?",
-					Description = "Offer your foe a can of nuts, only for venomous snakes to burst out instead. The target is struck with poison damage, and the snakes will continue to bite them for another 10 seconds. The better your jester skills, the more damage is dealt. Opening another can on the same target will restart the biting.",
+					Description = "Offer your foe a can of nuts, only for venomous snakes to burst out. The target is struck with poison damage, poisoned, and bitten every second for 6 seconds. Your jester skills improve all three, and Poisoning strengthens the poison, which is deadliest within 2 tiles of you. Another can restarts the biting.<br><br>Hat: aim at a trick hat to strike every foe within 3 tiles of the other hat once. Only a foe standing on that hat is poisoned.",
 					ManaCost = 40,
 					TithingCost = 200,
 					MinSkill = 10,
@@ -36,30 +41,20 @@ namespace Server.Spells.Jester
 
 		public override void OnCast()
 		{
-			Caster.Target = new InternalTarget( this );
+			Caster.Target = new TrickTarget( this, 10, TargetFlags.Harmful, Target, TargetHat );
 		}
 
-		public void Target( Mobile m )
+		private void Target( Mobile m )
 		{
-			if ( !Caster.CanSee( m ) )
+			if ( CheckFoe( m ) && CheckHSequence( m ) )
 			{
-				Caster.SendLocalizedMessage( 500237 ); // Target can not be seen.
-			}
-			else if ( CheckHSequence( m ) )
-			{
-				m.FixedParticles( 0x374A, 10, 15, 5021, EffectLayer.Waist );
-				m.PlaySound( 0x205 );
-
-				double begging = Caster.Skills[SkillName.Begging].Value;
-				double psychology = Caster.Skills[SkillName.Psychology].Value;
-
-				int damage = 1 + (int)( (begging / 5) + (psychology / 4) );
-				int biteDamage = 2 + (int)( (begging + psychology) / 15 );
-
-				AOS.Damage( m, Caster, damage, 0, 0, 0, 100, 0 );
+				SpellHelper.Turn( Caster, m );
+				Strike( m, true );
 
 				if ( m.Alive && !m.Deleted )
 				{
+					int biteDamage = 2 + (int)( (Caster.Skills[SkillName.Begging].Value + Caster.Skills[SkillName.Psychology].Value) / 15 );
+
 					RemoveEffect( m );
 
 					Timer t = new BiteTimer( Caster, m, biteDamage );
@@ -69,11 +64,59 @@ namespace Server.Spells.Jester
 					m.SendMessage( "Venomous snakes are biting you!" );
 				}
 
-				Caster.PlaySound( Caster.Female ? 793 : 1065 );
-				Caster.Say( "*gasp!*" );
+				Gasp();
+			}
+		}
+
+		private void TargetHat( LinkedHat hat )
+		{
+			if ( !CheckSequence() )
+				return;
+
+			LinkedHat exit = hat.Partner;
+
+			SpellHelper.Turn( Caster, hat );
+			ShowPuff( hat.Location, hat.Map );
+			ShowPuff( exit.Location, exit.Map );
+
+			foreach ( Mobile m in GetEnemies( Caster, exit, HatRange, true ) )
+			{
+				Caster.DoHarmful( m, true );
+				Strike( m, exit.IsUnder( m ) );
 			}
 
-			FinishSequence();
+			Gasp();
+		}
+
+		private void Strike( Mobile m, bool poison )
+		{
+			int damage = 1 + (int)( (Caster.Skills[SkillName.Begging].Value / 5) + (Caster.Skills[SkillName.Psychology].Value / 4) );
+
+			m.FixedParticles( 0x374A, 10, 15, 5021, EffectLayer.Waist );
+			m.PlaySound( 0x205 );
+			AOS.Damage( m, Caster, damage, 0, 0, 0, 100, 0 );
+
+			if ( poison && m.Alive && !m.Deleted )
+				m.ApplyPoison( Caster, GetPoison( m ) );
+		}
+
+		// Same levels as the Poison spell, with the average jester skill in place of Magery
+		private Poison GetPoison( Mobile m )
+		{
+			double jester = ( Caster.Skills[SkillName.Begging].Value + Caster.Skills[SkillName.Psychology].Value ) / 2;
+			Poison poison = PoisonImpl.GetLevelFor( Caster, jester );
+
+			// Lethal also needs the jester to be close, even when the snakes come out of a trick hat
+			if ( poison == Poison.Lethal && !Caster.InRange( m, LethalRange ) )
+				return Poison.Deadly;
+
+			return poison;
+		}
+
+		private void Gasp()
+		{
+			Caster.PlaySound( Caster.Female ? 793 : 1065 );
+			Caster.Say( "*gasp!*" );
 		}
 
 		public static void RemoveEffect( Mobile m )
@@ -93,7 +136,7 @@ namespace Server.Spells.Jester
 			private readonly Mobile m_Target;
 			private readonly int m_Damage;
 
-			public BiteTimer( Mobile from, Mobile target, int damage ) : base( TimeSpan.FromSeconds( 1 ), TimeSpan.FromSeconds( 1 ), 5 )
+			public BiteTimer( Mobile from, Mobile target, int damage ) : base( TimeSpan.FromSeconds( 1 ), TimeSpan.FromSeconds( 1 ), BiteCount )
 			{
 				m_From = from;
 				m_Target = target;
@@ -107,7 +150,8 @@ namespace Server.Spells.Jester
 				if ( !m_Table.TryGetValue( m_Target, out current ) || current != this )
 					return;
 
-				if ( m_From.Deleted || m_Target.Deleted || !m_Target.Alive || m_Target.Blessed || m_Target.Map == null || m_Target.Map == Map.Internal )
+				// CanBeHarmful covers either side being dead, deleted or blessed. The internal map means logged out
+				if ( m_From.Map == null || m_From.Map == Map.Internal || m_Target.Map == null || m_Target.Map == Map.Internal || !m_From.CanBeHarmful( m_Target, false ) )
 				{
 					RemoveEffect( m_Target );
 					return;
@@ -120,27 +164,6 @@ namespace Server.Spells.Jester
 				m_Target.FixedParticles( 0x374A, 10, 15, 5021, EffectLayer.Waist );
 				m_Target.PlaySound( 0xDB );
 				AOS.Damage( m_Target, m_From, m_Damage, 0, 0, 0, 100, 0 );
-			}
-		}
-
-		private class InternalTarget : Target
-		{
-			private readonly CanOfSnakes m_Owner;
-
-			public InternalTarget( CanOfSnakes owner ) : base( Core.ML ? 10 : 12, false, TargetFlags.Harmful )
-			{
-				m_Owner = owner;
-			}
-
-			protected override void OnTarget( Mobile from, object o )
-			{
-				if ( o is Mobile )
-					m_Owner.Target( (Mobile)o );
-			}
-
-			protected override void OnTargetFinish( Mobile from )
-			{
-				m_Owner.FinishSequence();
 			}
 		}
 	}

@@ -17,7 +17,7 @@ namespace Server.Spells.Jester
 					IconGraphic = 20751,
 					Name = "Clowns",
 					PowerWords = "Get ready for the show!",
-					Description = "Fool your audience by creating illusions of yourself, which may help you sneak away or distract one from yourself. Your illusions will vary in duration and amount, depending on your jester skills.",
+					Description = "Fool your audience by creating illusions of yourself, which may help you sneak away or distract one from yourself. Your illusions will vary in duration and amount, depending on your jester skills.<br><br>Hat: perform this within 1 tile of a trick hat, and the illusions appear at the other hat and stay there.",
 					ManaCost = 25,
 					TithingCost = 50,
 					MinSkill = 10,
@@ -66,12 +66,14 @@ namespace Server.Spells.Jester
 			}
 			else if ( CheckSequence() )
 			{
-				Effects.SendLocationParticles( EffectItem.Create( Caster.Location, Caster.Map, EffectItem.DefaultDuration ), 0x3728, 8, 20, 0, 0, 5042, 0 );
+				LinkedHat hat = LinkedHat.FindNear( Caster, Caster.Location, Caster.Map, 1 );
+
+				ShowPuff( Caster.Location, Caster.Map );
 
 				Caster.PlaySound( Caster.Female ? 780 : 1051 );
 				Caster.Say( "*applauds*" );
 
-				new Clown( Caster ).MoveToWorld( Caster.Location, Caster.Map );
+				PlaceClown( hat, 0 );
 
 				int qty = 0;
 
@@ -81,11 +83,38 @@ namespace Server.Spells.Jester
 				if ( qty > ( ( Caster.FollowersMax - Caster.Followers - 1 ) ) )
 					qty = Caster.FollowersMax - Caster.Followers;
 
-				if ( qty > 0 ){ new Clown( Caster ).MoveToWorld( Caster.Location, Caster.Map ); }
-				if ( qty > 1 ){ new Clown( Caster ).MoveToWorld( Caster.Location, Caster.Map ); }
+				if ( qty > 0 ){ PlaceClown( hat, 1 ); }
+				if ( qty > 1 ){ PlaceClown( hat, 2 ); }
 			}
 
 			FinishSequence();
+		}
+
+		private void PlaceClown( LinkedHat hat, int index )
+		{
+			Clown clown = new Clown( Caster );
+
+			if ( hat == null )
+			{
+				clown.MoveToWorld( Caster.Location, Caster.Map );
+				return;
+			}
+
+			LinkedHat exit = hat.Partner;
+			Point3D loc = exit.Location;
+
+			// These never move, so spread them out or they would look like a single clown
+			if ( index > 0 )
+			{
+				Point3D side = new Point3D( loc.X + ( index == 1 ? 1 : -1 ), loc.Y, loc.Z );
+
+				if ( exit.Map.CanFit( side.X, side.Y, side.Z, 16, false, false ) )
+					loc = side;
+			}
+
+			clown.CantWalk = true;
+			clown.MoveToWorld( loc, exit.Map );
+			ShowPuff( loc, exit.Map );
 		}
 	}
 }
@@ -230,7 +259,11 @@ namespace Server.Mobiles
 			// Clones only follow their owners
 			Mobile master = m_Mobile.SummonMaster;
 
-			if ( master != null && master.Map == m_Mobile.Map && master.InRange( m_Mobile, m_Mobile.RangePerception ) )
+			if ( m_Mobile.CantWalk )
+			{
+				// Sent through a trick hat, so it stays there
+			}
+			else if ( master != null && master.Map == m_Mobile.Map && master.InRange( m_Mobile, m_Mobile.RangePerception ) )
 			{
 				int iCurrDist = (int)m_Mobile.GetDistanceToSqrt( master );
 				bool bRun = (iCurrDist > 5);

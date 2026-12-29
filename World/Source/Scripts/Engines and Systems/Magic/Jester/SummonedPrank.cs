@@ -17,27 +17,38 @@ namespace Server.Mobiles
 		public override bool DeleteCorpseOnDeath { get { return true; } }
 		public override bool DeleteOnRelease{ get{ return true; } }
 
-		[Constructable]
-		public SummonedPrank( Mobile owner, int time, int damage, int range, int type ): base( AIType.AI_Melee, FightMode.Closest, 10, 1, 0.3, 0.6 )
+		public const int FollowerSlots = 3;
+		private const int HatRange = 2;
+
+		private SummonedPrank( Mobile owner, int time, int range, int slots ): base( AIType.AI_Melee, FightMode.Closest, 10, 1, 0.3, 0.6 )
 		{
-			Name = "a prank";
+			Name = "a balloon";
+			Body = 1026;
+			Hue = Utility.RandomList( 0xB3D, 0xB3E, 0xB3F, 0xB40, 0xAD1, 0x9A2, 0x94C, 0x916, 0x947, 0x92E, 0x88E, 0x855 );
+			NameHue = 0x3B2;
 
 			Timer.DelayCall( TimeSpan.FromSeconds( (double)(time) ), new TimerCallback( Delete ) );
 
-			NameHue = 0x3B2;
+			int damage = Server.Spells.Jester.JesterSpell.Buff( owner, "hurts" );
 
+			// Strength is the explosion's damage and dexterity its range
 			SetStr( damage );
 			SetDex( range );
-			SetInt( 10+type );
+			SetInt( 10 );
 
 			SetHits( damage );
 			SetMana( 0 );
 
+			DamageMin = 0;
+			DamageMax = 0;
+			PhysicalDamage = 100;
+			VirtualArmor = 0;
+
 			Fame = 0;
 			Karma = 0;
-			ControlSlots = 3;
-
-			if ( type > 0 ){ CantWalk = true; }
+			ControlSlots = slots;
+			ControlMaster = owner;
+			Controlled = true;
 		}
 
 		public override bool IsScaredOfScaryThings{ get{ return false; } }
@@ -49,44 +60,56 @@ namespace Server.Mobiles
 
 		private bool m_Triggered;
 
-		public static void MakePrankster( Mobile from, Point3D p, string name, int body, int hue, int move )
+		// Floats toward the target and explodes on its first attack
+		public static void SendBalloon( Mobile from, Mobile target )
 		{
 			Map map = from.Map;
+			Point3D loc = from.Location;
 
-			int TotalTime = Server.Spells.Jester.JesterSpell.Buff( from, "time" );
-			int TotalBuff = Server.Spells.Jester.JesterSpell.Buff( from, "hurts" );
-			int TotalRange = Server.Spells.Jester.JesterSpell.Buff( from, "range" );
+			int time = Server.Spells.Jester.JesterSpell.Buff( from, "time" );
+			int range = Server.Spells.Jester.JesterSpell.Buff( from, "range" );
 
-			BaseCreature prank = new SummonedPrank( from, TotalTime, TotalBuff, TotalRange, move );
+			SummonedPrank prank = new SummonedPrank( from, time, range, FollowerSlots );
 
 			bool validLocation = false;
-			Point3D loc = p;
 
 			for ( int j = 0; !validLocation && j < 10; ++j )
 			{
-				int x = p.X + Utility.Random( 3 ) - 1;
-				int y = p.Y + Utility.Random( 3 ) - 1;
+				int x = from.X + Utility.Random( 3 ) - 1;
+				int y = from.Y + Utility.Random( 3 ) - 1;
 				int z = map.GetAverageZ( x, y );
 
-				if ( validLocation = map.CanFit( x, y, p.Z, 16, false, false ) )
-					loc = new Point3D( x, y, p.Z );
+				if ( validLocation = map.CanFit( x, y, from.Z, 16, false, false ) )
+					loc = new Point3D( x, y, from.Z );
 				else if ( validLocation = map.CanFit( x, y, z, 16, false, false ) )
 					loc = new Point3D( x, y, z );
 			}
 
-			prank.Name = name;
-			prank.Hue = hue;
-			prank.Body = body;
-
-			prank.DamageMin = 0;
-			prank.DamageMax = 0;
-			prank.PhysicalDamage = 100;
-			prank.VirtualArmor = 0;
-			prank.ControlMaster = from;
-			prank.Controlled = true;
-			prank.ControlOrder = OrderType.Guard;
-
 			prank.MoveToWorld( loc, map );
+			prank.ControlTarget = target;
+			prank.ControlOrder = OrderType.Attack;
+			prank.Combatant = target;
+		}
+
+		// Comes out of a trick hat and explodes there a moment later
+		public static void PopBalloon( Mobile from, Item hat )
+		{
+			SummonedPrank prank = new SummonedPrank( from, 5, HatRange, 0 );
+
+			prank.CantWalk = true;
+			prank.ControlOrder = OrderType.Stay;
+			prank.MoveToWorld( hat.Location, hat.Map );
+
+			Timer.DelayCall( TimeSpan.FromSeconds( 1.0 ), delegate { BlowUp( prank ); } );
+		}
+
+		// Swings that miss have no event of their own, so being in reach of the target counts as the attack
+		public override void OnThink()
+		{
+			base.OnThink();
+
+			if ( !Deleted && ControlOrder == OrderType.Attack && ControlTarget != null && ControlTarget.Alive && InRange( ControlTarget, 1 ) && InLOS( ControlTarget ) )
+				BlowUp( this );
 		}
 
 		public override void OnGaveMeleeAttack( Mobile defender )
@@ -109,51 +132,35 @@ namespace Server.Mobiles
 
 		private static void BlowUp( SummonedPrank from )
 		{
-			Map map = from.Map;
-			if ( map != null && from != null )
+			if ( from.Deleted || from.m_Triggered )
+				return;
+
+			from.m_Triggered = true;
+
+			Mobile master = from.GetMaster();
+
+			// The internal map means that the jester logged out
+			if ( master != null && master.Map != null && master.Map != Map.Internal )
 			{
-				if ( from.m_Triggered ) return;
+				Effects.SendLocationParticles( EffectItem.Create( from.Location, from.Map, EffectItem.DefaultDuration ), 0x3709, 10, 30, 5052 );
+				Effects.PlaySound( from.Location, from.Map, 0x664 );
 
-				from.m_Triggered = true;
+				List<Mobile> targets = Server.Spells.Jester.JesterSpell.GetEnemies( master, from, from.RawDex, true );
+				Mobile chosen = from.ControlTarget;
 
-				Mobile master = from.GetMaster() ?? from;
-				List<Mobile> targets = new List<Mobile>();
-				foreach ( Mobile m in from.GetMobilesInRange( from.RawDex ) )
+				// The jester picked this one on purpose, so it is hit even if it would count as a bystander
+				if ( from.ControlOrder == OrderType.Attack && chosen != null && !targets.Contains( chosen ) && from.InRange( chosen, from.RawDex ) && from.InLOS( chosen ) && master.CanBeHarmful( chosen, false ) )
+					targets.Add( chosen );
+
+				foreach ( Mobile m in targets )
 				{
-					if ( from.InLOS( m ) && m.Alive && from.CanBeHarmful( m, false ) && SpellHelper.ValidIndirectTarget( master, m ) && !m.Blessed && from != m && from.ControlMaster != m && from.SummonMaster != m )
-						targets.Add( m );
+					master.DoHarmful( m, true );
+					Effects.SendLocationParticles( EffectItem.Create( m.Location, m.Map, EffectItem.DefaultDuration ), 0x3728, 8, 20, 0, 0, 5042, 0 );
+					AOS.Damage( m, master, from.RawStr, 0, 100, 0, 0, 0 );
 				}
-				for ( int i = 0; i < targets.Count; ++i )
-				{
-					Mobile m = targets[i];
-
-					int physDamage = 100;
-					int fireDamage = 0;
-					int coldDamage = 0;
-					int poisDamage = 0;
-					int nrgyDamage = 0;
-
-					if ( from.RawInt > 10 )
-					{
-						physDamage = 40;
-						fireDamage = 40;
-						coldDamage = 0;
-						poisDamage = 0;
-						nrgyDamage = 20;
-
-						Effects.SendLocationEffect( m.Location, m.Map, 0x3822, 60, 10, 0, 0 );
-						m.PlaySound( 0x307 );
-					}
-					else
-					{
-						Effects.SendLocationParticles( EffectItem.Create( m.Location, m.Map, EffectItem.DefaultDuration ), 0x3728, 8, 20, 0, 0, 5042, 0 );
-						m.PlaySound( 0x664 );
-					}
-					AOS.Damage( m, from, from.RawStr, physDamage, fireDamage, coldDamage, poisDamage, nrgyDamage );
-				}
-
-				from.Delete();
 			}
+
+			from.Delete();
 		}
 
 		public SummonedPrank( Serial serial ) : base( serial )

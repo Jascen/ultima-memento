@@ -1,4 +1,6 @@
 using System;
+using Server.Items;
+using Server.Mobiles;
 using Server.Targeting;
 
 namespace Server.Spells.Jester
@@ -12,7 +14,7 @@ namespace Server.Spells.Jester
 					IconGraphic = 20746,
 					Name = "Popping Balloon",
 					PowerWords = "Would you like a balloon?",
-					Description = "Everyong likes balloons, until they decide to play with one of yours. These balloons will float toward your foes, where it will be easily popped and thus cause a physically explosive force. The explosion is equitable to your jester skills, and the range of the explosion will also increase with those skilled as fools.",
+					Description = "Everyone likes balloons, until they get one of yours. It floats toward the foe you choose and bursts into flame as soon as it attacks or is struck. Your jester skills improve the damage and the size of the explosion.<br><br>Hat: aim at a trick hat to send the balloon through it. It bursts at the other hat, burning foes within 2 tiles.",
 					ManaCost = 20,
 					TithingCost = 100,
 					MinSkill = 10,
@@ -31,42 +33,43 @@ namespace Server.Spells.Jester
 		{
 		}
 
-		public override bool CheckCast()
-		{
-			if ( !base.CheckCast() )
-				return false;
-
-			if( (Caster.Followers + 3) > Caster.FollowersMax )
-			{
-				Caster.SendMessage( "You have too many followers to blow up a balloon." );
-				return false;
-			}
-
-			return true;
-		}
-
 		public override void OnCast()
 		{
-			Map map = Caster.Map;
+			Caster.Target = new TrickTarget( this, 10, TargetFlags.Harmful, Target, TargetHat );
+		}
 
-			Point3D p = Caster.Location;
+		private void Target( Mobile m )
+		{
+			if ( !CheckFoe( m ) || !SpellHelper.CheckTown( Caster, Caster ) )
+				return;
 
-			if ( SpellHelper.CheckTown( p, Caster ) && CheckSequence() )
+			if ( Caster.Followers + SummonedPrank.FollowerSlots > Caster.FollowersMax )
 			{
-				string FoolName = "a balloon";
-				int FoolHue = Utility.RandomList( 0xB3D, 0xB3E, 0xB3F, 0xB40, 0xAD1, 0x9A2, 0x94C, 0x916, 0x947, 0x92E, 0x88E, 0x855 );
-				int FoolBody = 1026;
-				int FoolFroze = 0;
-
-				Caster.Hidden = true;
-				Server.Mobiles.SummonedPrank.MakePrankster( Caster, p, FoolName, FoolBody, FoolHue, FoolFroze );
-				Caster.Hidden = false;
-
-				Caster.PlaySound( Caster.Female ? 794 : 1066 );
-				Caster.Say( "*giggles*" );
+				Caster.SendMessage( "You have too many followers to blow up a balloon." );
 			}
+			else if ( CheckHSequence( m ) )
+			{
+				SpellHelper.Turn( Caster, m );
+				SummonedPrank.SendBalloon( Caster, m );
+				Giggle();
+			}
+		}
 
-			FinishSequence();
+		private void TargetHat( LinkedHat hat )
+		{
+			if ( CheckSequence() )
+			{
+				SpellHelper.Turn( Caster, hat );
+				ShowPuff( hat.Location, hat.Map );
+				SummonedPrank.PopBalloon( Caster, hat.Partner );
+				Giggle();
+			}
+		}
+
+		private void Giggle()
+		{
+			Caster.PlaySound( Caster.Female ? 794 : 1066 );
+			Caster.Say( "*giggles*" );
 		}
 	}
 }

@@ -387,7 +387,7 @@ namespace Server
 		IntGainCooldown, // 0x9bc0 (39872)
 		StrGainCooldown, // 0x9bce (39886)
 		TigerStrength, // 0x9bc1 (39873)
-		AVAILABLE_2, // 0x9bc7 (39879)
+		SurpriseGift, // 0x9bc7 (39879)
 		AVAILABLE_3, // 0x9bc2 (39874)
 		AVAILABLE_4, // 0x9bb7 (39863)
 		AVAILABLE_5, // 0x9bca (39882)

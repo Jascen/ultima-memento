@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Server.Targeting;
 using Server.Items;
 
@@ -13,7 +14,7 @@ namespace Server.Spells.Jester
 					IconGraphic = 20748,
 					Name = "Flower Power",
 					PowerWords = "Want to smell the flower?",
-					Description = "It may be an ordinary flower, but smelling this flower will simply get you covered in acidic slime. The effectiveness of the slime is dependent on your jester skills, and it may have the potential to cover the ground in annoying splatter.",
+					Description = "Offer a foe a flower that sprays poisonous slime. The better your jester skills, the more damage is dealt. A foe standing on a trick hat takes double damage.<br><br>Hat: aim at a trick hat to spray from the other hat. A foe standing there takes double damage. If nobody is there, slime covers the ground around it and harms foes who step in it.",
 					ManaCost = 20,
 					TithingCost = 50,
 					MinSkill = 10,
@@ -40,62 +41,135 @@ namespace Server.Spells.Jester
 				case 1: Caster.PlaySound( Caster.Female ? 801 : 1073 ); break;
 			}
 
-			Caster.Target = new InternalTarget( this );
+			Caster.Target = new TrickTarget( this, 10, TargetFlags.Harmful, Target, TargetHat );
 		}
 
 		public override bool DelayedDamage{ get{ return true; } }
 
-		public void Target( Mobile m )
+		private void Target( Mobile m )
 		{
-			if ( !Caster.CanSee( m ) )
+			if ( CheckFoe( m ) && CheckHSequence( m ) )
 			{
-				Caster.SendLocalizedMessage( 500237 ); // Target can not be seen.
+				SpellHelper.Turn( Caster, m );
+				Squirt( m );
+				Splash( m, LinkedHat.IsOnHat( Caster, m ) );
 			}
-			else if ( CheckHSequence( m ) )
-			{
-				int damage = 1 + (int)( (Caster.Skills[SkillName.Begging].Value / 5) + (Caster.Skills[SkillName.Psychology].Value / 3) );
-				Caster.MovingParticles( m, 0x3818, 7, 0, false, false, 0xB44, 0, 0 );
-				Caster.PlaySound( 0x025 );
-				Effects.SendLocationEffect( m.Location, m.Map, 0x23B2, 20, 0xB50, 0 );
-
-				if ( Caster.Skills[SkillName.Begging].Value >= Utility.RandomMinMax( 50, 300 ) && m != null )
-				{
-					int goo = 0;
-
-					foreach ( Item splash in m.GetItemsInRange( 10 ) ){ if ( splash is MonsterSplatter ){ goo++; } }
-
-					if ( goo == 0 )
-					{
-						Point3D p = m.Location;
-						MonsterSplatter.AddSplatter( p.X, p.Y, p.Z, m.Map, p, Caster, "poisonous slime", 1167, 0 );
-					}
-				}
-
-				AOS.Damage( m, Caster, damage, 50, 0, 0, 50, 0 );
-			}
-
-			FinishSequence();
 		}
 
-		private class InternalTarget : Target
+		private void TargetHat( LinkedHat hat )
 		{
-			private FlowerPower m_Owner;
+			if ( !CheckSequence() )
+				return;
 
-			public InternalTarget( FlowerPower owner ) : base( Core.ML ? 10 : 12, false, TargetFlags.Harmful )
+			LinkedHat exit = hat.Partner;
+			List<Mobile> targets = GetEnemies( Caster, exit, 0, false );
+			targets.RemoveAll( m => !exit.IsUnder( m ) );
+
+			SpellHelper.Turn( Caster, hat );
+			Squirt( hat );
+
+			if ( targets.Count == 0 )
 			{
-				m_Owner = owner;
+				PoisonousPuddle.Spray( Caster, exit.Location, exit.Map );
+				return;
 			}
 
-			protected override void OnTarget( Mobile from, object o )
+			foreach ( Mobile m in targets )
 			{
-				if ( o is Mobile )
-					m_Owner.Target( (Mobile)o );
+				Caster.DoHarmful( m, true );
+				Splash( m, true );
+			}
+		}
+
+		private void Squirt( IEntity to )
+		{
+			Effects.SendMovingParticles( Caster, to, 0x3818, 7, 0, false, false, 0xB44, 0, 0, 0, 0, 0 );
+			Caster.PlaySound( 0x025 );
+		}
+
+		private void Splash( Mobile m, bool doubled )
+		{
+			int damage = GetHitDamage();
+
+			Effects.SendLocationEffect( m.Location, m.Map, 0x23B2, 20, 0xB50, 0 );
+			AOS.Damage( m, Caster, doubled ? damage * 2 : damage, 0, 0, 0, 100, 0 );
+		}
+	}
+}
+
+namespace Server.Items
+{
+	// Slime that only harms the jester's enemies
+	public class PoisonousPuddle : MonsterSplatter
+	{
+		private PoisonousPuddle( Mobile source ) : base( source )
+		{
+			Name = "poisonous slime"; // MonsterSplatter picks its damage by name
+			Hue = 1167;
+		}
+
+		public PoisonousPuddle( Serial serial ) : base( serial )
+		{
+		}
+
+		// Covers a tile and the 8 around it, replacing any puddles the caster already has there
+		public static void Spray( Mobile caster, Point3D center, Map map )
+		{
+			List<Item> old = new List<Item>();
+			IPooledEnumerable eable = map.GetItemsInRange( center, 1 );
+
+			foreach ( Item item in eable )
+			{
+				PoisonousPuddle puddle = item as PoisonousPuddle;
+
+				if ( puddle != null && puddle.Owner == caster )
+					old.Add( puddle );
 			}
 
-			protected override void OnTargetFinish( Mobile from )
+			eable.Free();
+
+			foreach ( Item item in old )
+				item.Delete();
+
+			Effects.PlaySound( center, map, 0x026 );
+
+			for ( int x = center.X - 1; x <= center.X + 1; ++x )
 			{
-				m_Owner.FinishSequence();
+				for ( int y = center.Y - 1; y <= center.Y + 1; ++y )
+				{
+					int z = center.Z;
+
+					if ( ( x != center.X || y != center.Y ) && !map.CanFit( x, y, z, 16, false, false ) )
+					{
+						z = map.GetAverageZ( x, y );
+
+						if ( Math.Abs( z - center.Z ) >= 16 || !map.CanFit( x, y, z, 16, false, false ) )
+							continue;
+					}
+
+					new PoisonousPuddle( caster ).MoveToWorld( new Point3D( x, y, z ), map );
+				}
 			}
+		}
+
+		public override bool OnMoveOver( Mobile m )
+		{
+			if ( Owner == null || !Spells.Jester.JesterSpell.IsEnemy( Owner, m ) )
+				return true;
+
+			return base.OnMoveOver( m );
+		}
+
+		public override void Serialize( GenericWriter writer )
+		{
+			base.Serialize( writer );
+			writer.Write( (int) 0 ); // version
+		}
+
+		public override void Deserialize( GenericReader reader )
+		{
+			base.Deserialize( reader ); // Also deletes it
+			int version = reader.ReadInt();
 		}
 	}
 }
