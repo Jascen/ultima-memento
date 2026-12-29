@@ -101,11 +101,10 @@ namespace Server.Mobiles
 		{
 			if ( this is PlayerBarkeeper ) return;
 
-			Container bank = this.BankBox;
 			if ( IsBlackMarket && MyServerSettings.BlackMarket() )
 			{
 				List<Item> belongings = new List<Item>();
-				foreach( Item i in bank.Items )
+				foreach( Item i in BankBox.Items )
 				{
 					belongings.Add(i);
 				}
