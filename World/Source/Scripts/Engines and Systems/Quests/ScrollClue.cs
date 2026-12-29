@@ -258,39 +258,42 @@ namespace Server.Items
 
 					Map shipMap = Worlds.GetMyDefaultTreasureMap( land );
 
-					switch ( Utility.Random( 31 ) )
+					if ( ScrollTrue == 1 ) // Otherwise the letter lies, and leads to a random spot at sea
 					{
-						case 0: loc = new Point3D(578, 1370, -5); shipMap = Map.Underworld; break;
-						case 1: loc = new Point3D(946, 821, -5); shipMap = Map.SavagedEmpire; break;
-						case 2: loc = new Point3D(969, 217, -5); shipMap = Map.SavagedEmpire; break;
-						case 3: loc = new Point3D(322, 661, -5); shipMap = Map.SavagedEmpire; break;
-						case 4: loc = new Point3D(760, 587, -5); shipMap = Map.IslesDread; break;
-						case 5: loc = new Point3D(200, 1056, -5); shipMap = Map.IslesDread; break;
-						case 6: loc = new Point3D(1232, 387, -5); shipMap = Map.IslesDread; break;
-						case 7: loc = new Point3D(528, 233, -5); shipMap = Map.IslesDread; break;
-						case 8: loc = new Point3D(504, 1931, -5); shipMap = Map.SerpentIsland; break;
-						case 9: loc = new Point3D(1472, 1776, -5); shipMap = Map.SerpentIsland; break;
-						case 10: loc = new Point3D(1560, 579, -5); shipMap = Map.SerpentIsland; break;
-						case 11: loc = new Point3D(1328, 144, -5); shipMap = Map.SerpentIsland; break;
-						case 12: loc = new Point3D(2312, 2299, -5); shipMap = Map.Lodor; break;
-						case 13: loc = new Point3D(2497, 3217, -5); shipMap = Map.Lodor; break;
-						case 14: loc = new Point3D(576, 3523, -5); shipMap = Map.Lodor; break;
-						case 15: loc = new Point3D(4352, 3768, -5); shipMap = Map.Lodor; break;
-						case 16: loc = new Point3D(4824, 1627, -5); shipMap = Map.Lodor; break;
-						case 17: loc = new Point3D(3208, 216, -5); shipMap = Map.Lodor; break;
-						case 18: loc = new Point3D(1112, 619, -5); shipMap = Map.Lodor; break;
-						case 19: loc = new Point3D(521, 2153, -5); shipMap = Map.Lodor; break;
-						case 20: loc = new Point3D(2920, 1643, -5); shipMap = Map.Lodor; break;
-						case 21: loc = new Point3D(320, 2288, -5); shipMap = Map.Sosaria; break;
-						case 22: loc = new Point3D(3343, 1842, -5); shipMap = Map.Sosaria; break;
-						case 23: loc = new Point3D(3214, 938, -5); shipMap = Map.Sosaria; break;
-						case 24: loc = new Point3D(4520, 1128, -5); shipMap = Map.Sosaria; break;
-						case 25: loc = new Point3D(4760, 2307, -5); shipMap = Map.Sosaria; break;
-						case 26: loc = new Point3D(3551, 2952, -5); shipMap = Map.Sosaria; break;
-						case 27: loc = new Point3D(1271, 2651, -5); shipMap = Map.Sosaria; break;
-						case 28: loc = new Point3D(744, 1304, -5); shipMap = Map.Sosaria; break;
-						case 29: loc = new Point3D(735, 555, -5); shipMap = Map.Sosaria; break;
-						case 30: loc = new Point3D(1824, 440, -5); shipMap = Map.Sosaria; break;
+						switch ( Utility.Random( 31 ) )
+						{
+							case 0: loc = new Point3D(578, 1370, -5); shipMap = Map.Underworld; break;
+							case 1: loc = new Point3D(946, 821, -5); shipMap = Map.SavagedEmpire; break;
+							case 2: loc = new Point3D(969, 217, -5); shipMap = Map.SavagedEmpire; break;
+							case 3: loc = new Point3D(322, 661, -5); shipMap = Map.SavagedEmpire; break;
+							case 4: loc = new Point3D(760, 587, -5); shipMap = Map.IslesDread; break;
+							case 5: loc = new Point3D(200, 1056, -5); shipMap = Map.IslesDread; break;
+							case 6: loc = new Point3D(1232, 387, -5); shipMap = Map.IslesDread; break;
+							case 7: loc = new Point3D(528, 233, -5); shipMap = Map.IslesDread; break;
+							case 8: loc = new Point3D(504, 1931, -5); shipMap = Map.SerpentIsland; break;
+							case 9: loc = new Point3D(1472, 1776, -5); shipMap = Map.SerpentIsland; break;
+							case 10: loc = new Point3D(1560, 579, -5); shipMap = Map.SerpentIsland; break;
+							case 11: loc = new Point3D(1328, 144, -5); shipMap = Map.SerpentIsland; break;
+							case 12: loc = new Point3D(2312, 2299, -5); shipMap = Map.Lodor; break;
+							case 13: loc = new Point3D(2497, 3217, -5); shipMap = Map.Lodor; break;
+							case 14: loc = new Point3D(576, 3523, -5); shipMap = Map.Lodor; break;
+							case 15: loc = new Point3D(4352, 3768, -5); shipMap = Map.Lodor; break;
+							case 16: loc = new Point3D(4824, 1627, -5); shipMap = Map.Lodor; break;
+							case 17: loc = new Point3D(3208, 216, -5); shipMap = Map.Lodor; break;
+							case 18: loc = new Point3D(1112, 619, -5); shipMap = Map.Lodor; break;
+							case 19: loc = new Point3D(521, 2153, -5); shipMap = Map.Lodor; break;
+							case 20: loc = new Point3D(2920, 1643, -5); shipMap = Map.Lodor; break;
+							case 21: loc = new Point3D(320, 2288, -5); shipMap = Map.Sosaria; break;
+							case 22: loc = new Point3D(3343, 1842, -5); shipMap = Map.Sosaria; break;
+							case 23: loc = new Point3D(3214, 938, -5); shipMap = Map.Sosaria; break;
+							case 24: loc = new Point3D(4520, 1128, -5); shipMap = Map.Sosaria; break;
+							case 25: loc = new Point3D(4760, 2307, -5); shipMap = Map.Sosaria; break;
+							case 26: loc = new Point3D(3551, 2952, -5); shipMap = Map.Sosaria; break;
+							case 27: loc = new Point3D(1271, 2651, -5); shipMap = Map.Sosaria; break;
+							case 28: loc = new Point3D(744, 1304, -5); shipMap = Map.Sosaria; break;
+							case 29: loc = new Point3D(735, 555, -5); shipMap = Map.Sosaria; break;
+							case 30: loc = new Point3D(1824, 440, -5); shipMap = Map.Sosaria; break;
+						}
 					}
 
 					int shipX = loc.X;
@@ -298,7 +301,7 @@ namespace Server.Items
 					ScrollX = shipX;
 					ScrollY = shipY;
 					ScrollMap = shipMap;
-					ScrollTrue = 1; // The wreck is always there
+					ScrollQuest = "wreck";
 					land = Server.Lands.GetLand( shipMap, loc, shipX, shipY );
 					Point3D spot = new Point3D(shipX, shipY, 0);
 					int xLong = 0, yLat = 0;
@@ -401,6 +404,7 @@ namespace Server.Items
 					ScrollX = xSet;
 					ScrollY = ySet;
 					ScrollMap = mSet;
+					ScrollQuest = "home";
 					if ( vMap == "" ){ vMap = Server.Lands.LandName( Server.Lands.GetLand( mSet, location, xSet, ySet ) ); }
 					int xLong = 0, yLat = 0;
 					int xMins = 0, yMins = 0;
@@ -503,6 +507,47 @@ namespace Server.Items
 			}
 		}
 
+		private void SendHoaxMessage( Mobile from )
+		{
+			if ( ScrollQuest == "wreck" )
+			{
+				switch( Utility.RandomMinMax( 0, 5 ) )
+				{
+					case 0: from.SendMessage("You see nothing but sand beneath the waves, so you toss the parchment out."); break;
+					case 1: from.SendMessage("There is no sign of a wreck in these waters, so you toss the parchment out."); break;
+					case 2: from.SendMessage("The message must have been a lie, so you toss the parchment out."); break;
+					case 3: from.SendMessage("This must have been a hoax, so you toss the parchment out."); break;
+					case 4: from.SendMessage("This looks like it was a waste of time, so you toss the parchment out."); break;
+					case 5: from.SendMessage("You traveled all this way for nothing, so you toss the parchment out."); break;
+				}
+			}
+			else if ( ScrollQuest == "home" )
+			{
+				switch( Utility.RandomMinMax( 0, 5 ) )
+				{
+					case 0: from.SendMessage("There is no such place here, so you toss the parchment out."); break;
+					case 1: from.SendMessage("You find no sign that anything was ever built here, so you toss the parchment out."); break;
+					case 2: from.SendMessage("The message must have been a lie, so you toss the parchment out."); break;
+					case 3: from.SendMessage("This must have been a hoax, so you toss the parchment out."); break;
+					case 4: from.SendMessage("This looks like it was a waste of time, so you toss the parchment out."); break;
+					case 5: from.SendMessage("You traveled all this way for nothing, so you toss the parchment out."); break;
+				}
+			}
+			else
+			{
+				switch( Utility.RandomMinMax( 0, 6 ) )
+				{
+					case 0: from.SendMessage("It appears someone was already here, so you toss the parchment out."); break;
+					case 1: from.SendMessage("The message must have been a lie, so you toss the parchment out."); break;
+					case 2: from.SendMessage("This must have been a hoax, so you toss the parchment out."); break;
+					case 3: from.SendMessage("There is obviously nothing here, so you toss the parchment out."); break;
+					case 4: from.SendMessage("You notice an empty hole nearby, so you toss the parchment out."); break;
+					case 5: from.SendMessage("This looks like it was a waste of time, so you toss the parchment out."); break;
+					case 6: from.SendMessage("You traveled all this way for nothing, so you toss the parchment out."); break;
+				}
+			}
+		}
+
 		public override void OnDoubleClick( Mobile e )
 		{
 			if ( !IsChildOf( e.Backpack ) ) 
@@ -529,6 +574,14 @@ namespace Server.Items
 
 				if ( ScrollIntelligence < 1 )
 				{
+					// FALSE SHIPWRECKS AND HOMES
+					if ( ( ScrollQuest == "wreck" || ScrollQuest == "home" ) && ScrollTrue == 0 && e.Map == ScrollMap && e.InRange( new Point3D( ScrollX, ScrollY, 0 ), 10 ) )
+					{
+						SendHoaxMessage( e );
+						this.Delete();
+						return;
+					}
+
 					// GRAVE SEARCH QUEST
 					if ( ScrollQuest == "grave" && e.X >=(ScrollX-2) && e.X <=(ScrollX+2) && e.Y >=(ScrollY-2) && e.Y <=(ScrollY+2) && e.Map == ScrollMap )
 					{
@@ -554,16 +607,7 @@ namespace Server.Items
 						{
 							e.PlaySound( 0x125 );
 							e.Animate( 14, 5, 1, true, false, 0 );
-							switch( Utility.RandomMinMax( 0, 6 ) )
-							{
-								case 0: e.SendMessage("It appears someone was already here, so you toss the parchment out."); break;
-								case 1: e.SendMessage("The message must have been a lie, so you toss the parchment out."); break;
-								case 2: e.SendMessage("This must have been a hoax, so you toss the parchment out."); break;
-								case 3: e.SendMessage("There is obviously nothing here, so you toss the parchment out."); break;
-								case 4: e.SendMessage("You notice an empty hole nearby, so you toss the parchment out."); break;
-								case 5: e.SendMessage("This looks like it was a waste of time, so you toss the parchment out."); break;
-								case 6: e.SendMessage("You traveled all this way for nothing, so you toss the parchment out."); break;
-							}
+							SendHoaxMessage( e );
 							this.Delete();
 						}
 						else
@@ -603,16 +647,7 @@ namespace Server.Items
 						{
 							e.PlaySound( 0x125 );
 							e.Animate( 14, 5, 1, true, false, 0 );
-							switch( Utility.RandomMinMax( 0, 6 ) )
-							{
-								case 0: e.SendMessage("It appears someone was already here, so you toss the parchment out."); break;
-								case 1: e.SendMessage("The message must have been a lie, so you toss the parchment out."); break;
-								case 2: e.SendMessage("This must have been a hoax, so you toss the parchment out."); break;
-								case 3: e.SendMessage("There is obviously nothing here, so you toss the parchment out."); break;
-								case 4: e.SendMessage("You notice an empty hole nearby, so you toss the parchment out."); break;
-								case 5: e.SendMessage("This looks like it was a waste of time, so you toss the parchment out."); break;
-								case 6: e.SendMessage("You traveled all this way for nothing, so you toss the parchment out."); break;
-							}
+							SendHoaxMessage( e );
 							this.Delete();
 						}
 						else
