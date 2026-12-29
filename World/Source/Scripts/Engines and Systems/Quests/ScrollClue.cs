@@ -452,6 +452,16 @@ namespace Server.Items
 			base.GetProperties( list );
 			list.Add( 1070722, ScrollDescribe);
 			list.Add( 1049644, ScrollSolved); // PARENTHESIS
+
+			if ( ScrollIntelligence < 1 ) // Deciphered
+			{
+				if ( ScrollQuest == "grave" )
+					list.Add( "Read at the location while holding a grave shovel" );
+				else if ( ScrollQuest == "chest" )
+					list.Add( "Read at the location while holding a shovel" );
+				else if ( ScrollQuest == "wreck" || ScrollQuest == "home" )
+					list.Add( "Read at the location to learn if it is true" );
+			}
 		}
 
 		public class ClueGump : Gump
@@ -548,6 +558,32 @@ namespace Server.Items
 			}
 		}
 
+		private bool IsNearLocation( Mobile from, int range )
+		{
+			return from.Map == ScrollMap && from.InRange( new Point3D( ScrollX, ScrollY, 0 ), range );
+		}
+
+		private void SendHintMessage( Mobile from )
+		{
+			if ( ScrollQuest != "wreck" && ScrollQuest != "home" )
+				return;
+
+			if ( !IsNearLocation( from, 10 ) )
+				return;
+
+			if ( ScrollQuest == "wreck" )
+				from.SendMessage("You can make out a wreck beneath the waves. Use a fishing pole here to see what you can bring up.");
+			else if ( ScrollText != null && ScrollText.Contains( "a castle in the sky" ) )
+			{
+				if ( ScrollMap == Map.Lodor && ScrollX == 466 && ScrollY == 3801 ) // The rope is inside Ravendark Woods, which a sextant can't locate
+					from.SendMessage("The letter was true! The way to the castle in the sky lies through Ravendark Woods. Enter the woods, find the magical rope, and say 'climb'.");
+				else
+					from.SendMessage("The letter was true! A magical rope hangs from a castle in the sky. Stand by it and say 'climb'.");
+			}
+			else
+				from.SendMessage("The letter was true! There is a dungeon nearby that can be a home. Look for its entrance and see if it is for sale.");
+		}
+
 		public override void OnDoubleClick( Mobile e )
 		{
 			if ( !IsChildOf( e.Backpack ) ) 
@@ -575,7 +611,7 @@ namespace Server.Items
 				if ( ScrollIntelligence < 1 )
 				{
 					// FALSE SHIPWRECKS AND HOMES
-					if ( ( ScrollQuest == "wreck" || ScrollQuest == "home" ) && ScrollTrue == 0 && e.Map == ScrollMap && e.InRange( new Point3D( ScrollX, ScrollY, 0 ), 10 ) )
+					if ( ( ScrollQuest == "wreck" || ScrollQuest == "home" ) && ScrollTrue == 0 && IsNearLocation( e, 10 ) )
 					{
 						SendHoaxMessage( e );
 						this.Delete();
@@ -664,7 +700,7 @@ namespace Server.Items
 						}
 					}
 
-					else { e.SendGump( new ClueGump( e, this ) ); e.PlaySound( 0x249 ); }
+					else { SendHintMessage( e ); e.SendGump( new ClueGump( e, this ) ); e.PlaySound( 0x249 ); }
 				}
 				else { e.SendMessage("You cannot seem to figure out what is written here!"); }
 			}
