@@ -370,7 +370,7 @@ namespace Server.Engines.Harvest
 
 			int mLevel = (int)(from.Skills[SkillName.Seafaring].Value/10) + 1;
 
-			Item preLoot = new RustyJunk();
+			Item preLoot = null;
 			int nChance = (int)(from.Skills[SkillName.Seafaring].Value/4) + nGuild;
 
 			switch ( nWave )
@@ -489,9 +489,9 @@ namespace Server.Engines.Harvest
 				}
 				case 6:	// Boots
 				{
-					preLoot = new ThighBoots(); preLoot.Name = "boots";
 					switch ( Utility.Random( 4 ) )
 					{
+						default: preLoot = new ThighBoots(); preLoot.Name = "boots"; break;
 						case 1: preLoot = new Sandals(); preLoot.Name = "sandals"; break;
 						case 2: preLoot = new Shoes(); preLoot.Name = "shoes"; break;
 						case 3: preLoot = new Boots(); preLoot.Name = "boots"; break;
@@ -794,6 +794,10 @@ namespace Server.Engines.Harvest
 							if ( preLoot is IShipwreckedItem )
 								( (IShipwreckedItem)preLoot ).IsShipwreckedItem = true;
 
+							// The wreck's loot replaces the normal catch
+							if ( drop != null )
+								drop.Delete();
+
 							return preLoot;
 						}
 
@@ -892,6 +896,10 @@ namespace Server.Engines.Harvest
 
 						from.SendMessage( "Your hook got caught on a creature from the wreck below!" );
 
+						// The wreck's loot replaces the normal catch
+						if ( drop != null )
+							drop.Delete();
+
 						return preLoot;
 					}
 				}
@@ -904,10 +912,11 @@ namespace Server.Engines.Harvest
 		{
 			if ( item is TreasureMap || item is MessageInABottle || item is FishingNet || item is SpecialFishingNet || item is FabledFishingNet || item is NeptunesFishingNet  )
 			{
-				BaseCreature serp = new DeepSeaSerpent();
+				BaseCreature serp;
 
 				switch ( Utility.Random( 5 ) )
 				{
+					default:
 					case 0: serp = new GiantEel(); break;
 					case 1: serp = new GiantSquid(); break;
 					case 2: serp = new SeaSerpent(); break;
