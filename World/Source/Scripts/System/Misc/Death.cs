@@ -325,8 +325,11 @@ namespace Server
 
 		private static void ResurrectNow( object state )
 		{
-			Mobile m = state as Mobile;
+			Mobile m = (Mobile)state;
 			m.CloseGump( typeof( ResurrectNowGump ) );
+
+			// They may have been raised while this was queued
+			if ( m.Alive ) return;
 
 			Item orb = SoulOrb.FindActive( m );
 			if ( orb == null && !Server.Engines.Instancing.DungeonInstanceType.AnkhAwaits( m ) )

@@ -1391,23 +1391,11 @@ namespace Server.Mobiles
 
 			if ( ns != null )
 			{
-				if ( HasGump( typeof( ResurrectGump ) ) ) {
-					if ( Alive ) {
-						CloseGump( typeof( ResurrectGump ) );
-					} else {
-						SendLocalizedMessage( 500111 ); // You are frozen and cannot move.
-						return false;
-					}
+				if ( !Alive && ( HasGump( typeof( ResurrectGump ) ) || HasGump( typeof( ResurrectCostGump ) ) ) )
+				{
+					SendLocalizedMessage( 500111 ); // You are frozen and cannot move.
+					return false;
 				}
-				else if ( HasGump( typeof( ResurrectCostGump ) ) ) {
-					if ( Alive ) {
-						CloseGump( typeof( ResurrectCostGump ) );
-					} else {
-						SendLocalizedMessage( 500111 ); // You are frozen and cannot move.
-						return false;
-					}
-				}
-				else if ( HasGump( typeof( ResurrectNowGump ) ) ) { if ( Alive ) { CloseGump( typeof( ResurrectNowGump ) ); } }
 			}
 
 			TimeSpan speed = ComputeMovementSpeed( d );
@@ -2300,6 +2288,16 @@ namespace Server.Mobiles
 			}
 
 			DoResurrect();
+		}
+
+		public override void OnAfterResurrect()
+		{
+			base.OnAfterResurrect();
+
+			CloseGump( typeof( ResurrectGump ) );
+			CloseGump( typeof( ResurrectCostGump ) );
+			CloseGump( typeof( ResurrectNowGump ) );
+			CloseGump( typeof( SpiritChoiceGump ) );
 		}
 
 		private void DoResurrect()
