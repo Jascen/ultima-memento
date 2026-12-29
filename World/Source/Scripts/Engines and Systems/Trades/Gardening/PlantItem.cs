@@ -62,7 +62,10 @@ namespace Server.Engines.Plants
 				else if ( m_PlantStatus >= PlantStatus.DecorativePlant )
 					return 1061924; // a decorative plant
 				else if ( m_PlantStatus >= PlantStatus.FullGrownPlant )
-					return PlantTypeInfo.GetInfo( m_PlantType ).Name;
+				{
+					PlantTypeInfo typeInfo = PlantTypeInfo.GetInfo( m_PlantType );
+					return typeInfo.CustomName != null ? 1061924 : typeInfo.Name;
+				}
 				else
 					return 1029913; // plant bowl
 			}
@@ -226,8 +229,9 @@ namespace Server.Engines.Plants
 			}
 			else if ( m_PlantStatus >= PlantStatus.FullGrownPlant )
 			{
-				ItemID = PlantTypeInfo.GetInfo( m_PlantType ).ItemID;
-				Hue = PlantHueInfo.GetInfo( m_PlantHue ).Hue;
+				PlantTypeInfo typeInfo = PlantTypeInfo.GetInfo( m_PlantType );
+				ItemID = typeInfo.ItemID;
+				Hue = typeInfo.GetHue( m_PlantHue );
 			}
 			else if ( m_PlantStatus >= PlantStatus.Plant )
 			{
@@ -268,7 +272,7 @@ namespace Server.Engines.Plants
 					else
 					{
 
-						string args = string.Format( "#{0}\t#{1}\t#{2}", m_PlantSystem.GetLocalizedHealth(), title, typeInfo.Name );
+						string args = string.Format( "#{0}\t#{1}\t{2}", m_PlantSystem.GetLocalizedHealth(), title, typeInfo.NameArg );
 
 						if ( typeInfo.ContainsPlant )
 						{
@@ -288,10 +292,10 @@ namespace Server.Engines.Plants
 						list.Add ( 1094703 );
 					else if ( title == 1080528 )
 					     	// a decorative ~2_TYPE~
-						list.Add( 1080539, string.Format( "#{0}\t#{1}", title, typeInfo.Name ) );
+						list.Add( 1080539, string.Format( "#{0}\t{1}", title, typeInfo.NameArg ) );
 					else
 						// a decorative ~1_COLOR~ ~2_TYPE~ plant
-						list.Add( hueInfo.IsBright() ? 1074267 : 1070973, string.Format( "#{0}\t#{1}", title, typeInfo.Name ) );
+						list.Add( hueInfo.IsBright() ? 1074267 : 1070973, string.Format( "#{0}\t{1}", title, typeInfo.NameArg ) );
 				}
 			}
 			else if ( m_PlantStatus >= PlantStatus.Seed )
@@ -307,7 +311,7 @@ namespace Server.Engines.Plants
 				if ( m_ShowType )
 				{
 					PlantTypeInfo typeInfo = PlantTypeInfo.GetInfo( m_PlantType );
-					args += "\t#" + typeInfo.Name.ToString();
+					args += "\t" + typeInfo.NameArg;
 
 					if ( typeInfo.ContainsPlant && m_PlantStatus == PlantStatus.Plant )
 					{

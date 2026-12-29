@@ -72,7 +72,7 @@ namespace Server.Mobiles
 
 				if ( seed_to_give > 70 )
 				{
-					PackItem( Engines.Plants.Seed.RandomPeculiarSeed( Utility.RandomMinMax( 1, 4 ) ) );
+					PackItem( Engines.Plants.Seed.RandomPeculiarSeed() );
 				}
 				else if ( seed_to_give > 40 )
 				{
