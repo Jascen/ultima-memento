@@ -1337,7 +1337,7 @@ namespace Server
 		private TimeSpan GetRepathDelay( Point3D goal )
 		{
 			// Failed searches are the expensive ones, so back off (2s, 4s, 8s) while an unreachable goal stays put
-			if ( true )
+			if ( false )
 			{
 				if ( m_FailedPaths > 1 && goal == m_LastGoalLoc )
 				{
