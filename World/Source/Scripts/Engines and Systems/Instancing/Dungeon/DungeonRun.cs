@@ -244,7 +244,7 @@ namespace Server.Engines.Instancing
 				return bc != null && MobileUtilities.TryGetMasterPlayer( bc ) == null;
 			}
 
-			// WHAT COUNTS TOWARD WAKING THE BOSS, AND WHAT THE BOSS MAY BE MODELLED ON. ONLY A RUN SAVED BEFORE THEY WERE KEPT OUT HOLDS A VILLAIN
+			// WHAT COUNTS TOWARD WAKING THE BOSS, AND WHAT THE BOSS MAY BE. ONLY A RUN SAVED BEFORE THEY WERE KEPT OUT HOLDS A VILLAIN
 			private static bool IsCountedMonster( BaseCreature bc )
 			{
 				return IsMonster( bc ) && !IsQuestVillain( bc.GetType() );
@@ -337,12 +337,11 @@ namespace Server.Engines.Instancing
 			}
 
 			// NULL WHERE A REGION REMOVES WHAT DOES NOT BELONG THERE
-			private BaseCreature Settle( Type kind, Point3D p, bool hidden = false )
+			private BaseCreature Settle( Type kind, Point3D p )
 			{
 				BaseCreature bc = (BaseCreature)Activator.CreateInstance( kind );
 				bc.Home = p;
 				bc.RangeHome = 10;
-				bc.Hidden = hidden;
 				bc.MoveToWorld( p, m_Map );
 				bc.OnAfterSpawn();
 				return bc.Deleted ? null : bc;
@@ -618,7 +617,7 @@ namespace Server.Engines.Instancing
 					m_Monsters.Remove( m );
 			}
 
-			// THE BOSS IS MODELLED ON ONE OF THE STRONGER KINDS THAT LIVE HERE, NOT ALWAYS THE STRONGEST
+			// THE BOSS IS ONE OF THE STRONGER KINDS THAT LIVE HERE, NOT ALWAYS THE STRONGEST
 			private void ChooseBossType()
 			{
 				List<Type> kinds = StrongestKinds( m_Monsters );
@@ -728,21 +727,38 @@ namespace Server.Engines.Instancing
 				return near;
 			}
 
-			// THE MODEL SPAWNS FOR REAL FIRST, SO THE BOSS STARTS OUT AS STRONG AS THE REST OF ITS KIND HERE. HIDDEN, SO NOBODY SEES IT COME AND GO
+			// A REAL MONSTER OF ITS KIND, SPAWNED LIKE THE REST SO IT STARTS OUT AS STRONG AS THEY ARE
 			private BaseCreature CreateBoss( Point3D p )
 			{
-				BaseCreature model = null;
+				BaseCreature boss = null;
 
 				try
 				{
 					if ( m_BossType != null )
-						model = Settle( m_BossType, p, true );
+						boss = Settle( m_BossType, p );
 				}
 				catch
 				{
 				}
 
-				return DungeonBoss.CreateFrom( model ?? Settle( typeof( Daemon ), p, true ) ?? new Daemon() );
+				return boss ?? Settle( typeof( Daemon ), p ) ?? new Daemon();
+			}
+
+			// SOME KINDS FLEE, WAIT TO BE STRUCK, LURK OUT OF SIGHT OR ARE INNOCENT. A BOSS STANDS IN THE OPEN AND FIGHTS
+			private static void MakeHostile( BaseCreature boss )
+			{
+				if ( boss.AI != AIType.AI_Mage && boss.AI != AIType.AI_Archer )
+					boss.AI = AIType.AI_Melee;
+
+				boss.FightMode = FightMode.Closest;
+				boss.Karma = -Math.Abs( boss.Karma );
+				boss.Kills = Math.Max( 1, boss.Kills );
+
+				boss.WhisperHue = 0;
+				boss.CanHearGhosts = false;
+				boss.CantWalk = boss.NoWalker;
+				boss.CanSwim = boss.Swimmer;
+				boss.Hidden = false;
 			}
 
 			private void Empower( BaseCreature boss )
@@ -786,6 +802,7 @@ namespace Server.Engines.Instancing
 
 				BaseCreature.BeefUp( boss, m_Run.Difficulty, false );
 				Empower( boss );
+				MakeHostile( boss );
 				boss.Home = p;
 				boss.RangeHome = 10;
 				boss.MoveToWorld( p, m_Map );
