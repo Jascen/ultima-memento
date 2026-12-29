@@ -1,3 +1,4 @@
+using System;
 using Server.Mobiles;
 using Server.Items;
 
@@ -528,25 +529,36 @@ namespace Server.Misc
 					goods.CoinPrice = goods.CoinPrice + (int)(from.RawStatTotal/3);
 					c.DropItem(goods);
 				}
-				int nBottleChance = (int)(from.Fame * 0.002)+1;
-				if ( nBottleChance > Utility.Random( 100 ) && from.Fame >= 6000 )
+
+				if ( from.Fame >= 6000 )
 				{
-					int messageLevel = 0;
+					bool dropBottle = 0.01 > Utility.RandomDouble(); // 1% CHANCE
+					if ( !dropBottle )
+					{
+						// SECOND CHANCE FROM SEAFARING, UP TO 1% AT 100 SKILL
+						double seafaringChance = Math.Min( 100.0, killer.Skills[SkillName.Seafaring].Value ) / 100.0 * 0.01;
+						if ( seafaringChance > Utility.RandomDouble() )
+						{
+							dropBottle = true;
+							killer.SendMessage( "Your seasoned sailor's eye catches the glint of a bottle tangled in the remains." );
+						}
+					}
 
-					if ( from.Fame < 8000 )
-						messageLevel = Utility.RandomMinMax( 1, 1 );
-					else if ( from.Fame < 10000 )
-						messageLevel = Utility.RandomMinMax( 1, 2 );
-					else if ( from.Fame < 12000 )
-						messageLevel = Utility.RandomMinMax( 2, 3 );
-					else
-						messageLevel = Utility.RandomMinMax( 3, 4 );
+					if ( dropBottle )
+					{
+						int messageLevel;
+						if ( from.Fame < 8000 ) messageLevel = Utility.RandomMinMax( 1, 1 );
+						else if ( from.Fame < 10000 ) messageLevel = Utility.RandomMinMax( 1, 2 );
+						else if ( from.Fame < 12000 ) messageLevel = Utility.RandomMinMax( 2, 3 );
+						else messageLevel = Utility.RandomMinMax( 3, 4 );
 
-					if ( 20 > Utility.Random( 100 ) ) { messageLevel = 0; } // 20% CHANCE FOR A RANDOM LEVEL BOTTLE
+						if ( 20 > Utility.Random( 100 ) ) { messageLevel = 0; } // 20% CHANCE FOR A RANDOM LEVEL BOTTLE
 
-					Item message = new MessageInABottle( killer.Map, messageLevel, killer.Location, killer.X, killer.Y );
-					c.DropItem(message);
+						Item message = new MessageInABottle( killer.Map, messageLevel, killer.Location, killer.X, killer.Y );
+						c.DropItem(message);
+					}
 				}
+
 				int nBoxChance = (int)(from.Fame * 0.001)-1;
 				if ( nBoxChance > Utility.Random( 100 ) && !(from is StormGiant) ) // STORM GIANTS ALREADY DROP A BOX
 				{

@@ -1427,6 +1427,7 @@ namespace Server.Misc
 					builder.Append("- Combat - Bleed attacks now do true damage<br>");
 					builder.Append("- Gump - Display max page on Achievements gump<br>");
 					builder.Append("- Item - Throwing gloves are now equipped when doubleclicked<br>");
+					builder.Append("- Item - Message in a bottle drop rates have been dramatically reduced<br>");
 					builder.Append("- Misc - Time Lord boss rewards are now guaranteed but can only be acquired once<br>");
 					builder.Append("- Misc - Deciphered scrolls now tell players how to use them<br>");
 					builder.Append("- Spell - Necromancy and Knightship now require the appropriate karma to cast their spells<br>");
