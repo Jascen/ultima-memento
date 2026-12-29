@@ -1466,6 +1466,7 @@ namespace Server.Misc
 					builder.Append("- Misc - Hatched dragons no longer have loot<br>");
 					builder.Append("- Misc - Players who are frozen due to dupe names are now properly notified<br>");
 					builder.Append("- Misc - Leviathans of the land are now far more likely to have eaten pirates<br>");
+					builder.Append("- Misc - Scrolls can now provide clues to shipwrecks, dungeon homes, and sky homes<br>");
 					builder.Append("- Pets - Fix issue where bonded pets could endlessly generate loot inside dungeons<br>");
 					builder.Append("- Spell - Fix issue where Honorable Execution buff lasted indefinitely<br>");
 					builder.Append("- Spell - Evasion now uses the correct buff icon<br>");

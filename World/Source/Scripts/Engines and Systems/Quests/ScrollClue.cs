@@ -295,6 +295,11 @@ namespace Server.Items
 
 					int shipX = loc.X;
 					int shipY = loc.Y;
+					ScrollX = shipX;
+					ScrollY = shipY;
+					ScrollMap = shipMap;
+					ScrollTrue = 1; // The wreck is always there
+					land = Server.Lands.GetLand( shipMap, loc, shipX, shipY );
 					Point3D spot = new Point3D(shipX, shipY, 0);
 					int xLong = 0, yLat = 0;
 					int xMins = 0, yMins = 0;
@@ -393,6 +398,9 @@ namespace Server.Items
 					}
 
 					Point3D location = new Point3D(xSet, ySet, 0);
+					ScrollX = xSet;
+					ScrollY = ySet;
+					ScrollMap = mSet;
 					if ( vMap == "" ){ vMap = Server.Lands.LandName( Server.Lands.GetLand( mSet, location, xSet, ySet ) ); }
 					int xLong = 0, yLat = 0;
 					int xMins = 0, yMins = 0;
