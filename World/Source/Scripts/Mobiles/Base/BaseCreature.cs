@@ -8394,7 +8394,7 @@ namespace Server.Mobiles
 				{
 					if ( m_Paragon && Paragon.ChestChance > Utility.RandomDouble() )
 						PackItem( new ParagonChest( this.Name, this.Title, treasureLevel, this ) );
-					else if ( TreasureMap.LootChance >= Utility.RandomDouble() )
+					else if ( TreasureMapChance >= Utility.RandomDouble() )
 					{
 						PackItem( new TreasureMap( treasureLevel, this.Map, this.Location, this.X, this.Y ) );
 					}
