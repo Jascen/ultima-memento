@@ -685,17 +685,22 @@ namespace Server.Engines.Instancing
 					m_BossPending = false;
 
 					if ( !m_Deleted && !m_Expired && m_BossPhase == BossPhase.Awake && ( m_Boss == null || m_Boss.Deleted ) )
-						SpawnBoss( hasNear ? near : PickBossOrigin() );
+						SpawnBoss( hasNear ? near : PickBossOrigin( near ) );
 				} );
 			}
 
-			private Point3D PickBossOrigin()
+			// WHERE THE NEAREST LIVING PLAYER STANDS
+			private Point3D PickBossOrigin( Point3D near )
 			{
+				Mobile nearest = null;
 				foreach ( Mobile m in GetAllConnectedPlayers( m_Map ) )
 				{
-					if ( m.Alive && m.AccessLevel == AccessLevel.Player )
-						return m.Location;
+					if ( m.Alive && m.AccessLevel == AccessLevel.Player && ( nearest == null || m.GetDistanceToSqrt( near ) < nearest.GetDistanceToSqrt( near ) ) )
+						nearest = m;
 				}
+
+				if ( nearest != null )
+					return nearest.Location;
 
 				Point3D p;
 				return m_Run.Definition.TryGetRandomStandable( m_Map, out p ) ? p : m_Run.Definition.Landing;
@@ -704,6 +709,10 @@ namespace Server.Engines.Instancing
 			// A FREE SPOT A FEW STEPS AWAY, IN SIGHT OF THE KILL THAT WOKE IT
 			private Point3D FindBossSpot( Point3D near )
 			{
+				// THE BOSS CANNOT SWIM, SO AFTER A KILL IN THE WATER IT RISES BY THE NEAREST PLAYER INSTEAD
+				if ( !m_Map.CanFit( near.X, near.Y, near.Z, 16, false, false ) )
+					near = PickBossOrigin( near );
+
 				for ( int i = 0; i < 30; i++ )
 				{
 					int x = near.X + Utility.RandomMinMax( -4, 4 );
@@ -744,7 +753,7 @@ namespace Server.Engines.Instancing
 				return boss ?? Settle( typeof( Daemon ), p ) ?? new Daemon();
 			}
 
-			// SOME KINDS FLEE, WAIT TO BE STRUCK, LURK OUT OF SIGHT OR ARE INNOCENT. A BOSS STANDS IN THE OPEN AND FIGHTS
+			// SOME KINDS FLEE, WAIT TO BE STRUCK, LURK OUT OF SIGHT, KEEP TO THE WATER OR ARE INNOCENT. A BOSS STANDS ON SOLID GROUND AND FIGHTS
 			private static void MakeHostile( BaseCreature boss )
 			{
 				if ( boss.AI != AIType.AI_Mage && boss.AI != AIType.AI_Archer )
@@ -756,8 +765,8 @@ namespace Server.Engines.Instancing
 
 				boss.WhisperHue = 0;
 				boss.CanHearGhosts = false;
-				boss.CantWalk = boss.NoWalker;
-				boss.CanSwim = boss.Swimmer;
+				boss.CantWalk = false;
+				boss.CanSwim = false;
 				boss.Hidden = false;
 			}
 
