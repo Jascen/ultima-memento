@@ -16,6 +16,7 @@ namespace Server.Engines.Avatar
 			CommandSystem.Register("avatar-draft-enable", AccessLevel.Player, new CommandEventHandler(EnableDraftCommand));
 			CommandSystem.Register("avatar-shop", AccessLevel.Player, new CommandEventHandler(OpenAvatarShopCommand));
 			CommandSystem.Register("avatar-migrate--game-time", AccessLevel.Administrator, new CommandEventHandler(OnMigrateGameTime));
+			CommandSystem.Register("avatar-compact-deaths", AccessLevel.Administrator, new CommandEventHandler(OnCompactDeaths));
 			TargetCommands.Register(new DraftBanUnbanSkillCommand(true));
 			TargetCommands.Register(new DraftBanUnbanSkillCommand(false));
 		}
@@ -111,6 +112,23 @@ namespace Server.Engines.Avatar
 			}
 
 			e.Mobile.SendMessage("Deaths loaded successfully.");
+		}
+
+		[Usage("avatar-compact-deaths")]
+		[Description("Moves every avatar death file into a single archive file, so that world saves have fewer files to back up.")]
+		public static void OnCompactDeaths(CommandEventArgs e)
+		{
+			try
+			{
+				int total;
+				int compacted = DeathArchive.Compact(out total);
+				e.Mobile.SendMessage("Compacted {0} death files. The archive now holds {1} deaths.", compacted, total);
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine("Error compacting avatar deaths: {0}", ex);
+				e.Mobile.SendMessage("The death files could not be compacted. See the console for details.");
+			}
 		}
 
 		[Usage("avatar-shop")]

@@ -73,6 +73,10 @@ namespace Server.Engines.Avatar
 
 				if (deathContext != null) yield return deathContext;
 			}
+
+			var prefix = player.Name + "_";
+			foreach (var deathContext in DeathArchive.Load(fileName => fileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
+				yield return deathContext;
 		}
 
 		public static List<DeathContext> Load()
@@ -94,6 +98,8 @@ namespace Server.Engines.Avatar
 					}
 				});
 			}
+
+			records.AddRange(DeathArchive.Load(fileName => true));
 
 			return records;
 		}
